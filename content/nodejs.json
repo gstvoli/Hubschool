@@ -1,0 +1,949 @@
+{
+  "slug": "nodejs",
+  "name": "Node.js",
+  "tagline": "Runtime JavaScript multiplataforma com V8, libuv, I/O não-bloqueante e APIs nativas modernas para backend e CLI.",
+  "versionFocus": "Node.js 22–26",
+  "executionMode": "local-lab",
+  "recommendedOrder": 3,
+  "overview": {
+    "summary": "Node.js é um runtime JavaScript open-source e multiplataforma que executa código JS fora do navegador. Projetado em torno de I/O assíncrono orientado a eventos, destaca-se na construção de APIs REST/GraphQL, serviços em tempo real, ferramentas de linha de comando (CLI) e automações locais com alto throughput e baixo consumo de memória por conexão.",
+    "howItWorks": "Por baixo dos panos, o Node.js une dois pilares em C/C++: o motor **V8** (do Chromium), que compila JavaScript diretamente para código de máquina via interpretador Ignition e compiladores JIT (Maglev/TurboFan), e a biblioteca **libuv**, responsável pelo **Event Loop**, abstração assíncrona de rede do sistema operacional (epoll no Linux, kqueue no macOS, IOCP no Windows) e por um **Thread Pool** padrão de 4 threads (`UV_THREADPOOL_SIZE`) usado para operações sem suporte assíncrono uniforme no kernel, como sistema de arquivos (`fs`), `dns.lookup`, `crypto` e `zlib`.\n\nA cada volta do **Event Loop**, a `libuv` percorre fases bem definidas: **timers** (`setTimeout`/`setInterval` vencidos), **pending callbacks** (callbacks adiados de sistema), **idle/prepare** (uso interno), **poll** (aguarda e despacha eventos de I/O de rede/disco), **check** (`setImmediate`) e **close callbacks** (`socket.on(\"close\")`). Entre callbacks e transições de fase, o Node drena primeiro a fila de `process.nextTick` e em seguida a fila de **Microtasks** (`Promise.then/catch/finally` e `queueMicrotask`).\n\nEsse modelo de **I/O não-bloqueante em thread única** permite atender milhares de requisições concorrentes sem criar uma thread por cliente; porém, tarefas pesadas de CPU (processamento de imagem, criptografia intensa ou loops gigantes) bloqueiam a thread principal e exigem isolamento em **Worker Threads** (`node:worker_threads`). No sistema de módulos, o Node suporta o legado **CommonJS** (`require`/`module.exports`, carregamento síncrono) e o padrão moderno **ECMAScript Modules (ESM)** (`import`/`export` em arquivos `.mjs` ou com `\"type\": \"module\"` no `package.json`, suportando top-level `await` e `import.meta.dirname`).\n\nNas versões **Node.js 22–26**, o runtime incorporou nativamente recursos que antes exigiam pacotes externos: cliente HTTP **`fetch`** (baseado no Undici), hot-reload com **`node --watch`**, carregamento nativo de variáveis via **`node --env-file=.env`**, executor de testes **`node:test`** com **`node:assert/strict`**, banco relacional embutido **`node:sqlite`** (`DatabaseSync`) e suporte experimental/nativo de remoção de tipos TypeScript. O gerenciamento de pacotes é feito pelo **npm** (com `package.json` e `package-lock.json`), seguindo **SemVer** (`MAJOR.MINOR.PATCH`, com faixas `^` para minor e `~` para patch).",
+    "useCases": [
+      "APIs REST, GraphQL e BFFs (Backends for Frontends) orientados a I/O de rede e banco de dados",
+      "Aplicações em tempo real com WebSockets, Server-Sent Events (SSE) e streaming de dados",
+      "Ferramentas CLI, bundlers, linters e scripts de automação no ecossistema JavaScript/TypeScript",
+      "Microsserviços leves, gateways HTTP e workers consumidores de filas (RabbitMQ, Kafka, SQS)",
+      "Protótipos e serviços autocontidos usando APIs nativas (node:http, node:sqlite, node:test)"
+    ],
+    "whenNotToUse": [
+      "Processamento pesado contínuo de CPU na thread principal (ML, transcodificação de vídeo, física) sem uso de Worker Threads ou binários nativos",
+      "Sistemas embarcados de tempo real estrito (hard real-time) ou microcontroladores com poucos KB de RAM",
+      "Pipelines científicos numéricos em que bibliotecas Python/C++/Rust já dominam o ecossistema",
+      "Operações síncronas bloqueantes expostas diretamente em rotas HTTP de alta concorrência"
+    ],
+    "prerequisites": [
+      "Fundamentos de JavaScript moderno (ES2024+): let/const, arrow functions, destructuring, Promises e async/await",
+      "Noções básicas de terminal (PowerShell no Windows ou Bash/Zsh no Linux/macOS)",
+      "Conhecimento introdutório de HTTP (métodos GET/POST, status codes, headers) e formato JSON"
+    ],
+    "ecosystem": {
+      "packageManager": "npm (nativo), pnpm e yarn",
+      "officialDocsUrl": "https://nodejs.org/docs/latest/api/",
+      "keyTools": [
+        {
+          "name": "Express / Fastify",
+          "category": "Framework Web",
+          "description": "Frameworks minimalistas e de alta performance para roteamento HTTP, middlewares e APIs REST."
+        },
+        {
+          "name": "Zod",
+          "category": "Validação & Schemas",
+          "description": "Validação de payloads JSON, variáveis de ambiente e contratos de API com inferência TypeScript."
+        },
+        {
+          "name": "node:test & Vitest",
+          "category": "Testes",
+          "description": "Test runner embutido no Node.js (zero dependências) e alternativa moderna com foco em TS/ESM."
+        },
+        {
+          "name": "TypeScript",
+          "category": "Linguagem",
+          "description": "Tipagem estática sobre JavaScript, essencial em backends de médio e grande porte."
+        },
+        {
+          "name": "ESLint & Prettier",
+          "category": "Qualidade de Código",
+          "description": "Análise estática para prevenir bugs e padronizar formatação em equipe."
+        },
+        {
+          "name": "Docker & PM2",
+          "category": "Deploy & Runtime",
+          "description": "Empacotamento determinístico em contêineres e gerenciamento de processos em produção."
+        }
+      ]
+    }
+  },
+  "roadmap": [
+    {
+      "level": "iniciante",
+      "title": "Fundações do Runtime, CLI e Sistema de Arquivos",
+      "milestones": [
+        "Instalar Node.js LTS (22–26) e dominar comandos node, npm.cmd, --watch e --env-file",
+        "Compreender módulos ESM (.mjs / \"type\": \"module\") versus CommonJS legado",
+        "Manipular process.argv, process.env, códigos de saída e fluxo do Event Loop",
+        "Ler e escrever arquivos de forma assíncrona e segura com node:fs/promises e node:path"
+      ]
+    },
+    {
+      "level": "intermediario",
+      "title": "Streams, HTTP Nativo e Segurança de APIs",
+      "milestones": [
+        "Processar arquivos grandes sem estourar memória usando Buffers, Streams e pipeline",
+        "Construir servidores HTTP puros com node:http, URL routing e headers seguros",
+        "Ler e validar corpos JSON com limite de payload (proteção contra DoS)",
+        "Consumir APIs externas com fetch nativo e timeouts via AbortSignal.timeout"
+      ]
+    },
+    {
+      "level": "avancado",
+      "title": "Persistência SQLite, Testes e Concorrência",
+      "milestones": [
+        "Persistir dados relacionais com node:sqlite (DatabaseSync), WAL e queries parametrizadas",
+        "Escrever suítes de testes unitários e de integração usando node:test e node:assert/strict",
+        "Isolar tarefas CPU-bound com node:worker_threads para manter o Event Loop responsivo",
+        "Aplicar graceful shutdown (SIGINT/SIGTERM), logs estruturados e auditoria de dependências"
+      ]
+    }
+  ],
+  "localSetupGuide": {
+    "windows": [
+      "Instale o Node.js LTS via winget no PowerShell: winget install OpenJS.NodeJS.LTS (ou use nvm-windows para alternar versões).",
+      "Feche e reabra o PowerShell para atualizar a variável PATH do sistema.",
+      "No PowerShell, prefira sempre npm.cmd e npx.cmd para evitar bloqueios da ExecutionPolicy do script npm.ps1.",
+      "Para criar um projeto ESM limpo: mkdir meu-lab; cd meu-lab; npm.cmd init -y; node -e \"const p=require('./package.json'); p.type='module'; require('fs').writeFileSync('package.json', JSON.stringify(p, null, 2))\""
+    ],
+    "linuxMac": [
+      "Instale o gerenciador fnm (Fast Node Manager) ou nvm: curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash",
+      "Recarregue o shell (source ~/.bashrc ou ~/.zshrc) e instale a versão LTS mais recente: nvm install --lts && nvm alias default lts/*",
+      "Confirme a instalação e a arquitetura com node -v && npm -v.",
+      "Crie um diretório de prática e habilite ESM no package.json: mkdir -p ~/hubschool-node && cd ~/hubschool-node && npm init -y && npm pkg set type=module"
+    ],
+    "verifyCommand": "node -v",
+    "ideRecommendations": [
+      "Visual Studio Code com extensões ESLint, Error Lens e REST Client",
+      "WebStorm (suporte nativo avançado a debugging Node.js e npm scripts)",
+      "Terminal integrado com suporte a --watch e inspeção (--inspect)"
+    ],
+    "commonSetupErrors": [
+      {
+        "problem": "Erro no PowerShell: \"npm.ps1 cannot be loaded because running scripts is disabled on this system\"",
+        "fix": "Use npm.cmd e npx.cmd em vez de npm/npx no PowerShell, ou execute Set-ExecutionPolicy -Scope CurrentUser RemoteSigned."
+      },
+      {
+        "problem": "Comando \"node\" não reconhecido após instalar no Windows",
+        "fix": "Feche todas as janelas do terminal/VS Code e reabra para carregar o novo PATH, ou adicione C:\\Program Files\\nodejs ao PATH do usuário."
+      },
+      {
+        "problem": "SyntaxError: Cannot use import statement outside a module",
+        "fix": "Renomeie o arquivo para extensão .mjs ou adicione \"type\": \"module\" no package.json da pasta."
+      },
+      {
+        "problem": "Error: Cannot find module 'node:sqlite' ou flag --env-file não reconhecida",
+        "fix": "Atualize para Node.js 22.13+ / 24+ / 26+ (LTS atual), onde node:sqlite e --env-file são suportados nativamente."
+      },
+      {
+        "problem": "Error: listen EADDRINUSE: address already in use :::3000",
+        "fix": "Outra instância está ocupando a porta. Encerre o processo anterior ou altere a porta configurada."
+      }
+    ]
+  },
+  "cheatsheet": [
+    {
+      "category": "CLI, Runtime & Ambiente",
+      "items": [
+        {
+          "label": "Hot-reload nativo",
+          "snippet": "node --watch app.mjs",
+          "note": "Reinicia automaticamente o processo quando o arquivo ou imports mudam (sem nodemon)."
+        },
+        {
+          "label": "Carregar arquivo .env nativo",
+          "snippet": "node --env-file=.env app.mjs",
+          "note": "Carrega variáveis em process.env antes da execução do módulo principal."
+        },
+        {
+          "label": "Argumentos de linha de comando",
+          "snippet": "const args = process.argv.slice(2);",
+          "note": "Índices 0 e 1 são o executável node e o caminho do script."
+        },
+        {
+          "label": "Código de saída sem corte abrupto",
+          "snippet": "process.exitCode = 1;",
+          "note": "Permite finalizar I/O pendente antes de encerrar com status de erro."
+        }
+      ]
+    },
+    {
+      "category": "Sistema de Arquivos & Caminhos",
+      "items": [
+        {
+          "label": "Ler arquivo UTF-8 assíncrono",
+          "snippet": "import { readFile } from 'node:fs/promises';\nconst txt = await readFile('dados.txt', 'utf8');",
+          "note": "Nunca trava o Event Loop durante a leitura."
+        },
+        {
+          "label": "Escrever arquivo com criação de pasta",
+          "snippet": "await mkdir(dir, { recursive: true });\nawait writeFile(filePath, content, 'utf8');",
+          "note": "Garante que o diretório exista antes da gravação."
+        },
+        {
+          "label": "Diretório atual em ESM",
+          "snippet": "import { join } from 'node:path';\nconst cfg = join(import.meta.dirname, 'config.json');",
+          "note": "Substitui __dirname do CommonJS a partir do Node 20.11+."
+        },
+        {
+          "label": "Conectar Streams com pipeline",
+          "snippet": "import { pipeline } from 'node:stream/promises';\nawait pipeline(origem, transform, destino);",
+          "note": "Gerencia backpressure e fecha streams automaticamente em caso de erro."
+        }
+      ]
+    },
+    {
+      "category": "HTTP Nativo & Fetch",
+      "items": [
+        {
+          "label": "Criar servidor HTTP",
+          "snippet": "import http from 'node:http';\nconst server = http.createServer((req, res) => { ... });",
+          "note": "Base nativa de frameworks como Express e Fastify."
+        },
+        {
+          "label": "Parsear URL e Query Params",
+          "snippet": "const url = new URL(req.url ?? '/', 'http://localhost');\nconst q = url.searchParams.get('q');",
+          "note": "Evita o módulo legado url.parse() que possui alertas de segurança."
+        },
+        {
+          "label": "Responder JSON com status e headers",
+          "snippet": "res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\nres.end(JSON.stringify({ ok: true }));",
+          "note": "Sempre defina Content-Type explícito e charset UTF-8."
+        },
+        {
+          "label": "Fetch nativo com timeout",
+          "snippet": "const res = await fetch(url, { signal: AbortSignal.timeout(5000) });",
+          "note": "Evita requisições externas presas indefinidamente."
+        }
+      ]
+    },
+    {
+      "category": "SQLite Nativo & Testes",
+      "items": [
+        {
+          "label": "Abrir banco SQLite nativo",
+          "snippet": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync('app.db');",
+          "note": "Zero compilação C++ (sem node-gyp ou better-sqlite3)."
+        },
+        {
+          "label": "Query parametrizada segura",
+          "snippet": "const rows = db.prepare('SELECT id, name FROM users WHERE id = ?').all(id);",
+          "note": "Placeholders ? protegem contra SQL Injection."
+        },
+        {
+          "label": "Suite de testes nativa",
+          "snippet": "import { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';",
+          "note": "Execute com node --test para descobrir e rodar *.test.mjs."
+        },
+        {
+          "label": "Asserção de erro esperado",
+          "snippet": "assert.throws(() => parsePort('abc'), /Porta inválida/);",
+          "note": "Valida que funções defensivas lançam exceções esperadas."
+        }
+      ]
+    }
+  ],
+  "commonPitfalls": [
+    {
+      "title": "Bloquear o Event Loop com operações síncronas ou loops pesados",
+      "badExample": "app.get('/relatorio', (req, res) => {\n  const raw = fs.readFileSync('./grande.json', 'utf8');\n  res.end(raw);\n});",
+      "goodExample": "app.get('/relatorio', async (req, res) => {\n  const raw = await readFile('./grande.json', 'utf8');\n  res.end(raw);\n});",
+      "explanation": "Métodos *Sync e cálculos extensos na thread principal congelam todas as demais requisições simultâneas até terminarem."
+    },
+    {
+      "title": "Path Traversal ao concatenar caminhos fornecidos pelo usuário",
+      "badExample": "const file = path.join(BASE_DIR, reqQueryFile);\nconst data = await readFile(file, 'utf8');",
+      "goodExample": "const root = path.resolve(BASE_DIR);\nconst target = path.resolve(root, reqQueryFile);\nif (!target.startsWith(root + path.sep)) throw new Error('Acesso negado');",
+      "explanation": "Sem validar o caminho resolvido, um atacante pode enviar \"../../etc/passwd\" ou \"..\\..\\Windows\\win.ini\" e escapar do diretório permitido."
+    },
+    {
+      "title": "Promises rejeitadas sem tratamento (Unhandled Rejection)",
+      "badExample": "fetchData().then((data) => console.log(data)); // sem .catch()",
+      "goodExample": "try {\n  const data = await fetchData();\n  console.log(data);\n} catch (err) {\n  console.error('Falha:', err.message);\n}",
+      "explanation": "No Node.js moderno, uma Promise rejeitada sem tratamento encerra o processo com erro fatal por padrão."
+    },
+    {
+      "title": "SQL Injection por interpolação de strings no node:sqlite",
+      "badExample": "db.exec(`SELECT * FROM users WHERE email = '${email}'`);",
+      "goodExample": "const stmt = db.prepare('SELECT * FROM users WHERE email = ?');\nconst user = stmt.get(email);",
+      "explanation": "Interpolar entrada do usuário na string SQL permite manipular a consulta. Sempre use prepared statements com placeholders (? ou :nome)."
+    },
+    {
+      "title": "Misturar CommonJS e ESM sem configuração explícita",
+      "badExample": "// arquivo .js sem \"type\": \"module\"\nimport http from 'node:http';\nmodule.exports = {};",
+      "goodExample": "// arquivo .mjs ou package.json com \"type\": \"module\"\nimport http from 'node:http';\nexport function start() {}",
+      "explanation": "Misturar sintaxe ESM (import/export) com CommonJS (require/module.exports) no mesmo arquivo gera SyntaxError ou ReferenceError."
+    },
+    {
+      "title": "Carregar arquivos gigantes inteiros na RAM com readFile",
+      "badExample": "const video = await readFile('backup-2gb.tar');\nawait writeFile('copia.tar', video);",
+      "goodExample": "await pipeline(createReadStream('backup-2gb.tar'), createWriteStream('copia.tar'));",
+      "explanation": "readFile aloca todo o conteúdo em Buffer na memória antes de retornar, podendo causar Out-Of-Memory (OOM). Streams processam em pedaços controlados."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Event Loop",
+      "definition": "Mecanismo da libuv que orquestra callbacks de timers, I/O não-bloqueante e microtasks em fases ordenadas."
+    },
+    {
+      "term": "V8",
+      "definition": "Motor JavaScript em C++ criado pelo Google que interpreta e compila JS para código nativo (JIT)."
+    },
+    {
+      "term": "libuv",
+      "definition": "Biblioteca multiplataforma em C usada pelo Node.js para I/O assíncrono, rede e gerenciamento do Thread Pool."
+    },
+    {
+      "term": "Thread Pool",
+      "definition": "Conjunto de threads auxiliares (padrão 4 via UV_THREADPOOL_SIZE) para fs, dns.lookup, crypto e zlib."
+    },
+    {
+      "term": "Microtask",
+      "definition": "Callback agendado via Promise.then/await ou queueMicrotask, executado imediatamente após a tarefa atual antes da próxima fase."
+    },
+    {
+      "term": "Stream",
+      "definition": "Abstração para leitura ou escrita incremental de dados (Readable, Writable, Duplex, Transform) sem carregar tudo em memória."
+    },
+    {
+      "term": "Backpressure",
+      "definition": "Sinalização automática entre leitor e escritor de Streams para pausar a leitura quando o destino está saturado."
+    },
+    {
+      "term": "Buffer",
+      "definition": "Região de memória bruta alocada fora do heap JS (Uint8Array especializado) para manipular bytes binários."
+    },
+    {
+      "term": "ESM (ECMAScript Modules)",
+      "definition": "Sistema padrão oficial de módulos JS com import/export, carregamento assíncrono e análise estática."
+    },
+    {
+      "term": "CommonJS (CJS)",
+      "definition": "Sistema clássico de módulos do Node.js baseado em require() e module.exports síncronos."
+    },
+    {
+      "term": "SemVer",
+      "definition": "Versionamento Semântico MAJOR.MINOR.PATCH que comunica compatibilidade de APIs em pacotes npm."
+    },
+    {
+      "term": "node:sqlite",
+      "definition": "Módulo built-in do Node.js 22+ que expõe SQLite síncrono/leve (DatabaseSync) sem dependências nativas externas."
+    }
+  ],
+  "modules": [
+    {
+      "id": "node-m1",
+      "title": "Runtime, CLI, Ambiente & Event Loop",
+      "level": "iniciante",
+      "description": "Entenda a arquitetura V8 + libuv, use módulos ESM modernos, leia argumentos/variáveis de ambiente e observe na prática a ordem de execução do Event Loop.",
+      "lessons": [
+        {
+          "id": "node-m1-01-runtime-esm",
+          "title": "Runtime Node.js, process, CLI e ES Modules",
+          "level": "iniciante",
+          "estimatedMinutes": 25,
+          "objectives": [
+            "Importar módulos internos usando o prefixo explícito node:* em ES Modules (.mjs)",
+            "Inspecionar versão do runtime, plataforma, argumentos CLI (process.argv) e variáveis de ambiente",
+            "Aplicar valores padrão seguros e definir process.exitCode sem interromper I/O pendente"
+          ],
+          "contentMarkdown": "## O que acontece quando você executa `node arquivo.mjs`\n\nAo iniciar um script no Node.js, o binário inicializa o **motor V8**, a **libuv** e os bindings nativos da API padrão. A extensão **`.mjs`** instrui o runtime a tratar o arquivo estritamente como **ECMAScript Module (ESM)**, independentemente da configuração do `package.json`.\n\n### Prefixo `node:` para módulos internos\n\nDesde o Node 16+, a prática recomendada é sempre usar o prefixo **`node:`** ao importar APIs embutidas (`node:process`, `node:fs/promises`, `node:path`). Isso evita colisão caso algum pacote malicioso no npm tente publicar um pacote chamado `fs` ou `process`, além de deixar explícita a origem nativa:\n\n```js\nimport { argv, env, version, platform } from 'node:process';\n```\n\n### Lendo argumentos CLI e variáveis de ambiente\n\n| Propriedade | Conteúdo | Exemplo prático |\n| :--- | :--- | :--- |\n| `process.argv` | Array com `[binárioNode, caminhoScript, ...args]` | `process.argv.slice(2)` pega só os argumentos do usuário |\n| `process.env` | Objeto com variáveis de ambiente do processo | `process.env.APP_ENV ?? 'development'` |\n| `process.version` | Versão exata do Node.js | `v24.x.x` |\n| `process.exitCode` | Código de saída ao encerrar naturalmente (`0` = sucesso) | `process.exitCode = 1` |\n\n> **Dica de boas práticas:** Prefira `process.exitCode = 1` em vez de `process.exit(1)` sempre que houver logs ou streams sendo gravados, pois `process.exit()` encerra imediatamente antes do flush de buffers.",
+          "keyTakeaways": [
+            "Arquivos .mjs habilitam ESM nativamente sem precisar alterar o package.json.",
+            "Sempre utilize o prefixo node: ao importar módulos nativos como node:process.",
+            "Use process.argv.slice(2) para extrair argumentos reais passados ao script CLI.",
+            "Use o operador nullish coalescing (??) para definir defaults seguros em process.env."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "Inspetor de Ambiente CLI em ESM",
+            "instructions": "Complete o script `aula-01-runtime.mjs` importando `argv`, `env`, `platform` e `version` de `node:process`. Extraia os argumentos do usuário com `argv.slice(2)`, leia `env.APP_ENV` com fallback `'development'`, monte o objeto de diagnóstico e imprima em JSON formatado (`JSON.stringify(..., null, 2)`).",
+            "files": {
+              "filename": "aula-01-runtime.mjs",
+              "code": "// TODO: importe argv, env, platform e version de 'node:process'\nconst userArgs = []; // TODO: usar argv.slice(2)\nconst appEnv = 'development'; // TODO: usar env.APP_ENV ?? 'development'\n\nconst report = {\n  runtime: 'TODO',\n  platform: 'TODO',\n  appEnv,\n  args: userArgs,\n  hasArgs: userArgs.length > 0\n};\n\nconsole.log(JSON.stringify(report, null, 2));\n"
+            },
+            "solutionCode": "import { argv, env, platform, version } from 'node:process';\n\nconst userArgs = argv.slice(2);\nconst appEnv = env.APP_ENV ?? 'development';\n\nconst report = {\n  runtime: `Node.js ${version}`,\n  platform,\n  appEnv,\n  args: userArgs,\n  hasArgs: userArgs.length > 0\n};\n\nconsole.log(JSON.stringify(report, null, 2));\n",
+            "expectedConsoleOutput": [
+              "{",
+              "  \"runtime\": \"Node.js v26.x.x\",",
+              "  \"platform\": \"win32\",",
+              "  \"appEnv\": \"development\",",
+              "  \"args\": [",
+              "    \"--modo=estudo\"",
+              "  ],",
+              "  \"hasArgs\": true",
+              "}"
+            ],
+            "checks": [
+              {
+                "id": "chk-import-node-process",
+                "description": "Importa APIs diretamente de node:process via ESM",
+                "type": "code-regex",
+                "target": "import\\s*\\{[^}]*argv[^}]*\\}\\s*from\\s*['\"]node:process['\"]"
+              },
+              {
+                "id": "chk-argv-slice",
+                "description": "Extrai argumentos do usuário usando argv.slice(2)",
+                "type": "code-includes",
+                "target": "argv.slice(2)"
+              },
+              {
+                "id": "chk-env-fallback",
+                "description": "Lê env.APP_ENV com fallback nullish coalescing",
+                "type": "code-regex",
+                "target": "env\\.APP_ENV\\s*\\?\\?\\s*['\"]development['\"]"
+              },
+              {
+                "id": "chk-json-output",
+                "description": "Serializa o relatório com JSON.stringify",
+                "type": "code-includes",
+                "target": "JSON.stringify(report"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22 ou superior instalado",
+                "Terminal PowerShell (Windows) ou Bash/Zsh (Linux/macOS)"
+              ],
+              "quickCreatePowerShell": "$code = @'\nimport { argv, env, platform, version } from 'node:process';\nconst userArgs = argv.slice(2);\nconst appEnv = env.APP_ENV ?? 'development';\nconst report = { runtime: `Node.js ${version}`, platform, appEnv, args: userArgs, hasArgs: userArgs.length > 0 };\nconsole.log(JSON.stringify(report, null, 2));\n'@\nSet-Content -Path aula-01-runtime.mjs -Value $code -Encoding UTF8; node aula-01-runtime.mjs --modo=estudo",
+              "quickCreateBash": "cat << 'EOF' > aula-01-runtime.mjs\nimport { argv, env, platform, version } from 'node:process';\nconst userArgs = argv.slice(2);\nconst appEnv = env.APP_ENV ?? 'development';\nconst report = { runtime: `Node.js ${version}`, platform, appEnv, args: userArgs, hasArgs: userArgs.length > 0 };\nconsole.log(JSON.stringify(report, null, 2));\nEOF\nnode aula-01-runtime.mjs --modo=estudo",
+              "runCommand": "node aula-01-runtime.mjs --modo=estudo",
+              "howToVerifyLocally": [
+                "Execute `node aula-01-runtime.mjs --modo=estudo` e confirme o JSON exibindo `\"hasArgs\": true` e `\"--modo=estudo\"` em `args`.",
+                "No PowerShell, teste alterando o ambiente: `$env:APP_ENV=\"staging\"; node aula-01-runtime.mjs; Remove-Item Env:APP_ENV`."
+              ],
+              "troubleshooting": [
+                "Se receber \"SyntaxError: Cannot use import statement\", verifique se o arquivo termina exatamente em .mjs.",
+                "Se `node` não for encontrado, reabra o terminal após instalar o Node.js para atualizar o PATH."
+              ]
+            }
+          }
+        },
+        {
+          "id": "node-m1-02-env-watch-event-loop",
+          "title": "Variáveis de Ambiente (--env-file), --watch e Fases do Event Loop",
+          "level": "iniciante",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Compreender a prioridade entre código síncrono, process.nextTick, Promises (Microtasks), timers e setImmediate",
+            "Evitar loops síncronos que travam a fase de poll do Event Loop",
+            "Utilizar --env-file e --watch no fluxo de desenvolvimento local"
+          ],
+          "contentMarkdown": "## Como o Event Loop decide o que executa primeiro\n\nUm erro comum de quem vem de linguagens multi-thread é assumir que `setTimeout(fn, 0)` roda \"imediatamente\". Na realidade, o Node.js segue uma hierarquia rígida de filas:\n\n1. **Código síncrono atual** (Call Stack até esvaziar).\n2. **Fila `process.nextTick`** (drenada antes de qualquer microtask ou fase da libuv — cuidado: recursão em `nextTick` causa *starvation* de I/O!).\n3. **Microtasks** (`Promise.then`, `queueMicrotask`).\n4. **Fases da `libuv`**: **Timers** (`setTimeout`/`setInterval`), **Poll** (I/O) e **Check** (`setImmediate`).\n\n### `setTimeout(..., 0)` vs `setImmediate(...)`\n\nNo escopo principal (*top-level*), a ordem entre `setTimeout(fn, 0)` e `setImmediate(fn)` pode variar conforme o tempo de inicialização do timer pelo sistema operacional. Porém, **dentro de um callback de I/O** (fase *poll*), o próximo passo imediato do loop é sempre a fase *check*, garantindo que **`setImmediate` execute antes de `setTimeout(..., 0)`**.\n\n```js\nimport { readFile } from 'node:fs/promises';\n// Após um evento de I/O, setImmediate precede timers 0ms.\n```\n\n### Flags modernas de produtividade\n\n- `node --env-file=.env app.mjs`: injeta variáveis de um arquivo `.env` sem instalar `dotenv`.\n- `node --watch app.mjs`: reinicia automaticamente ao salvar qualquer arquivo importado.",
+          "keyTakeaways": [
+            "Código síncrono sempre termina antes de qualquer callback assíncrono.",
+            "process.nextTick tem prioridade sobre Promise.resolve().then().",
+            "Microtasks são drenadas antes da transição para a próxima fase do Event Loop.",
+            "Dentro de callbacks de I/O, setImmediate executa antes de setTimeout(..., 0)."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "Simulador Determinístico do Event Loop",
+            "instructions": "Complete `aula-02-event-loop.mjs` usando `readFile` de `node:fs` para observar a transição real após uma operação de I/O: registre `1-sync` no escopo principal e, dentro do callback de I/O, agende `process.nextTick` (`2-nextTick`), `Promise.resolve().then` (`3-microtask`), `setImmediate` (`4-setImmediate`) e `setTimeout(..., 0)` (`5-setTimeout`).",
+            "files": {
+              "filename": "aula-02-event-loop.mjs",
+              "code": "import { readFile } from 'node:fs';\n\nconst trace = [];\ntrace.push('1-sync');\n\nawait new Promise((resolve) => {\n  readFile(import.meta.filename, 'utf8', () => {\n    // TODO: agendar nextTick, microtask Promise, setImmediate e setTimeout(..., 0)\n    resolve();\n  });\n});\n\nconsole.log('Ordem:', trace.join(' -> '));\n"
+            },
+            "solutionCode": "import { readFile } from 'node:fs';\n\nconst trace = [];\ntrace.push('1-sync');\n\nawait new Promise((resolve) => {\n  readFile(import.meta.filename, 'utf8', () => {\n    Promise.resolve().then(() => trace.push('3-microtask'));\n    process.nextTick(() => trace.push('2-nextTick'));\n    setTimeout(() => {\n      trace.push('5-setTimeout');\n      resolve();\n    }, 0);\n    setImmediate(() => {\n      trace.push('4-setImmediate');\n    });\n  });\n});\n\nconsole.log('Ordem:', trace.join(' -> '));\n",
+            "expectedConsoleOutput": [
+              "Ordem: 1-sync -> 2-nextTick -> 3-microtask -> 4-setImmediate -> 5-setTimeout"
+            ],
+            "checks": [
+              {
+                "id": "chk-nexttick",
+                "description": "Agenda callback com process.nextTick",
+                "type": "code-includes",
+                "target": "process.nextTick"
+              },
+              {
+                "id": "chk-promise-microtask",
+                "description": "Agenda microtask com Promise.resolve().then",
+                "type": "code-includes",
+                "target": "Promise.resolve().then"
+              },
+              {
+                "id": "chk-setimmediate",
+                "description": "Usa setImmediate na fase check após I/O",
+                "type": "code-includes",
+                "target": "setImmediate("
+              },
+              {
+                "id": "chk-settimeout",
+                "description": "Agenda timer com setTimeout",
+                "type": "code-regex",
+                "target": "setTimeout\\s*\\("
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22+ (suporte a import.meta.filename)"
+              ],
+              "quickCreatePowerShell": "@'\nimport { readFile } from 'node:fs';\nconst trace = [];\ntrace.push('1-sync');\nawait new Promise((resolve) => {\n  readFile(import.meta.filename, 'utf8', () => {\n    Promise.resolve().then(() => trace.push('3-microtask'));\n    process.nextTick(() => trace.push('2-nextTick'));\n    setTimeout(() => { trace.push('5-setTimeout'); resolve(); }, 0);\n    setImmediate(() => { trace.push('4-setImmediate'); });\n  });\n});\nconsole.log('Ordem:', trace.join(' -> '));\n'@ | Set-Content -Path aula-02-event-loop.mjs -Encoding UTF8; node aula-02-event-loop.mjs",
+              "quickCreateBash": "cat << 'EOF' > aula-02-event-loop.mjs\nimport { readFile } from 'node:fs';\nconst trace = [];\ntrace.push('1-sync');\nawait new Promise((resolve) => {\n  readFile(import.meta.filename, 'utf8', () => {\n    Promise.resolve().then(() => trace.push('3-microtask'));\n    process.nextTick(() => trace.push('2-nextTick'));\n    setTimeout(() => { trace.push('5-setTimeout'); resolve(); }, 0);\n    setImmediate(() => { trace.push('4-setImmediate'); });\n  });\n});\nconsole.log('Ordem:', trace.join(' -> '));\nEOF\nnode aula-02-event-loop.mjs",
+              "runCommand": "node aula-02-event-loop.mjs",
+              "howToVerifyLocally": [
+                "Confirme que a saída impressa é exatamente `Ordem: 1-sync -> 2-nextTick -> 3-microtask -> 4-setImmediate -> 5-setTimeout`.",
+                "Experimente rodar `node --watch aula-02-event-loop.mjs` e alterar o texto do `console.log` para observar o hot-reload nativo."
+              ],
+              "troubleshooting": [
+                "Em Node < 20.11, `import.meta.filename` é undefined; use `new URL(import.meta.url)` como alternativa."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "node-m2",
+      "title": "Arquivos Seguros, Buffers & Streams",
+      "level": "iniciante",
+      "description": "Manipule o sistema de arquivos sem bloquear o Event Loop, previna vulnerabilidades de Path Traversal e processe fluxos de dados com Streams e backpressure.",
+      "lessons": [
+        {
+          "id": "node-m2-01-fs-path-seguro",
+          "title": "node:fs/promises, node:path e Proteção contra Path Traversal",
+          "level": "iniciante",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Criar diretórios, gravar e ler arquivos de forma assíncrona usando node:fs/promises",
+            "Resolver caminhos portáveis entre Windows e POSIX usando node:path",
+            "Implementar validação estrita contra Path Traversal (../) antes de acessar o disco"
+          ],
+          "contentMarkdown": "## Acesso a Disco Assíncrono e Portável\n\nO módulo **`node:fs/promises`** delega operações de disco ao Thread Pool da `libuv` e retorna `Promises`, permitindo que outras conexões HTTP continuem fluindo enquanto o disco responde.\n\nPara evitar problemas entre barras invertidas (`\\` no Windows) e barras normais (`/` no Linux/macOS), nunca concatene caminhos com `+ \"/\" +`. Utilize **`path.join`**, **`path.resolve`** e **`path.sep`**.\n\n### A vulnerabilidade de Path Traversal\n\nImagine uma rota `/download?arquivo=relatorio.txt`. Se um atacante enviar `../../.env` ou `..\\..\\segredo.txt`, um simples `path.join(pastaPublica, nomeArquivo)` permitirá ler arquivos fora da pasta autorizada!\n\n```js\nimport path from 'node:path';\n\nfunction resolveSafePath(baseDir, userInput) {\n  const root = path.resolve(baseDir);\n  const candidate = path.resolve(root, userInput);\n  if (candidate !== root && !candidate.startsWith(root + path.sep)) {\n    throw new Error('Caminho fora do diretório permitido (Path Traversal)');\n  }\n  return candidate;\n}\n```\n\nObserve o detalhe crucial de segurança: concatenar `root + path.sep` impede o falso positivo em diretórios com prefixo parecido, como `/srv/files` versus `/srv/files-secretos`.",
+          "keyTakeaways": [
+            "Prefira sempre node:fs/promises em vez de métodos síncronos (*Sync) em servidores.",
+            "Use path.resolve e path.sep para normalizar caminhos entre Windows, Linux e macOS.",
+            "Valide sempre candidate.startsWith(root + path.sep) antes de ler ou gravar arquivos a partir de entrada do usuário."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "Leitor/Gravador Seguro com Barreira Anti-Traversal",
+            "instructions": "Complete `aula-03-fs-path.mjs` implementando `resolveSafePath(baseDir, relativePath)` com `path.resolve` e `path.sep`, gravando um arquivo em uma subpasta temporária via `mkdir` + `writeFile`, lendo-o de volta com `readFile` e bloqueando uma tentativa maliciosa `../../segredo.txt`.",
+            "files": {
+              "filename": "aula-03-fs-path.mjs",
+              "code": "import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\n\nexport function resolveSafePath(baseDir, userPath) {\n  // TODO: resolver root e target e validar startsWith(root + path.sep)\n  return path.join(baseDir, userPath);\n}\n\nconst sandboxDir = path.join(os.tmpdir(), 'hubschool-fs-lab');\nawait mkdir(sandboxDir, { recursive: true });\n\n// TODO: gravar notas.txt dentro de sandboxDir e ler com readFile\n// TODO: testar resolveSafePath(sandboxDir, '../../segredo.txt') dentro de try/catch\nawait rm(sandboxDir, { recursive: true, force: true });\n"
+            },
+            "solutionCode": "import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\n\nexport function resolveSafePath(baseDir, userPath) {\n  const root = path.resolve(baseDir);\n  const target = path.resolve(root, userPath);\n  if (!target.startsWith(root + path.sep)) {\n    throw new Error('Path traversal bloqueado');\n  }\n  return target;\n}\n\nconst sandboxDir = path.join(os.tmpdir(), 'hubschool-fs-lab');\nawait mkdir(sandboxDir, { recursive: true });\n\nconst safeFile = resolveSafePath(sandboxDir, 'notas.txt');\nawait writeFile(safeFile, 'Conteudo seguro', 'utf8');\nconst content = await readFile(safeFile, 'utf8');\nconsole.log('Arquivo lido:', content);\n\ntry {\n  resolveSafePath(sandboxDir, '../../segredo.txt');\n} catch (err) {\n  console.log('Bloqueio:', err.message);\n}\n\nawait rm(sandboxDir, { recursive: true, force: true });\n",
+            "expectedConsoleOutput": [
+              "Arquivo lido: Conteudo seguro",
+              "Bloqueio: Path traversal bloqueado"
+            ],
+            "checks": [
+              {
+                "id": "chk-fs-promises",
+                "description": "Importa operações assíncronas de node:fs/promises",
+                "type": "code-includes",
+                "target": "node:fs/promises"
+              },
+              {
+                "id": "chk-path-resolve",
+                "description": "Usa path.resolve para normalizar root e target",
+                "type": "code-includes",
+                "target": "path.resolve("
+              },
+              {
+                "id": "chk-path-sep-guard",
+                "description": "Valida prefixo com root + path.sep",
+                "type": "code-regex",
+                "target": "startsWith\\(\\s*root\\s*\\+\\s*path\\.sep\\s*\\)"
+              },
+              {
+                "id": "chk-write-read",
+                "description": "Executa writeFile e readFile assíncronos",
+                "type": "code-regex",
+                "target": "await\\s+writeFile[\\s\\S]*await\\s+readFile"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22+"
+              ],
+              "quickCreatePowerShell": "@'\nimport { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\nfunction resolveSafePath(baseDir, userPath) {\n  const root = path.resolve(baseDir);\n  const target = path.resolve(root, userPath);\n  if (!target.startsWith(root + path.sep)) throw new Error('Path traversal bloqueado');\n  return target;\n}\nconst sandboxDir = path.join(os.tmpdir(), 'hubschool-fs-lab');\nawait mkdir(sandboxDir, { recursive: true });\nconst safeFile = resolveSafePath(sandboxDir, 'notas.txt');\nawait writeFile(safeFile, 'Conteudo seguro', 'utf8');\nconsole.log('Arquivo lido:', await readFile(safeFile, 'utf8'));\ntry { resolveSafePath(sandboxDir, '../../segredo.txt'); } catch (e) { console.log('Bloqueio:', e.message); }\nawait rm(sandboxDir, { recursive: true, force: true });\n'@ | Set-Content -Path aula-03-fs-path.mjs -Encoding UTF8; node aula-03-fs-path.mjs",
+              "quickCreateBash": "cat << 'EOF' > aula-03-fs-path.mjs\nimport { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\nfunction resolveSafePath(baseDir, userPath) {\n  const root = path.resolve(baseDir);\n  const target = path.resolve(root, userPath);\n  if (!target.startsWith(root + path.sep)) throw new Error('Path traversal bloqueado');\n  return target;\n}\nconst sandboxDir = path.join(os.tmpdir(), 'hubschool-fs-lab');\nawait mkdir(sandboxDir, { recursive: true });\nconst safeFile = resolveSafePath(sandboxDir, 'notas.txt');\nawait writeFile(safeFile, 'Conteudo seguro', 'utf8');\nconsole.log('Arquivo lido:', await readFile(safeFile, 'utf8'));\ntry { resolveSafePath(sandboxDir, '../../segredo.txt'); } catch (e) { console.log('Bloqueio:', e.message); }\nawait rm(sandboxDir, { recursive: true, force: true });\nEOF\nnode aula-03-fs-path.mjs",
+              "runCommand": "node aula-03-fs-path.mjs",
+              "howToVerifyLocally": [
+                "Verifique as duas linhas no terminal: leitura bem-sucedida e bloqueio da tentativa `../../segredo.txt`."
+              ],
+              "troubleshooting": [
+                "A pasta temporária usada é `os.tmpdir()`, garantindo permissão de escrita sem poluir o repositório."
+              ]
+            }
+          }
+        },
+        {
+          "id": "node-m2-02-buffers-streams",
+          "title": "Buffers, Streams e Backpressure com node:stream/promises",
+          "level": "iniciante",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Compreender como Buffers manipulam dados binários fora do heap principal do V8",
+            "Transformar fluxos de dados em memória constante usando Readable, Transform e Writable",
+            "Orquestrar cadeias de streams de forma segura com pipeline() de node:stream/promises"
+          ],
+          "contentMarkdown": "## Por que Streams importam em backends reais\n\nQuando você lê um arquivo CSV de 500 MB com `await readFile(...)`, o Node precisa alocar 500 MB inteiros em um único **`Buffer`** antes de processar a primeira linha. Se 10 usuários fizerem isso ao mesmo tempo, o processo cai por falta de memória.\n\nCom **Streams**, o dado flui em pequenos **chunks** (ex.: 64 KB por padrão) por um encanamento composto por:\n\n- **`Readable`**: fonte de dados (`fs.createReadStream`, `Readable.from`, corpo `req` de HTTP).\n- **`Transform`**: etapa intermediária que modifica chunks em trânsito (compressão `zlib`, normalização de texto).\n- **`Writable`**: destino final (`fs.createWriteStream`, `res` HTTP, gravação em lote).\n\n### `pipeline()` e Backpressure\n\nSe o destino (`Writable`) for mais lento que a origem (`Readable`), a memória acumularia chunks sem controle. O mecanismo de **backpressure** sinaliza para a fonte pausar até o destino drenar o buffer interno. Usar **`pipeline` de `node:stream/promises`** garante tratamento automático de backpressure, propagação de erros via `await` e destruição limpa de todos os streams envolvidos.",
+          "keyTakeaways": [
+            "Buffer representa bytes brutos (subclasse de Uint8Array) usados em rede, criptografia e arquivos.",
+            "Streams mantêm o uso de memória constante independente do tamanho total da entrada.",
+            "Sempre prefira pipeline() de node:stream/promises em vez de .pipe() encadeado manualmente."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "Pipeline Transformador de Logs em Fluxo",
+            "instructions": "Complete `aula-04-streams.mjs` criando um `Readable.from(...)` com linhas em minúsculo, um `Transform` que converte cada chunk para maiúsculas usando `Buffer.from` / `.toString('utf8').toUpperCase()` e contabiliza quantos chunks passaram, e um `Writable` coletor conectados via `await pipeline(...)`.",
+            "files": {
+              "filename": "aula-04-streams.mjs",
+              "code": "import { Readable, Transform, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\n\nconst source = Readable.from(['info:boot\\n', 'warn:cache\\n', 'ok:ready\\n']);\nlet chunksProcessed = 0;\nconst collected = [];\n\n// TODO: implementar Transform e Writable e conectar com await pipeline(...)\nconsole.log('Chunks:', chunksProcessed);\nconsole.log('Saida:', collected.join('').trim());\n"
+            },
+            "solutionCode": "import { Readable, Transform, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\n\nconst source = Readable.from(['info:boot\\n', 'warn:cache\\n', 'ok:ready\\n']);\nlet chunksProcessed = 0;\nconst collected = [];\n\nconst upperTransform = new Transform({\n  transform(chunk, _encoding, callback) {\n    chunksProcessed += 1;\n    const text = Buffer.from(chunk).toString('utf8').toUpperCase();\n    callback(null, text);\n  }\n});\n\nconst sink = new Writable({\n  write(chunk, _encoding, callback) {\n    collected.push(chunk.toString('utf8'));\n    callback();\n  }\n});\n\nawait pipeline(source, upperTransform, sink);\n\nconsole.log('Chunks:', chunksProcessed);\nconsole.log('Saida:', collected.join(' | ').replace(/\\n/g, ''));\n",
+            "expectedConsoleOutput": [
+              "Chunks: 3",
+              "Saida: INFO:BOOT | WARN:CACHE | OK:READY"
+            ],
+            "checks": [
+              {
+                "id": "chk-stream-pipeline-import",
+                "description": "Importa pipeline de node:stream/promises",
+                "type": "code-includes",
+                "target": "node:stream/promises"
+              },
+              {
+                "id": "chk-transform-class",
+                "description": "Instancia um stream Transform customizado",
+                "type": "code-regex",
+                "target": "new\\s+Transform\\s*\\("
+              },
+              {
+                "id": "chk-writable-class",
+                "description": "Instancia um stream Writable customizado",
+                "type": "code-regex",
+                "target": "new\\s+Writable\\s*\\("
+              },
+              {
+                "id": "chk-await-pipeline",
+                "description": "Executa await pipeline(...) conectando os streams",
+                "type": "code-regex",
+                "target": "await\\s+pipeline\\s*\\("
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22+"
+              ],
+              "quickCreatePowerShell": "@'\nimport { Readable, Transform, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\nconst source = Readable.from(['info:boot\\n', 'warn:cache\\n', 'ok:ready\\n']);\nlet chunksProcessed = 0;\nconst collected = [];\nconst upperTransform = new Transform({\n  transform(chunk, _enc, cb) { chunksProcessed += 1; cb(null, Buffer.from(chunk).toString('utf8').toUpperCase()); }\n});\nconst sink = new Writable({\n  write(chunk, _enc, cb) { collected.push(chunk.toString('utf8')); cb(); }\n});\nawait pipeline(source, upperTransform, sink);\nconsole.log('Chunks:', chunksProcessed);\nconsole.log('Saida:', collected.join(' | ').replace(/\\n/g, ''));\n'@ | Set-Content -Path aula-04-streams.mjs -Encoding UTF8; node aula-04-streams.mjs",
+              "quickCreateBash": "cat << 'EOF' > aula-04-streams.mjs\nimport { Readable, Transform, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\nconst source = Readable.from(['info:boot\\n', 'warn:cache\\n', 'ok:ready\\n']);\nlet chunksProcessed = 0;\nconst collected = [];\nconst upperTransform = new Transform({\n  transform(chunk, _enc, cb) { chunksProcessed += 1; cb(null, Buffer.from(chunk).toString('utf8').toUpperCase()); }\n});\nconst sink = new Writable({\n  write(chunk, _enc, cb) { collected.push(chunk.toString('utf8')); cb(); }\n});\nawait pipeline(source, upperTransform, sink);\nconsole.log('Chunks:', chunksProcessed);\nconsole.log('Saida:', collected.join(' | ').replace(/\\n/g, ''));\nEOF\nnode aula-04-streams.mjs",
+              "runCommand": "node aula-04-streams.mjs",
+              "howToVerifyLocally": [
+                "Execute `node aula-04-streams.mjs` e confirme `Chunks: 3` e `Saida: INFO:BOOT | WARN:CACHE | OK:READY`."
+              ],
+              "troubleshooting": [
+                "Esquecer de chamar `callback()` dentro de `transform` ou `write` trava o pipeline esperando conclusão."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "node-m3",
+      "title": "Servidor HTTP Nativo, Rotas REST & Segurança",
+      "level": "intermediario",
+      "description": "Construa APIs HTTP com node:http sem frameworks, trate URLs/JSON/headers de segurança e proteja endpoints contra payloads abusivos.",
+      "lessons": [
+        {
+          "id": "node-m3-01-http-rotas-json",
+          "title": "Servidor HTTP Nativo (node:http), Roteamento e Headers Seguros",
+          "level": "intermediario",
+          "estimatedMinutes": 35,
+          "objectives": [
+            "Criar um servidor HTTP com http.createServer da biblioteca node:http",
+            "Analisar método e pathname com a classe padrão WHATWG URL",
+            "Enviar respostas JSON padronizadas com status code e cabeçalho X-Content-Type-Options: nosniff"
+          ],
+          "contentMarkdown": "## Anatomia de um Servidor HTTP sem Frameworks\n\nFrameworks como Express e Fastify são camadas construídas sobre o módulo nativo **`node:http`**. Entender `http.createServer((req, res) => ...)` revela exatamente como requisições chegam e respostas saem do processo Node.\n\n### Parseando URLs com segurança\n\nEvite a antiga função `url.parse(req.url)`. A abordagem moderna utiliza o construtor **`new URL(req.url ?? '/', 'http://127.0.0.1')`**, que entrega `.pathname` e `.searchParams` padronizados.\n\n### Helper `sendJson` com Headers Defensivos\n\n```js\nfunction sendJson(res, statusCode, payload) {\n  res.writeHead(statusCode, {\n    'Content-Type': 'application/json; charset=utf-8',\n    'X-Content-Type-Options': 'nosniff'\n  });\n  res.end(JSON.stringify(payload));\n}\n```\n\nO cabeçalho **`X-Content-Type-Options: nosniff`** instrui navegadores a não tentarem adivinhar MIME types diferentes de `application/json`, reduzindo riscos de ataques por MIME sniffing.",
+          "keyTakeaways": [
+            "Use new URL(req.url ?? \"/\", \"http://127.0.0.1\") para extrair pathname e query strings.",
+            "Centralize respostas em um helper sendJson definindo Content-Type e X-Content-Type-Options: nosniff.",
+            "Escutar na porta 0 (server.listen(0)) permite subir servidores efêmeros para testes automatizados sem colisão de portas."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "API HTTP Nativa com Auto-Teste via fetch",
+            "instructions": "Complete `aula-05-http-server.mjs` criando um servidor com `http.createServer` que responda JSON em `GET /health` (`200`) e `GET /api/tracks` (`200`), e `404` para outras rotas. Em seguida, inicie o servidor em `127.0.0.1` na porta efêmera `0`, valide as rotas com `fetch` nativo e feche o servidor ao final.",
+            "files": {
+              "filename": "aula-05-http-server.mjs",
+              "code": "import http from 'node:http';\n\nfunction sendJson(res, status, data) {\n  // TODO: writeHead com Content-Type JSON e X-Content-Type-Options: nosniff\n  res.end(JSON.stringify(data));\n}\n\nconst server = http.createServer((req, res) => {\n  const url = new URL(req.url ?? '/', 'http://127.0.0.1');\n  // TODO: implementar GET /health, GET /api/tracks e fallback 404\n  sendJson(res, 404, { error: 'Not found' });\n});\n\n// TODO: server.listen(0, '127.0.0.1'), testar /health e /nao-existe com fetch e fechar server\n"
+            },
+            "solutionCode": "import http from 'node:http';\n\nfunction sendJson(res, status, data) {\n  res.writeHead(status, {\n    'Content-Type': 'application/json; charset=utf-8',\n    'X-Content-Type-Options': 'nosniff'\n  });\n  res.end(JSON.stringify(data));\n}\n\nconst server = http.createServer((req, res) => {\n  const url = new URL(req.url ?? '/', 'http://127.0.0.1');\n  if (req.method === 'GET' && url.pathname === '/health') {\n    return sendJson(res, 200, { status: 'ok' });\n  }\n  if (req.method === 'GET' && url.pathname === '/api/tracks') {\n    return sendJson(res, 200, { tracks: ['nodejs', 'php'] });\n  }\n  return sendJson(res, 404, { error: 'Rota não encontrada' });\n});\n\nawait new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));\nconst { port } = server.address();\nconst baseUrl = `http://127.0.0.1:${port}`;\n\nconst healthRes = await fetch(`${baseUrl}/health`);\nconst notFoundRes = await fetch(`${baseUrl}/inexistente`);\nconsole.log('/health ->', healthRes.status, await healthRes.json());\nconsole.log('/inexistente ->', notFoundRes.status, await notFoundRes.json());\n\nserver.close();\n",
+            "expectedConsoleOutput": [
+              "/health -> 200 { status: 'ok' }",
+              "/inexistente -> 404 { error: 'Rota não encontrada' }"
+            ],
+            "checks": [
+              {
+                "id": "chk-http-create-server",
+                "description": "Usa http.createServer de node:http",
+                "type": "code-includes",
+                "target": "http.createServer"
+              },
+              {
+                "id": "chk-whatwg-url",
+                "description": "Usa new URL para extrair pathname de forma segura",
+                "type": "code-includes",
+                "target": "new URL(req.url"
+              },
+              {
+                "id": "chk-nosniff-header",
+                "description": "Define header de segurança X-Content-Type-Options: nosniff",
+                "type": "code-includes",
+                "target": "X-Content-Type-Options"
+              },
+              {
+                "id": "chk-fetch-verify",
+                "description": "Verifica endpoints com fetch nativo e fecha o servidor",
+                "type": "code-regex",
+                "target": "await\\s+fetch\\([\\s\\S]*server\\.close\\("
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22+"
+              ],
+              "quickCreatePowerShell": "@'\nimport http from 'node:http';\nfunction sendJson(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\nconst server = http.createServer((req, res) => {\n  const url = new URL(req.url ?? '/', 'http://127.0.0.1');\n  if (req.method === 'GET' && url.pathname === '/health') return sendJson(res, 200, { status: 'ok' });\n  if (req.method === 'GET' && url.pathname === '/api/tracks') return sendJson(res, 200, { tracks: ['nodejs', 'php'] });\n  return sendJson(res, 404, { error: 'Rota não encontrada' });\n});\nawait new Promise((r) => server.listen(0, '127.0.0.1', r));\nconst { port } = server.address();\nconst h = await fetch(`http://127.0.0.1:${port}/health`);\nconst nf = await fetch(`http://127.0.0.1:${port}/inexistente`);\nconsole.log('/health ->', h.status, await h.json());\nconsole.log('/inexistente ->', nf.status, await nf.json());\nserver.close();\n'@ | Set-Content -Path aula-05-http-server.mjs -Encoding UTF8; node aula-05-http-server.mjs",
+              "quickCreateBash": "cat << 'EOF' > aula-05-http-server.mjs\nimport http from 'node:http';\nfunction sendJson(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\nconst server = http.createServer((req, res) => {\n  const url = new URL(req.url ?? '/', 'http://127.0.0.1');\n  if (req.method === 'GET' && url.pathname === '/health') return sendJson(res, 200, { status: 'ok' });\n  if (req.method === 'GET' && url.pathname === '/api/tracks') return sendJson(res, 200, { tracks: ['nodejs', 'php'] });\n  return sendJson(res, 404, { error: 'Rota não encontrada' });\n});\nawait new Promise((r) => server.listen(0, '127.0.0.1', r));\nconst { port } = server.address();\nconst h = await fetch(`http://127.0.0.1:${port}/health`);\nconst nf = await fetch(`http://127.0.0.1:${port}/inexistente`);\nconsole.log('/health ->', h.status, await h.json());\nconsole.log('/inexistente ->', nf.status, await nf.json());\nserver.close();\nEOF\nnode aula-05-http-server.mjs",
+              "runCommand": "node aula-05-http-server.mjs",
+              "howToVerifyLocally": [
+                "Execute `node aula-05-http-server.mjs`; ele sobe em porta efêmera, testa as rotas com `fetch` e encerra sozinho após imprimir os status `200` e `404`."
+              ],
+              "troubleshooting": [
+                "Se o script não encerrar, garanta que `server.close()` esteja sendo chamado após o `await fetch(...)`."
+              ]
+            }
+          }
+        },
+        {
+          "id": "node-m3-02-body-headers-seguranca",
+          "title": "Leitura Segura de Body JSON, Limite de Payload e Status 413/400",
+          "level": "intermediario",
+          "estimatedMinutes": 35,
+          "objectives": [
+            "Ler o corpo da requisição HTTP como AsyncIterable usando for await (const chunk of req)",
+            "Impor limite máximo de bytes (maxBytes) retornando HTTP 413 contra exaustão de memória",
+            "Tratar JSON malformado com HTTP 400 sem derrubar o servidor"
+          ],
+          "contentMarkdown": "## Recebendo POST JSON sem `express.json()`\n\nNo `node:http`, o objeto `req` (*IncomingMessage*) é um **`Readable` stream** que implementa iteração assíncrona (`for await...of`). Isso permite ler o corpo da requisição chunk a chunk.\n\n### Por que impor um limite de bytes (`maxBytes`)?\n\nSem limite de tamanho, um cliente mal-intencionado pode enviar um payload infinito de gigabytes até derrubar o servidor por **Out-Of-Memory (DoS)**.\n\n```js\nasync function readJsonBody(req, maxBytes = 16 * 1024) {\n  const chunks = [];\n  let total = 0;\n  for await (const chunk of req) {\n    total += chunk.length;\n    if (total > maxBytes) {\n      const err = new Error('Payload excede o limite');\n      err.statusCode = 413;\n      throw err;\n    }\n    chunks.push(chunk);\n  }\n  try {\n    return JSON.parse(Buffer.concat(chunks).toString('utf8'));\n  } catch {\n    const err = new Error('JSON inválido');\n    err.statusCode = 400;\n    throw err;\n  }\n}\n```\n\nSempre capture exceções ao chamar `JSON.parse` e devolva **400 Bad Request** em vez de deixar a exceção derrubar o processo ou devolver **500**.",
+          "keyTakeaways": [
+            "IncomingMessage (req) é um Readable stream iterável com for await (const chunk of req).",
+            "Concatene chunks com Buffer.concat(chunks) apenas após validar o limite total de bytes.",
+            "Diferencie erros de cliente (400 JSON inválido, 413 Payload Too Large) de falhas internas (500)."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "Parser JSON Defensivo com Limite 413 e Validação 400",
+            "instructions": "Complete `aula-06-http-post.mjs` implementando `readJsonBody(req, maxBytes = 256)` com `for await (const chunk of req)`, `Buffer.concat`, erro `413` quando `total > maxBytes` e erro `400` para JSON inválido. Exponha `POST /api/notes` retornando `201` e valide os 3 cenários (`201`, `400`, `413`) com `fetch`.",
+            "files": {
+              "filename": "aula-06-http-post.mjs",
+              "code": "import http from 'node:http';\n\nasync function readJsonBody(req, maxBytes = 256) {\n  // TODO: ler chunks com for await, checar maxBytes (413) e parsear JSON (400)\n  return {};\n}\n\nconst server = http.createServer(async (req, res) => {\n  if (req.method === 'POST' && req.url === '/api/notes') {\n    try {\n      const body = await readJsonBody(req, 128);\n      res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ created: true, title: body.title }));\n    } catch (err) {\n      res.writeHead(err.statusCode ?? 500, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ error: err.message }));\n    }\n  }\n  res.writeHead(404).end();\n});\n\n// TODO: testar POST válido (201), JSON quebrado (400) e payload > 128 bytes (413)\n"
+            },
+            "solutionCode": "import http from 'node:http';\n\nasync function readJsonBody(req, maxBytes = 256) {\n  const chunks = [];\n  let total = 0;\n  for await (const chunk of req) {\n    total += chunk.length;\n    if (total > maxBytes) {\n      const err = new Error('Payload excede o limite');\n      err.statusCode = 413;\n      throw err;\n    }\n    chunks.push(chunk);\n  }\n  try {\n    return JSON.parse(Buffer.concat(chunks).toString('utf8'));\n  } catch {\n    const err = new Error('JSON inválido');\n    err.statusCode = 400;\n    throw err;\n  }\n}\n\nconst server = http.createServer(async (req, res) => {\n  if (req.method === 'POST' && req.url === '/api/notes') {\n    try {\n      const body = await readJsonBody(req, 128);\n      res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ created: true, title: body.title }));\n    } catch (err) {\n      res.writeHead(err.statusCode ?? 500, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ error: err.message }));\n    }\n  }\n  res.writeHead(404).end();\n});\n\nawait new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));\nconst { port } = server.address();\nconst endpoint = `http://127.0.0.1:${port}/api/notes`;\n\nconst okRes = await fetch(endpoint, { method: 'POST', body: JSON.stringify({ title: 'Streams' }) });\nconst badRes = await fetch(endpoint, { method: 'POST', body: '{quebrado' });\nconst bigRes = await fetch(endpoint, { method: 'POST', body: JSON.stringify({ title: 'x'.repeat(300) }) });\n\nconsole.log('POST válido:', okRes.status, await okRes.json());\nconsole.log('JSON inválido:', badRes.status, await badRes.json());\nconsole.log('Payload grande:', bigRes.status, await bigRes.json());\n\nserver.close();\n",
+            "expectedConsoleOutput": [
+              "POST válido: 201 { created: true, title: 'Streams' }",
+              "JSON inválido: 400 { error: 'JSON inválido' }",
+              "Payload grande: 413 { error: 'Payload excede o limite' }"
+            ],
+            "checks": [
+              {
+                "id": "chk-for-await-req",
+                "description": "Lê corpo de requisição com for await (const chunk of req)",
+                "type": "code-regex",
+                "target": "for\\s+await\\s*\\(\\s*const\\s+\\w+\\s+of\\s+req\\s*\\)"
+              },
+              {
+                "id": "chk-buffer-concat",
+                "description": "Concatena chunks usando Buffer.concat",
+                "type": "code-includes",
+                "target": "Buffer.concat("
+              },
+              {
+                "id": "chk-status-413",
+                "description": "Retorna statusCode 413 quando ultrapassa maxBytes",
+                "type": "code-includes",
+                "target": "statusCode = 413"
+              },
+              {
+                "id": "chk-status-400",
+                "description": "Retorna statusCode 400 para JSON inválido",
+                "type": "code-includes",
+                "target": "statusCode = 400"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22+"
+              ],
+              "quickCreatePowerShell": "@'\nimport http from 'node:http';\nasync function readJsonBody(req, maxBytes = 256) {\n  const chunks = []; let total = 0;\n  for await (const chunk of req) {\n    total += chunk.length;\n    if (total > maxBytes) { const e = new Error('Payload excede o limite'); e.statusCode = 413; throw e; }\n    chunks.push(chunk);\n  }\n  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { const e = new Error('JSON inválido'); e.statusCode = 400; throw e; }\n}\nconst server = http.createServer(async (req, res) => {\n  if (req.method === 'POST' && req.url === '/api/notes') {\n    try {\n      const body = await readJsonBody(req, 128);\n      res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ created: true, title: body.title }));\n    } catch (err) {\n      res.writeHead(err.statusCode ?? 500, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ error: err.message }));\n    }\n  }\n  res.writeHead(404).end();\n});\nawait new Promise((r) => server.listen(0, '127.0.0.1', r));\nconst { port } = server.address();\nconst url = `http://127.0.0.1:${port}/api/notes`;\nfor (const [label, body] of [['POST válido', JSON.stringify({ title: 'Streams' })], ['JSON inválido', '{quebrado'], ['Payload grande', JSON.stringify({ title: 'x'.repeat(300) })]]) {\n  const r = await fetch(url, { method: 'POST', body });\n  console.log(label + ':', r.status, await r.json());\n}\nserver.close();\n'@ | Set-Content -Path aula-06-http-post.mjs -Encoding UTF8; node aula-06-http-post.mjs",
+              "quickCreateBash": "cat << 'EOF' > aula-06-http-post.mjs\nimport http from 'node:http';\nasync function readJsonBody(req, maxBytes = 256) {\n  const chunks = []; let total = 0;\n  for await (const chunk of req) {\n    total += chunk.length;\n    if (total > maxBytes) { const e = new Error('Payload excede o limite'); e.statusCode = 413; throw e; }\n    chunks.push(chunk);\n  }\n  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { const e = new Error('JSON inválido'); e.statusCode = 400; throw e; }\n}\nconst server = http.createServer(async (req, res) => {\n  if (req.method === 'POST' && req.url === '/api/notes') {\n    try {\n      const body = await readJsonBody(req, 128);\n      res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ created: true, title: body.title }));\n    } catch (err) {\n      res.writeHead(err.statusCode ?? 500, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ error: err.message }));\n    }\n  }\n  res.writeHead(404).end();\n});\nawait new Promise((r) => server.listen(0, '127.0.0.1', r));\nconst { port } = server.address();\nconst url = `http://127.0.0.1:${port}/api/notes`;\nfor (const [label, body] of [['POST válido', JSON.stringify({ title: 'Streams' })], ['JSON inválido', '{quebrado'], ['Payload grande', JSON.stringify({ title: 'x'.repeat(300) })]]) {\n  const r = await fetch(url, { method: 'POST', body });\n  console.log(label + ':', r.status, await r.json());\n}\nserver.close();\nEOF\nnode aula-06-http-post.mjs",
+              "runCommand": "node aula-06-http-post.mjs",
+              "howToVerifyLocally": [
+                "Observe os três códigos HTTP retornados no terminal: `201`, `400` e `413`."
+              ],
+              "troubleshooting": [
+                "Se receber `ECONNRESET` em payloads enormes em servidores reais, certifique-se de drenar ou destruir `req.destroy()` ao rejeitar por 413."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "node-m4",
+      "title": "Banco node:sqlite & Testes Nativos com node:test",
+      "level": "avancado",
+      "description": "Persista dados relacionais em SQLite sem node-gyp usando node:sqlite com queries parametrizadas e valide regras de negócio com node:test.",
+      "lessons": [
+        {
+          "id": "node-m4-01-sqlite-parametrizado",
+          "title": "Persistência com node:sqlite (DatabaseSync) e Queries Parametrizadas",
+          "level": "avancado",
+          "estimatedMinutes": 35,
+          "objectives": [
+            "Abrir bancos SQLite nativos em memória ou disco usando DatabaseSync de node:sqlite",
+            "Habilitar PRAGMA foreign_keys = ON e definir schema relacional",
+            "Executar inserções e buscas com prepared statements (?) neutralizando SQL Injection"
+          ],
+          "contentMarkdown": "## SQLite Nativo no Node.js (Zero `node-gyp`)\n\nHistoricamente, usar SQLite no Node exigia compilar addons C++ com `node-gyp`, Python e Visual Studio Build Tools. A partir do Node 22.5+ (estabilizado nas séries 24–26), o módulo embutido **`node:sqlite`** resolve isso de ponta a ponta com a classe **`DatabaseSync`**.\n\n### Configuração essencial\n\n1. Em arquivos no disco, ative `PRAGMA journal_mode = WAL;` para permitir leituras concorrentes durante escritas.\n2. Sempre execute `PRAGMA foreign_keys = ON;`, pois o SQLite desabilita chaves estrangeiras por padrão por retrocompatibilidade.\n\n### Prepared Statements contra SQL Injection\n\nNunca concatene variáveis dentro de strings SQL. Ao usar `db.prepare('SELECT ... WHERE slug = ?')`, o driver envia o plano SQL separado dos valores, tornando impossível alterar a sintaxe da consulta mesmo se o usuário enviar `\"'; DROP TABLE courses; --\"`:\n\n```js\nimport { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\nconst insert = db.prepare('INSERT INTO courses (slug, title) VALUES (?, ?)');\ninsert.run('nodejs', 'Node.js Moderno');\n```",
+          "keyTakeaways": [
+            "node:sqlite elimina dependências C++ externas e funciona imediatamente após instalar o Node.",
+            "PRAGMA foreign_keys = ON deve ser executado em cada conexão aberta.",
+            "Prepared statements (db.prepare + placeholders ?) bloqueiam SQL Injection estruturalmente."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "Repositório SQLite Nativo Imune a SQL Injection",
+            "instructions": "Complete `aula-07-sqlite.mjs` abrindo `new DatabaseSync(':memory:')`, ativando `PRAGMA foreign_keys = ON`, criando a tabela `courses`, inserindo dois registros via `db.prepare(...).run(...)` e testando uma busca com entrada maliciosa `\"'; DROP TABLE courses; --\"` para comprovar que a tabela permanece intacta.",
+            "files": {
+              "filename": "aula-07-sqlite.mjs",
+              "code": "import { DatabaseSync } from 'node:sqlite';\n\n// TODO: instanciar DatabaseSync(':memory:'), ativar foreign_keys e criar tabela courses\n// TODO: inserir registros com db.prepare(...).run(...)\n// TODO: buscar slug malicioso \"'; DROP TABLE courses; --\" com .get() e listar todos com .all()\n"
+            },
+            "solutionCode": "import { DatabaseSync } from 'node:sqlite';\n\nconst db = new DatabaseSync(':memory:');\ndb.exec('PRAGMA foreign_keys = ON;');\ndb.exec(`\n  CREATE TABLE courses (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    slug TEXT NOT NULL UNIQUE,\n    title TEXT NOT NULL\n  );\n`);\n\nconst insertStmt = db.prepare('INSERT INTO courses (slug, title) VALUES (?, ?)');\ninsertStmt.run('nodejs', 'Node.js 22-26');\ninsertStmt.run('php', 'PHP 8.3-8.5');\n\nconst maliciousInput = \"'; DROP TABLE courses; --\";\nconst findStmt = db.prepare('SELECT id, slug, title FROM courses WHERE slug = ?');\nconst found = findStmt.get(maliciousInput);\nconst allRows = db.prepare('SELECT slug, title FROM courses ORDER BY id').all();\n\nconsole.log('Busca maliciosa:', found ?? null);\nconsole.log('Total intacto:', allRows.length);\ndb.close();\n",
+            "expectedConsoleOutput": [
+              "Busca maliciosa: null",
+              "Total intacto: 2"
+            ],
+            "checks": [
+              {
+                "id": "chk-sqlite-import",
+                "description": "Importa DatabaseSync de node:sqlite",
+                "type": "code-includes",
+                "target": "node:sqlite"
+              },
+              {
+                "id": "chk-new-databasesync",
+                "description": "Instancia new DatabaseSync",
+                "type": "code-regex",
+                "target": "new\\s+DatabaseSync\\s*\\("
+              },
+              {
+                "id": "chk-pragma-fk",
+                "description": "Ativa PRAGMA foreign_keys = ON",
+                "type": "code-includes",
+                "target": "PRAGMA foreign_keys = ON"
+              },
+              {
+                "id": "chk-prepared-placeholder",
+                "description": "Usa db.prepare com placeholder ? para queries seguras",
+                "type": "code-regex",
+                "target": "db\\.prepare\\([^)]*\\?[^)]*\\)"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22.13+ / 24+ / 26+"
+              ],
+              "quickCreatePowerShell": "@'\nimport { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('PRAGMA foreign_keys = ON; CREATE TABLE courses (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL);');\nconst ins = db.prepare('INSERT INTO courses (slug, title) VALUES (?, ?)');\nins.run('nodejs', 'Node.js 22-26');\nins.run('php', 'PHP 8.3-8.5');\nconst found = db.prepare('SELECT id, slug, title FROM courses WHERE slug = ?').get(\"'; DROP TABLE courses; --\");\nconst allRows = db.prepare('SELECT slug, title FROM courses ORDER BY id').all();\nconsole.log('Busca maliciosa:', found ?? null);\nconsole.log('Total intacto:', allRows.length);\ndb.close();\n'@ | Set-Content -Path aula-07-sqlite.mjs -Encoding UTF8; node aula-07-sqlite.mjs",
+              "quickCreateBash": "cat << 'EOF' > aula-07-sqlite.mjs\nimport { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('PRAGMA foreign_keys = ON; CREATE TABLE courses (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL);');\nconst ins = db.prepare('INSERT INTO courses (slug, title) VALUES (?, ?)');\nins.run('nodejs', 'Node.js 22-26');\nins.run('php', 'PHP 8.3-8.5');\nconst found = db.prepare('SELECT id, slug, title FROM courses WHERE slug = ?').get(\"'; DROP TABLE courses; --\");\nconst allRows = db.prepare('SELECT slug, title FROM courses ORDER BY id').all();\nconsole.log('Busca maliciosa:', found ?? null);\nconsole.log('Total intacto:', allRows.length);\ndb.close();\nEOF\nnode aula-07-sqlite.mjs",
+              "runCommand": "node aula-07-sqlite.mjs",
+              "howToVerifyLocally": [
+                "Confirme `Busca maliciosa: null` e `Total intacto: 2` — provando que a entrada com `DROP TABLE` foi tratada apenas como texto literal."
+              ],
+              "troubleshooting": [
+                "Em versões do Node 22 anteriores à 22.13, `node:sqlite` pode exigir a flag `--experimental-sqlite`."
+              ]
+            }
+          }
+        },
+        {
+          "id": "node-m4-02-testes-node-test",
+          "title": "Suíte de Testes Nativos com node:test e node:assert/strict",
+          "level": "avancado",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Organizar suítes de testes unitários usando describe e it de node:test",
+            "Aplicar asserções estritas (deepStrictEqual, throws) de node:assert/strict",
+            "Executar testes diretamente com node --test sem instalar frameworks extras"
+          ],
+          "contentMarkdown": "## Testando sem Depender de Bibliotecas Externas\n\nPara scripts utilitários, bibliotecas puras e microsserviços leves, o Node.js inclui o executor **`node:test`** e o módulo de asserções **`node:assert/strict`**.\n\n### Por que usar `node:assert/strict`?\n\nO antigo `assert.equal(1, \"1\")` fazia coerção frouxa (`==`). Já **`node:assert/strict`** garante que `assert.equal` e `assert.deepEqual` operam sempre com igualdade estrita (`===` / `Object.is`), comparando tipos e protótipos corretamente.\n\n```js\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\n\ndescribe('parsePort', () => {\n  it('aceita porta válida', () => {\n    assert.equal(parsePort('3001'), 3001);\n  });\n  it('rejeita porta fora da faixa', () => {\n    assert.throws(() => parsePort('70000'), /Porta inválida/);\n  });\n});\n```\n\nVocê pode rodar o arquivo com `node --test aula-08-testes.mjs` ou diretamente com `node aula-08-testes.mjs`.",
+          "keyTakeaways": [
+            "node:test oferece describe, it, beforeEach e mocking nativos no Node.js.",
+            "Sempre importe node:assert/strict para evitar armadilhas de coerção frouxa.",
+            "assert.throws valida não só que um erro ocorreu, mas também sua mensagem ou classe."
+          ],
+          "practice": {
+            "mode": "local-node",
+            "title": "Suíte Unitária para Validador de Porta TCP",
+            "instructions": "Complete `aula-08-testes.mjs` implementando `parsePort(raw)` (aceitando inteiros de `1` a `65535` e lançando `Error('Porta inválida')` nos demais casos) e escrevendo uma suíte `describe`/`it` com `node:test` e `assert.equal` + `assert.throws` de `node:assert/strict`.",
+            "files": {
+              "filename": "aula-08-testes.mjs",
+              "code": "import { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\n\nexport function parsePort(raw) {\n  // TODO: converter para Number, checar Number.isInteger e faixa 1..65535\n  return 0;\n}\n\ndescribe('parsePort', () => {\n  it('converte string numérica válida', () => {\n    // TODO: validar parsePort('3001') === 3001\n  });\n  it('rejeita porta fora do intervalo ou texto', () => {\n    // TODO: usar assert.throws para '0', '70000' e 'abc'\n  });\n});\n"
+            },
+            "solutionCode": "import { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\n\nexport function parsePort(raw) {\n  const port = Number(raw);\n  if (!Number.isInteger(port) || port < 1 || port > 65535) {\n    throw new Error('Porta inválida');\n  }\n  return port;\n}\n\ndescribe('parsePort', () => {\n  it('converte string numérica válida', () => {\n    assert.equal(parsePort('3001'), 3001);\n  });\n\n  it('rejeita porta fora do intervalo ou texto', () => {\n    assert.throws(() => parsePort('0'), /Porta inválida/);\n    assert.throws(() => parsePort('70000'), /Porta inválida/);\n    assert.throws(() => parsePort('abc'), /Porta inválida/);\n  });\n});\n",
+            "expectedConsoleOutput": [
+              "▶ parsePort",
+              "  ✔ converte string numérica válida",
+              "  ✔ rejeita porta fora do intervalo ou texto",
+              "ℹ tests 2",
+              "ℹ pass 2",
+              "ℹ fail 0"
+            ],
+            "checks": [
+              {
+                "id": "chk-node-test-import",
+                "description": "Importa describe e it de node:test",
+                "type": "code-includes",
+                "target": "node:test"
+              },
+              {
+                "id": "chk-assert-strict-import",
+                "description": "Importa node:assert/strict",
+                "type": "code-includes",
+                "target": "node:assert/strict"
+              },
+              {
+                "id": "chk-assert-equal",
+                "description": "Usa assert.equal para validar retorno numérico",
+                "type": "code-includes",
+                "target": "assert.equal("
+              },
+              {
+                "id": "chk-assert-throws",
+                "description": "Usa assert.throws para validar entradas inválidas",
+                "type": "code-includes",
+                "target": "assert.throws("
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Node.js 22+"
+              ],
+              "quickCreatePowerShell": "@'\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\nfunction parsePort(raw) {\n  const port = Number(raw);\n  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Porta inválida');\n  return port;\n}\ndescribe('parsePort', () => {\n  it('converte string numérica válida', () => { assert.equal(parsePort('3001'), 3001); });\n  it('rejeita porta fora do intervalo ou texto', () => {\n    assert.throws(() => parsePort('0'), /Porta inválida/);\n    assert.throws(() => parsePort('70000'), /Porta inválida/);\n    assert.throws(() => parsePort('abc'), /Porta inválida/);\n  });\n});\n'@ | Set-Content -Path aula-08-testes.mjs -Encoding UTF8; node --test aula-08-testes.mjs",
+              "quickCreateBash": "cat << 'EOF' > aula-08-testes.mjs\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\nfunction parsePort(raw) {\n  const port = Number(raw);\n  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Porta inválida');\n  return port;\n}\ndescribe('parsePort', () => {\n  it('converte string numérica válida', () => { assert.equal(parsePort('3001'), 3001); });\n  it('rejeita porta fora do intervalo ou texto', () => {\n    assert.throws(() => parsePort('0'), /Porta inválida/);\n    assert.throws(() => parsePort('70000'), /Porta inválida/);\n    assert.throws(() => parsePort('abc'), /Porta inválida/);\n  });\n});\nEOF\nnode --test aula-08-testes.mjs",
+              "runCommand": "node --test aula-08-testes.mjs",
+              "howToVerifyLocally": [
+                "Execute `node --test aula-08-testes.mjs` e confirme `pass 2` e `fail 0`."
+              ],
+              "troubleshooting": [
+                "Se usar `node aula-08-testes.mjs` sem `--test`, o relatório também é impresso, mas `--test` habilita o test runner paralelo e filtros por nome (`--test-name-pattern`)."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

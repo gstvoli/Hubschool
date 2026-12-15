@@ -1,0 +1,995 @@
+{
+  "slug": "typescript",
+  "name": "TypeScript",
+  "tagline": "JavaScript com sistema de tipos estrutural estático: capture bugs antes da execução e escale projetos com segurança.",
+  "versionFocus": "TypeScript 5.x",
+  "executionMode": "web-playground",
+  "recommendedOrder": 2,
+  "overview": {
+    "summary": "TypeScript é um superset tipado estaticamente de JavaScript criado pela Microsoft que compila para JavaScript padrão. Ele adiciona anotações de tipos, inferência avançada, interfaces, generics e checagem de nulidade estrita em tempo de desenvolvimento, mantendo 100% de compatibilidade com o ecossistema Web e Node.js.",
+    "howItWorks": "Entender o funcionamento interno do TypeScript evita confusões entre tempo de compilação e tempo de execução:\n\n1. **Structural Typing (Tipagem Estrutural / Duck Typing Estático)**: diferente de Java/C# (tipagem nominal), no TypeScript dois tipos são compatíveis se tiverem a mesma **estrutura/forma** de propriedades e métodos, independentemente do nome da interface ou classe.\n2. **Pipeline do Compilador (`tsc`)**:\n   - **Scanner**: converte o código-fonte `.ts` em um fluxo de tokens.\n   - **Parser**: transforma os tokens em uma AST (Abstract Syntax Tree).\n   - **Binder**: cria símbolos e tabelas de fluxo de controle (*Control Flow Analysis*) que alimentam o Type Narrowing.\n   - **Checker**: verifica compatibilidade estrutural, generics, `strictNullChecks` e produz diagnósticos de erro.\n   - **Emitter**: gera `.js`, `.d.ts` (declarações) e `.js.map` (source maps).\n3. **Type Erasure (Apagamento de Tipos)**: todas as `interface`, `type`, anotações `: string`, parâmetros genéricos `<T>` e `as` são **completamente removidos** no JavaScript final. Em runtime, não existem `interface` nem validação automática de JSON vindo de APIs — para runtime, combine TS com validadores como Zod.\n4. **Flags `strict` do `tsconfig.json`**: ativar `\"strict\": true` habilita em bloco proteções essenciais como `strictNullChecks` (`null`/`undefined` não se misturam a outros tipos), `noImplicitAny` (proíbe `any` implícito), `strictFunctionTypes`, `strictBindCallApply` e `useUnknownInCatchVariables` (`catch (err)` trata `err` como `unknown`).",
+    "useCases": [
+      "Aplicações frontend modernas (React, Vue, Angular, Svelte) com autocomplete confiável e refatorações seguras.",
+      "Backends e APIs Node.js compartilhando contratos de tipos entre cliente e servidor.",
+      "Bibliotecas e SDKs que distribuem arquivos `.d.ts` para melhor experiência de desenvolvimento (DX).",
+      "Times médios e grandes onde contratos explícitos reduzem regressões em produção."
+    ],
+    "whenNotToUse": [
+      "Scripts descartáveis de 15 linhas onde o custo de configurar build não traz retorno.",
+      "Substituir validação em tempo de execução de dados externos não confiáveis (APIs, formulários, arquivos JSON — Type Erasure remove os tipos em runtime).",
+      "Projetos onde a equipe desliga o modo `strict` e espalha `any` e `as` por todo código, perdendo os benefícios reais do verificador."
+    ],
+    "prerequisites": [
+      "Domínio de JavaScript moderno (const/let, funções, arrays, objetos, destructuring, Promises).",
+      "Noções básicas de manipulação do DOM e módulos ES (`import`/`export`)."
+    ],
+    "ecosystem": {
+      "packageManager": "npm (ou pnpm / yarn) com pacote `typescript`",
+      "officialDocsUrl": "https://www.typescriptlang.org/docs/",
+      "keyTools": [
+        {
+          "name": "tsc (TypeScript Compiler)",
+          "category": "Compilador & Type Checker",
+          "description": "Compilador oficial que realiza checagem estrita de tipos (`tsc --noEmit`) e emissão JS/`.d.ts`."
+        },
+        {
+          "name": "VS Code TS Language Server",
+          "category": "IDE / LSP",
+          "description": "Fornece IntelliSense, Go to Definition, Rename Symbol seguro e erros instantâneos no editor."
+        },
+        {
+          "name": "typescript-eslint",
+          "category": "Linting",
+          "description": "Regras de lint com consciência semântica de tipos (ex.: detectar Promises não aguardadas)."
+        },
+        {
+          "name": "Zod",
+          "category": "Validação em Runtime",
+          "description": "Valida payloads externos em runtime e infere tipos TypeScript estáticos automaticamente (`z.infer`)."
+        },
+        {
+          "name": "tsx / Node.js Type Stripping",
+          "category": "Execução Local",
+          "description": "Executa scripts `.ts` diretamente no Node.js moderno sem etapa manual de build."
+        },
+        {
+          "name": "tsup / Vite",
+          "category": "Bundler",
+          "description": "Empacotadores rápidos para aplicações web e bibliotecas TypeScript com geração de `.d.ts`."
+        }
+      ]
+    }
+  },
+  "roadmap": [
+    {
+      "level": "iniciante",
+      "title": "Fundamentos do Sistema de Tipos e Segurança de Nulidade",
+      "milestones": [
+        "Aproveitar inferência automática de tipos e anotar contratos onde necessário.",
+        "Substituir `any` por `unknown` com estreitamento explícito e entender `void` e `never`.",
+        "Modelar sequências fixas e dados imutáveis com tuplas, `readonly` e `as const`."
+      ]
+    },
+    {
+      "level": "intermediario",
+      "title": "Modelagem de Domínio, Narrowing e Generics",
+      "milestones": [
+        "Escolher adequadamente entre `interface` e `type` entendendo tipagem estrutural.",
+        "Criar Uniões Discriminadas com checagem exaustiva usando `never`.",
+        "Escrever Type Guards (`is`), funções genéricas `<T>`, constraints (`extends keyof`) e Utility Types (`Pick`, `Omit`, `Partial`, `Record`)."
+      ]
+    },
+    {
+      "level": "avancado",
+      "title": "Classes, DOM Tipado, TypeScript 5.x e Type Erasure",
+      "milestones": [
+        "Tipar classes com modificadores de acesso e contratos `implements`.",
+        "Tipar seletores DOM (`HTMLInputElement`, `HTMLElement`) e eventos sem `as` inseguro.",
+        "Dominar `import type`, operador `satisfies` e o impacto do Type Erasure na transpilação."
+      ]
+    }
+  ],
+  "localSetupGuide": {
+    "windows": [
+      "Instale o Node.js LTS via `winget install OpenJS.NodeJS.LTS`.",
+      "Na pasta do projeto, inicialize e instale TypeScript: `npm.cmd init -y; npm.cmd install -D typescript`.",
+      "Gere o `tsconfig.json` estrito: `npx.cmd tsc --init --strict`.",
+      "Verifique erros de tipo sem gerar arquivos usando `npx.cmd tsc --noEmit`."
+    ],
+    "linuxMac": [
+      "Garanta Node.js LTS instalado (`nvm install --lts` ou `fnm`).",
+      "Instale TypeScript no projeto: `npm init -y && npm install -D typescript`.",
+      "Crie o `tsconfig.json`: `npx tsc --init --strict`.",
+      "Rode a checagem de tipos com `npx tsc --noEmit`."
+    ],
+    "verifyCommand": "npx.cmd tsc --version",
+    "ideRecommendations": [
+      "VS Code (suporte nativo ao TypeScript sem precisar de extensão extra para type-checking).",
+      "Extensões recomendadas: Pretty TypeScript Errors, ESLint (com typescript-eslint) e Error Lens."
+    ],
+    "commonSetupErrors": [
+      {
+        "problem": "Erro `TS2531: Object is possibly 'null'` ao usar `document.querySelector`.",
+        "fix": "Trate o caso `null` com `if (!el) return;` antes de acessar propriedades do elemento (efeito saudável de `strictNullChecks`)."
+      },
+      {
+        "problem": "Erro `TS7006: Parameter 'x' implicitly has an 'any' type`.",
+        "fix": "Adicione a anotação de tipo explícita no parâmetro (ex.: `(x: number)`) — isso ocorre porque `noImplicitAny` está ativo no modo `strict`."
+      },
+      {
+        "problem": "Confusão ao rodar `tsc arquivo.ts` sem `tsconfig.json` (ignora flags do projeto).",
+        "fix": "Execute `npx.cmd tsc --noEmit` sem passar o arquivo avulso para que o compilador leia o `tsconfig.json` do diretório."
+      }
+    ]
+  },
+  "cheatsheet": [
+    {
+      "category": "Tipos Fundamentais e Inferência",
+      "items": [
+        {
+          "label": "Anotação explícita vs inferência",
+          "snippet": "const titulo = \"TS 5\"; // inferido como \"TS 5\" (literal)\nlet pontos: number = 0;",
+          "note": "Deixe o TS inferir variáveis locais óbvias; anote parâmetros de função e contratos públicos."
+        },
+        {
+          "label": "unknown seguro",
+          "snippet": "function formatar(v: unknown): string {\n  if (typeof v === \"string\") return v.toUpperCase();\n  return String(v);\n}",
+          "note": "`unknown` exige narrowing antes do uso, ao contrário de `any`."
+        },
+        {
+          "label": "Tuplas e readonly",
+          "snippet": "type Coordenada = readonly [lat: number, lng: number];\nconst origem: Coordenada = [-23.55, -46.63];",
+          "note": "Tuplas nomeadas e `readonly` garantem tamanho fixo e imutabilidade estática."
+        },
+        {
+          "label": "Inferência literal com as const",
+          "snippet": "const PERFIS = [\"admin\", \"editor\", \"leitor\"] as const;\ntype Perfil = (typeof PERFIS)[number];",
+          "note": "Congela tipos literais e evita alargamento para `string[]`."
+        }
+      ]
+    },
+    {
+      "category": "Interfaces, Uniões e Narrowing",
+      "items": [
+        {
+          "label": "União Discriminada",
+          "snippet": "type Estado =\n  | { tipo: \"carregando\" }\n  | { tipo: \"sucesso\"; dados: string[] }\n  | { tipo: \"erro\"; mensagem: string };",
+          "note": "Um campo literal discriminador permite ao compilador estreitar todas as variantes."
+        },
+        {
+          "label": "Checagem exaustiva com never",
+          "snippet": "function assertNever(x: never): never {\n  throw new Error(`Caso não tratado: ${String(x)}`);\n}",
+          "note": "Se um novo membro for adicionado à união, o `tsc` acusará erro de compilação no `default`."
+        },
+        {
+          "label": "Type Guard customizado (is)",
+          "snippet": "function ehUsuario(v: unknown): v is { nome: string } {\n  return typeof v === \"object\" && v !== null && \"nome\" in v;\n}",
+          "note": "Ensina ao Checker como validar estruturas em runtime."
+        },
+        {
+          "label": "Narrowing com operador in",
+          "snippet": "if (\"erro\" in resposta) console.error(resposta.erro);",
+          "note": "Distingue tipos de objeto pela presença de uma propriedade."
+        }
+      ]
+    },
+    {
+      "category": "Generics e Utility Types",
+      "items": [
+        {
+          "label": "Função Genérica",
+          "snippet": "function primeiro<T>(lista: readonly T[]): T | undefined {\n  return lista[0];\n}",
+          "note": "Preserva a relação exata entre o tipo de entrada e o de saída."
+        },
+        {
+          "label": "Constraint com extends keyof",
+          "snippet": "function obterProp<T, K extends keyof T>(obj: T, chave: K): T[K] {\n  return obj[chave];\n}",
+          "note": "Garante que `chave` existe em `obj` e retorna o tipo exato da propriedade `T[K]`."
+        },
+        {
+          "label": "Pick e Omit",
+          "snippet": "type UsuarioResumo = Pick<Usuario, \"id\" | \"nome\">;\ntype UsuarioCriacao = Omit<Usuario, \"id\">;",
+          "note": "Deriva novos tipos sem duplicar definições manualmente."
+        },
+        {
+          "label": "Partial e Record",
+          "snippet": "type PatchUsuario = Partial<Usuario>;\ntype Contagem = Record<\"aberta\" | \"fechada\", number>;",
+          "note": "`Partial` torna campos opcionais; `Record` cria dicionários fortemente tipados."
+        }
+      ]
+    },
+    {
+      "category": "Classes, DOM e TypeScript 5.x",
+      "items": [
+        {
+          "label": "Parameter Properties em Classes",
+          "snippet": "class Conta {\n  constructor(public readonly id: string, private saldo: number) {}\n}",
+          "note": "Declara e inicializa propriedades diretamente no construtor."
+        },
+        {
+          "label": "Tipagem segura de DOM",
+          "snippet": "const input = document.querySelector(\"#email\");\nif (input instanceof HTMLInputElement) console.log(input.value);",
+          "note": "Use `instanceof` em vez de `as HTMLInputElement` cego para validar em runtime."
+        },
+        {
+          "label": "Operador satisfies (TS 4.9+/5.x)",
+          "snippet": "const cores = { erro: \"#dc2626\", ok: [22, 163, 74] } satisfies Record<string, string | number[]>;",
+          "note": "Valida contra um contrato sem apagar a inferência específica de cada propriedade."
+        },
+        {
+          "label": "Importação somente de tipos",
+          "snippet": "import type { TrackData } from \"./types.js\";",
+          "note": "Garante que o import seja completamente apagado na emissão JavaScript."
+        }
+      ]
+    }
+  ],
+  "commonPitfalls": [
+    {
+      "title": "Usar `any` como atalho e desligar o verificador",
+      "badExample": "function somarTaxa(valor: any) {\n  return valor.toFixed(2); // compila mesmo se passar string ou null!\n}",
+      "goodExample": "function somarTaxa(valor: unknown): string {\n  if (typeof valor !== \"number\") throw new TypeError(\"Esperado número\");\n  return valor.toFixed(2);\n}",
+      "explanation": "`any` desabilita toda checagem de tipos no valor e se propaga pelo código. Use `unknown` para entradas desconhecidas e valide antes de operar."
+    },
+    {
+      "title": "Type Assertion insegura (`as Tipo`) em dados externos",
+      "badExample": "const usuario = JSON.parse(texto) as { idade: number };\nconsole.log(usuario.idade.toFixed(0)); // explode em runtime se faltar idade!",
+      "goodExample": "const bruto: unknown = JSON.parse(texto);\nif (typeof bruto === \"object\" && bruto !== null && \"idade\" in bruto && typeof bruto.idade === \"number\") {\n  console.log(bruto.idade.toFixed(0));\n}",
+      "explanation": "`as` não converte nem valida nada em runtime; você apenas força o compilador a acreditar em você. Prefira Type Guards ou bibliotecas como Zod."
+    },
+    {
+      "title": "Non-null assertion (`!`) sem garantia real",
+      "badExample": "const btn = document.querySelector(\"#salvar\")!;\nbtn.addEventListener(\"click\", () => {});",
+      "goodExample": "const btn = document.querySelector(\"#salvar\");\nif (btn instanceof HTMLButtonElement) {\n  btn.addEventListener(\"click\", () => {});\n}",
+      "explanation": "O operador `!` silencia `strictNullChecks`, mas se o seletor não existir no HTML, ocorrerá `TypeError: Cannot read properties of null` em produção."
+    },
+    {
+      "title": "Armadilhas de `enum` numérico vs Union com `as const`",
+      "badExample": "enum Status { Ativo, Inativo }\nconst s: Status = 99; // historicamente permissivo e gera código extra + reverse mapping!",
+      "goodExample": "const STATUS = { Ativo: \"ATIVO\", Inativo: \"INATIVO\" } as const;\ntype Status = (typeof STATUS)[keyof typeof STATUS];",
+      "explanation": "Enums numéricos em TS emitem objetos extras com mapeamento reverso em JS. Uniões literais derivadas de objetos `as const` sofrem Type Erasure completo e têm semântica previsível."
+    },
+    {
+      "title": "Achar que `interface` valida payloads de API em runtime",
+      "badExample": "interface Pedido { total: number }\n// Em runtime, `interface Pedido` não existe mais!\nfunction processar(p: Pedido) { return p.total * 1.1; }",
+      "goodExample": "function ehPedido(v: unknown): v is { total: number } {\n  return typeof v === \"object\" && v !== null && \"total\" in v && typeof (v as { total: unknown }).total === \"number\";\n}",
+      "explanation": "Por conta do Type Erasure, interfaces desaparecem após a transpilação para JS. Qualquer dado vindo da rede precisa de checagem explícita em runtime."
+    },
+    {
+      "title": "Mutar arrays recebidos sem marcar `readonly`",
+      "badExample": "function ordenarNotas(notas: number[]) {\n  return notas.sort((a, b) => a - b); // muta o array do chamador!\n}",
+      "goodExample": "function ordenarNotas(notas: readonly number[]): number[] {\n  return [...notas].sort((a, b) => a - b);\n}",
+      "explanation": "Anotar parâmetros com `readonly T[]` ou `ReadonlyArray<T>` impede chamadas mutantes como `.push()` e `.sort()` em tempo de compilação."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Structural Typing",
+      "definition": "Modelo em que a compatibilidade entre tipos é determinada pelas propriedades/métodos que possuem, e não pelo nome da declaração."
+    },
+    {
+      "term": "Type Erasure",
+      "definition": "Processo pelo qual anotações, interfaces, type aliases e parâmetros genéricos são removidos durante a emissão para JavaScript."
+    },
+    {
+      "term": "Type Inference",
+      "definition": "Capacidade do compilador deduzir automaticamente o tipo de variáveis, retornos e callbacks sem anotações manuais."
+    },
+    {
+      "term": "Type Narrowing",
+      "definition": "Estreitamento progressivo de um tipo amplo (ex.: `string | number`) para um tipo mais específico dentro de blocos `if`, `switch` ou `typeof`."
+    },
+    {
+      "term": "Discriminated Union",
+      "definition": "União de tipos de objetos que compartilham uma propriedade literal discriminadora comum (ex.: `kind` ou `status`)."
+    },
+    {
+      "term": "Type Guard",
+      "definition": "Expressão ou função com predicado `valor is Tipo` que comprova em runtime que um valor pertence a determinado tipo."
+    },
+    {
+      "term": "unknown",
+      "definition": "Top type seguro do TypeScript: aceita qualquer valor na entrada, mas proíbe operações até que o tipo seja estreitado."
+    },
+    {
+      "term": "never",
+      "definition": "Bottom type que representa valores que nunca ocorrem (funções que sempre lançam erro ou ramos impossíveis após exaustividade)."
+    },
+    {
+      "term": "Generics (<T>)",
+      "definition": "Parâmetros de tipo que permitem criar funções, classes e estruturas reutilizáveis preservando segurança estática de tipos."
+    },
+    {
+      "term": "Utility Types",
+      "definition": "Tipos utilitários embutidos como `Pick`, `Omit`, `Partial`, `Required`, `Readonly` e `Record` para transformar tipos existentes."
+    },
+    {
+      "term": "Strict Mode (`tsconfig`)",
+      "definition": "Conjunto de flags rigorosas (`strictNullChecks`, `noImplicitAny`, etc.) essenciais para confiabilidade real do TypeScript."
+    },
+    {
+      "term": "Compiler Pipeline",
+      "definition": "Fases do `tsc`: Scanner (tokens), Parser (AST), Binder (símbolos/fluxo), Checker (validação) e Emitter (saída JS/`.d.ts`)."
+    },
+    {
+      "term": "Type Assertion (`as`)",
+      "definition": "Diretiva em tempo de compilação para instruir o Checker a tratar uma expressão como outro tipo, sem efeito em runtime."
+    },
+    {
+      "term": "Operador `satisfies`",
+      "definition": "Operador do TS 4.9+/5.x que valida se uma expressão atende a um contrato preservando a inferência literal específica."
+    }
+  ],
+  "modules": [
+    {
+      "id": "ts-m1-tipos-base",
+      "title": "Módulo 1: Tipos Base, Inferência, unknown vs any vs never & Tuplas",
+      "level": "iniciante",
+      "description": "Construa uma base sólida com inferência, segurança contra `any`, uso correto de `unknown` e `never`, tuplas nomeadas e imutabilidade com `as const`.",
+      "lessons": [
+        {
+          "id": "ts-m1-01-tipos-inferencia",
+          "title": "Tipos Primitivos, Inferência e Arrays Tipados",
+          "level": "iniciante",
+          "estimatedMinutes": 16,
+          "objectives": [
+            "Saber quando confiar na inferência de tipos e quando anotar explicitamente.",
+            "Tipar arrays com `T[]` / `readonly T[]` e parâmetros/retornos de função.",
+            "Observar na aba `JS Transpilado` que anotações somem no JavaScript gerado."
+          ],
+          "contentMarkdown": "# Tipos Primitivos, Inferência e Arrays Tipados\n\nNo TypeScript, você não precisa escrever tipos em todas as linhas. O **Checker** infere tipos automaticamente a partir dos valores iniciais e do fluxo do programa.\n\n## Quando anotar vs deixar inferir?\n\n- **Deixe inferir** em variáveis locais inicializadas: `const curso = \"TypeScript\";` (inferido como literal `\"TypeScript\"`) ou `let pontos = 10;` (inferido como `number`).\n- **Anote explicitamente** em **parâmetros de função** (com `noImplicitAny` ativo, é obrigatório), retornos de funções públicas e arrays inicialmente vazios (`const notas: number[] = [];`).\n\n```ts\nfunction calcularMedia(notas: readonly number[]): number {\n  if (notas.length === 0) return 0;\n  const soma = notas.reduce((acc, n) => acc + n, 0);\n  return Number((soma / notas.length).toFixed(2));\n}\n```\n\n> **Dica:** observe a aba **JS Transpilado** após executar seu código: `: readonly number[]` e `: number` são removidos na transpilação (*Type Erasure*), deixando JavaScript puro.",
+          "keyTakeaways": [
+            "Anote sempre parâmetros de funções e arrays iniciados vazios.",
+            "Use `readonly T[]` em parâmetros quando a função não deve alterar o array recebido.",
+            "A inferência de `const` tende a preservar tipos literais mais precisos do que `let`."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Calculadora de Média com Arrays Tipados",
+            "instructions": "Em `main.ts`, implemente `calcularMedia(notas: readonly number[]): number` e `classificar(media: number): string` (retorna `\"Aprovado\"` se `>= 7`, senão `\"Revisão\"`). Crie um array tipado `const notasAluno: number[] = [8.5, 7.0, 9.0]` e imprima a média e o status no console.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\">\n  <h3>Boletim TS</h3>\n  <p id=\"boletim-out\">Calculando...</p>\n</div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: adicione anotações de tipos estritas\nfunction calcularMedia(notas) {\n  return 0;\n}\n\nconst notasAluno = [8.5, 7.0, 9.0];\nconsole.log(\"Complete a função tipada\");\n"
+            },
+            "solutionCode": "function calcularMedia(notas: readonly number[]): number {\n  if (notas.length === 0) return 0;\n  const total = notas.reduce((acc: number, n: number): number => acc + n, 0);\n  return Number((total / notas.length).toFixed(2));\n}\n\nfunction classificar(media: number): string {\n  return media >= 7 ? \"Aprovado\" : \"Revisão\";\n}\n\nconst notasAluno: number[] = [8.5, 7.0, 9.0];\nconst media: number = calcularMedia(notasAluno);\nconst status: string = classificar(media);\n\nconsole.log(`Média: ${media} | Situação: ${status}`);\n\nconst out = document.querySelector(\"#boletim-out\");\nif (out) out.textContent = `Média: ${media} (${status})`;\n",
+            "expectedConsoleOutput": [
+              "Média: 8.17 | Situação: Aprovado"
+            ],
+            "checks": [
+              {
+                "id": "ts-m1-01-c1",
+                "description": "Tipa o parâmetro notas como readonly number[] e retorno number",
+                "type": "code-regex",
+                "target": "function\\s+calcularMedia\\(\\s*notas:\\s*readonly\\s+number\\[\\]\\s*\\):\\s*number"
+              },
+              {
+                "id": "ts-m1-01-c2",
+                "description": "Anota explicitamente notasAluno: number[]",
+                "type": "code-includes",
+                "target": "notasAluno: number[]"
+              },
+              {
+                "id": "ts-m1-01-c3",
+                "description": "Imprime média 8.17 e situação Aprovado",
+                "type": "output-includes",
+                "target": "Média: 8.17 | Situação: Aprovado"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m1-02-unknown-any-never",
+          "title": "unknown vs any, void e never",
+          "level": "iniciante",
+          "estimatedMinutes": 20,
+          "objectives": [
+            "Substituir `any` por `unknown` ao receber dados de origem incerta.",
+            "Compreender `void` para funções sem valor de retorno útil.",
+            "Utilizar `never` em funções que sempre lançam exceção ou interrompem execução."
+          ],
+          "contentMarkdown": "# `unknown` vs `any`, `void` e `never`\n\nEsses quatro tipos especiais definem os limites do sistema de tipos do TypeScript.\n\n## `any` vs `unknown`\n\n- **`any`** é a válvula de escape que **desliga** a checagem de tipos. Você pode chamar `valor.naoExiste()` e o compilador aceita sem reclamar.\n- **`unknown`** é o *top type* seguro: qualquer valor pode ser atribuído a `unknown`, mas o TypeScript **proíbe** acessar propriedades ou chamar métodos até que você prove qual é o tipo real (*Type Narrowing*).\n\n```ts\nfunction lerComSeguranca(entrada: unknown): string {\n  if (typeof entrada === \"string\") {\n    return entrada.trim().toUpperCase();\n  }\n  if (typeof entrada === \"number\") {\n    return entrada.toFixed(2);\n  }\n  return \"Formato não suportado\";\n}\n```\n\n## `void` vs `never`\n\n- **`void`**: a função termina normalmente, mas não retorna um valor relevante (retorna `undefined` em JS).\n- **`never`**: a função **nunca** retorna normalmente — ou lança um `Error` ou entra em loop infinito. É fundamental também para checagens exaustivas.",
+          "keyTakeaways": [
+            "Prefira `unknown` a `any` sempre que o tipo de entrada for desconhecido (ex.: `JSON.parse`, blocos `catch`).",
+            "`void` indica ausência de retorno útil; `never` indica término anormal ou estado inatingível.",
+            "No modo `strict`, variáveis de `catch (err)` são tipadas como `unknown` por segurança."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Parser Seguro com unknown e never",
+            "instructions": "Crie uma função auxiliar `falhar(mensagem: string): never` que lança `new Error(mensagem)` e uma função `normalizarEntrada(entrada: unknown): string` que trata `string` (`.trim()`), `number` (`.toFixed(1)`) e para qualquer outro tipo chama `falhar(...)`. Teste entradas válidas e capture a exceção em `try/catch` tratando `err: unknown`.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"box\">\n  <h3>Validador unknown</h3>\n  <pre id=\"log-unknown\"></pre>\n</div>",
+              "css": ".box { font-family: system-ui, sans-serif; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: implemente falhar(mensagem: string): never\n// e normalizarEntrada(entrada: unknown): string\n\nconsole.log(\"Substitua por código TS estrito\");\n"
+            },
+            "solutionCode": "function falhar(mensagem: string): never {\n  throw new Error(mensagem);\n}\n\nfunction normalizarEntrada(entrada: unknown): string {\n  if (typeof entrada === \"string\") {\n    return entrada.trim().toUpperCase();\n  }\n  if (typeof entrada === \"number\") {\n    return entrada.toFixed(1);\n  }\n  return falhar(`Tipo inválido: ${typeof entrada}`);\n}\n\nfunction registrar(texto: string): void {\n  console.log(texto);\n}\n\nregistrar(`Texto: ${normalizarEntrada(\"  hubschool \")}`);\nregistrar(`Número: ${normalizarEntrada(9.45)}`);\n\ntry {\n  normalizarEntrada(true);\n} catch (err: unknown) {\n  const msg = err instanceof Error ? err.message : \"Erro desconhecido\";\n  registrar(`Capturado: ${msg}`);\n}\n",
+            "expectedConsoleOutput": [
+              "Texto: HUBSCHOOL",
+              "Número: 9.4",
+              "Capturado: Tipo inválido: boolean"
+            ],
+            "checks": [
+              {
+                "id": "ts-m1-02-c1",
+                "description": "Define função com retorno explícito never",
+                "type": "code-regex",
+                "target": "function\\s+falhar\\([^)]*\\):\\s*never"
+              },
+              {
+                "id": "ts-m1-02-c2",
+                "description": "Usa parâmetro unknown em normalizarEntrada",
+                "type": "code-includes",
+                "target": "entrada: unknown"
+              },
+              {
+                "id": "ts-m1-02-c3",
+                "description": "Normaliza string e number e captura erro de tipo inválido",
+                "type": "output-includes",
+                "target": "Capturado: Tipo inválido: boolean"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m1-03-tuplas-readonly-const",
+          "title": "Tuplas, readonly e Literais com as const",
+          "level": "iniciante",
+          "estimatedMinutes": 18,
+          "objectives": [
+            "Modelar pares e registros posicionais de tamanho fixo com **tuplas** nomeadas.",
+            "Proteger arrays e tuplas contra mutação em tempo de compilação com `readonly`.",
+            "Extrair uniões literais diretamente de arrays/objetos usando `as const`."
+          ],
+          "contentMarkdown": "# Tuplas, `readonly` e `as const`\n\nEnquanto um array `string[]` pode ter 0 ou 1000 elementos, uma **tupla** define exatamente quantos elementos existem e qual o tipo de cada posição.\n\n## Tuplas Nomeadas e `readonly`\n\n```ts\ntype RespostaHttp = readonly [status: number, mensagem: string];\nconst ok: RespostaHttp = [200, \"Criado\"];\n```\n\nMarcar a tupla com `readonly` impede `ok.push(...)` ou reatribuição `ok[0] = 500`.\n\n## `as const` para Tipos Literais\n\nSem `as const`, `const niveis = [\"iniciante\", \"avancado\"]` é inferido como `string[]`. Com `as const`, o TypeScript trava os valores literais exatos e os torna `readonly`:\n\n```ts\nconst NIVEIS = [\"iniciante\", \"intermediario\", \"avancado\"] as const;\ntype Nivel = (typeof NIVEIS)[number]; // \"iniciante\" | \"intermediario\" | \"avancado\"\n```\n\nIsso elimina duplicação entre listas de runtime e uniões de tipos em compile-time!",
+          "keyTakeaways": [
+            "Tuplas garantem comprimento fixo e tipos específicos por índice.",
+            "`readonly` bloqueia métodos mutantes (`.push`, `.pop`, `.sort`) na checagem estática.",
+            "`as const` + `(typeof ARRAY)[number]` gera uniões literais mantendo uma única fonte da verdade."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Catálogo Imutável com as const e Tupla Nomeada",
+            "instructions": "Crie `const TRILHAS = [\"javascript\", \"typescript\", \"nodejs\", \"php\"] as const`, derive o tipo `type TrilhaSlug = (typeof TRILHAS)[number]`, defina a tupla `type ResumoTrilha = readonly [slug: TrilhaSlug, ordem: number]` e implemente `descrever(item: ResumoTrilha): string`. Imprima dois resumos no console.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\">\n  <h3>Tuplas e as const</h3>\n  <ul id=\"tuplas-lista\"></ul>\n</div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: declare TRILHAS com `as const`, TrilhaSlug e tupla readonly ResumoTrilha\nconsole.log(\"Implemente tuplas e as const\");\n"
+            },
+            "solutionCode": "const TRILHAS = [\"javascript\", \"typescript\", \"nodejs\", \"php\"] as const;\ntype TrilhaSlug = (typeof TRILHAS)[number];\ntype ResumoTrilha = readonly [slug: TrilhaSlug, ordem: number];\n\nfunction descrever(item: ResumoTrilha): string {\n  const [slug, ordem] = item;\n  return `#${ordem} -> ${slug}`;\n}\n\nconst itens: readonly ResumoTrilha[] = [\n  [\"javascript\", 1],\n  [\"typescript\", 2]\n];\n\nfor (const item of itens) {\n  const linha = descrever(item);\n  console.log(linha);\n}\n",
+            "expectedConsoleOutput": [
+              "#1 -> javascript",
+              "#2 -> typescript"
+            ],
+            "checks": [
+              {
+                "id": "ts-m1-03-c1",
+                "description": "Usa as const e Indexed Access (typeof TRILHAS)[number]",
+                "type": "code-regex",
+                "target": "as\\s+const[\\s\\S]*\\(typeof\\s+TRILHAS\\)\\[number\\]"
+              },
+              {
+                "id": "ts-m1-03-c2",
+                "description": "Define tupla readonly",
+                "type": "code-regex",
+                "target": "readonly\\s*\\["
+              },
+              {
+                "id": "ts-m1-03-c3",
+                "description": "Imprime #2 -> typescript",
+                "type": "output-includes",
+                "target": "#2 -> typescript"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ts-m2-interfaces-narrowing",
+      "title": "Módulo 2: Interfaces, Type Aliases, União Discriminada & Narrowing",
+      "level": "intermediario",
+      "description": "Modele regras de negócio inválidas como impossíveis de representar usando interfaces, uniões discriminadas, exaustividade com `never` e type guards.",
+      "lessons": [
+        {
+          "id": "ts-m2-01-interface-vs-type",
+          "title": "interface vs type, Propriedades Opcionais e Structural Typing",
+          "level": "intermediario",
+          "estimatedMinutes": 20,
+          "objectives": [
+            "Comparar `interface` (contratos de objeto extensíveis) e `type` (uniões, interseções, tuplas e aliases).",
+            "Usar propriedades opcionais (`?`) e `readonly` em contratos.",
+            "Compreender o *Structural Typing* na compatibilidade entre objetos."
+          ],
+          "contentMarkdown": "# `interface` vs `type` e Structural Typing\n\nTanto `interface` quanto `type` descrevem a forma de objetos em TypeScript, mas possuem características distintas:\n\n- **`interface`**: ideal para contratos de objetos e classes (`implements`), suporta `extends` e *declaration merging*.\n- **`type`**: mais versátil; permite **uniões (`|`)**, **interseções (`&`)**, **tuplas**, **primitivos** e **tipos mapeados**.\n\n```ts\ninterface Identificavel {\n  readonly id: string;\n}\n\ninterface Aula extends Identificavel {\n  titulo: string;\n  subtitulo?: string; // opcional: string | undefined\n}\n\ntype ModoExecucao = \"web-playground\" | \"local-lab\";\n```\n\n## Structural Typing em Ação\n\nSe uma função espera `Identificavel` (precisa de `{ readonly id: string }`), qualquer objeto que possua `id: string` é aceito — mesmo que não tenha sido explicitamente declarado como `implements Identificavel`.\n\n> **Importante:** na passagem direta de *object literals*, o TS aplica *Excess Property Checking* para detectar erros de digitação (ex.: `titlo` em vez de `titulo`).",
+          "keyTakeaways": [
+            "Use `type` para uniões, tuplas e aliases; `interface` ou `type` para contratos de objetos de forma consistente no time.",
+            "Propriedade opcional (`prop?: T`) exige checagem antes de usar métodos específicos de `T`.",
+            "Tipagem estrutural avalia a forma (membros presentes), não o nome do tipo."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Contratos de Aula com interface, extends e Structural Typing",
+            "instructions": "Crie uma `interface BaseEntidade { readonly id: string }` e `interface Licao extends BaseEntidade { titulo: string; resumo?: string }`. Crie uma função `exibirId(item: BaseEntidade): string` que aceita qualquer objeto estruturalmente compatível, e `formatarLicao(l: Licao): string` usando fallback `??` para `resumo`. Imprima ambos no console.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><p id=\"licao-info\"></p></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: interface BaseEntidade, interface Licao extends BaseEntidade, e funções tipadas\nconsole.log(\"Modele as interfaces\");\n"
+            },
+            "solutionCode": "interface BaseEntidade {\n  readonly id: string;\n}\n\ninterface Licao extends BaseEntidade {\n  titulo: string;\n  resumo?: string;\n}\n\nfunction exibirId(item: BaseEntidade): string {\n  return `ID=${item.id}`;\n}\n\nfunction formatarLicao(licao: Licao): string {\n  const desc = licao.resumo ?? \"Sem resumo\";\n  return `[${licao.id}] ${licao.titulo} - ${desc}`;\n}\n\nconst aulaAtual: Licao = { id: \"ts-04\", titulo: \"Interfaces\" };\nconst objetoAvulso = { id: \"extra-99\", extra: true };\n\nconsole.log(formatarLicao(aulaAtual));\nconsole.log(exibirId(objetoAvulso));\n",
+            "expectedConsoleOutput": [
+              "[ts-04] Interfaces - Sem resumo",
+              "ID=extra-99"
+            ],
+            "checks": [
+              {
+                "id": "ts-m2-01-c1",
+                "description": "Usa interface Licao extends BaseEntidade com readonly id",
+                "type": "code-regex",
+                "target": "interface\\s+BaseEntidade[\\s\\S]*readonly\\s+id:[\\s\\S]*interface\\s+Licao\\s+extends\\s+BaseEntidade"
+              },
+              {
+                "id": "ts-m2-01-c2",
+                "description": "Trata propriedade opcional resumo?",
+                "type": "output-includes",
+                "target": "[ts-04] Interfaces - Sem resumo"
+              },
+              {
+                "id": "ts-m2-01-c3",
+                "description": "Aceita objetoAvulso via Structural Typing",
+                "type": "output-includes",
+                "target": "ID=extra-99"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m2-02-uniao-discriminada",
+          "title": "Uniões Discriminadas e Exaustividade com never",
+          "level": "intermediario",
+          "estimatedMinutes": 22,
+          "objectives": [
+            "Substituir flags booleanas ambíguas (`loading`, `error`, `data`) por uma União Discriminada.",
+            "Deixar o Control Flow Analysis estreitar propriedades exclusivas de cada variante via `switch`.",
+            "Garantir tratamento de 100% dos casos com função exaustiva `never`."
+          ],
+          "contentMarkdown": "# Uniões Discriminadas e Exaustividade com `never`\n\nModelar estados com vários booleanos (`{ carregando: boolean, erro?: string, dados?: T }`) permite estados impossíveis (ex.: `carregando: true` e `erro: \"...\"` ao mesmo tempo).\n\n## A Solução: Discriminated Union\n\nCada variante possui uma propriedade literal discriminadora (por exemplo, `status` ou `tipo`):\n\n```ts\ntype Resultado =\n  | { status: \"sucesso\"; dados: string }\n  | { status: \"erro\"; codigo: number; motivo: string }\n  | { status: \"vazio\" };\n```\n\nAo fazer `switch (res.status)`, dentro de `case \"erro\":` o TypeScript **sabe** que `res.codigo` e `res.motivo` existem, e que `res.dados` não existe!\n\n## Checagem Exaustiva com `never`\n\nNo ramo `default`, atribuímos `res` a `never`. Se amanhã alguém adicionar `| { status: \"cancelado\" }` à união e esquecer o `switch`, o compilador apontará erro exatamente onde faltou tratar!",
+          "keyTakeaways": [
+            "Uniões discriminadas tornam estados inválidos impossíveis de representar.",
+            "O campo discriminador deve ser um tipo literal único em cada membro da união.",
+            "O ramo `default` com `never` protege o código contra esquecimentos em futuras refatorações."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Máquina de Estados de Requisição Exaustiva",
+            "instructions": "Defina `type EstadoReq = { status: \"idle\" } | { status: \"ok\"; itens: number } | { status: \"erro\"; mensagem: string }`. Implemente `assertExaustivo(x: never): never` e `renderizarEstado(e: EstadoReq): string` com `switch (e.status)` usando `assertExaustivo(e)` no `default`. Teste os 3 estados no console.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><pre id=\"estado-out\"></pre></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: crie EstadoReq, assertExaustivo(x: never): never e renderizarEstado\nconsole.log(\"Implemente a união discriminada\");\n"
+            },
+            "solutionCode": "type EstadoReq =\n  | { status: \"idle\" }\n  | { status: \"ok\"; itens: number }\n  | { status: \"erro\"; mensagem: string };\n\nfunction assertExaustivo(valor: never): never {\n  throw new Error(`Estado não tratado: ${JSON.stringify(valor)}`);\n}\n\nfunction renderizarEstado(estado: EstadoReq): string {\n  switch (estado.status) {\n    case \"idle\":\n      return \"Aguardando ação\";\n    case \"ok\":\n      return `Carregados ${estado.itens} itens`;\n    case \"erro\":\n      return `Falha: ${estado.mensagem}`;\n    default:\n      return assertExaustivo(estado);\n  }\n}\n\nconst estados: EstadoReq[] = [\n  { status: \"idle\" },\n  { status: \"ok\", itens: 12 },\n  { status: \"erro\", mensagem: \"Timeout\" }\n];\n\nfor (const est of estados) {\n  console.log(renderizarEstado(est));\n}\n",
+            "expectedConsoleOutput": [
+              "Aguardando ação",
+              "Carregados 12 itens",
+              "Falha: Timeout"
+            ],
+            "checks": [
+              {
+                "id": "ts-m2-02-c1",
+                "description": "Define união discriminada com campo status",
+                "type": "code-regex",
+                "target": "status:\\s*\"idle\"[\\s\\S]*status:\\s*\"ok\"[\\s\\S]*status:\\s*\"erro\""
+              },
+              {
+                "id": "ts-m2-02-c2",
+                "description": "Usa checagem exaustiva com never no default do switch",
+                "type": "code-regex",
+                "target": "default:[\\s\\S]*assertExaustivo"
+              },
+              {
+                "id": "ts-m2-02-c3",
+                "description": "Renderiza corretamente os 3 estados",
+                "type": "output-includes",
+                "target": "Carregados 12 itens"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m2-03-type-narrowing-guards",
+          "title": "Type Narrowing (typeof, in, instanceof) e Type Guards (is)",
+          "level": "intermediario",
+          "estimatedMinutes": 22,
+          "objectives": [
+            "Estreitar uniões usando `typeof`, `instanceof`, `Array.isArray` e operador `in`.",
+            "Escrever funções *Type Guard* personalizadas com predicado `param is Tipo`.",
+            "Validar dados externos (`unknown`) de forma segura sem recorrer a `as` cego."
+          ],
+          "contentMarkdown": "# Type Narrowing e Type Guards (`is`)\n\n*Narrowing* é a capacidade do TypeScript analisar seus desvios condicionais (`if`, `return` antecipado, `switch`) para reduzir um tipo amplo a um tipo específico.\n\n## Ferramentas Nativas de Narrowing\n\n1. **`typeof x === \"string\"`**: distingue primitivos (`string`, `number`, `boolean`, `symbol`, `bigint`, `undefined`, `function`).\n2. **`x instanceof ErroCustomizado`**: verifica cadeia de protótipos de classes (como `Error`, `Date`, `HTMLElement`).\n3. **`\"chave\" in obj`**: verifica em runtime se a propriedade existe no objeto.\n4. **`Array.isArray(x)`**: distingue arrays de outros objetos.\n\n## Type Guard Customizado (`is`)\n\nQuando uma checagem se repete ou valida objetos `unknown`, encapsule-a em um predicado de tipo:\n\n```ts\ninterface EventoLog {\n  nivel: \"info\" | \"erro\";\n  mensagem: string;\n}\n\nfunction ehEventoLog(valor: unknown): valor is EventoLog {\n  if (typeof valor !== \"object\" || valor === null) return false;\n  return (\n    \"nivel\" in valor &&\n    \"mensagem\" in valor &&\n    (valor.nivel === \"info\" || valor.nivel === \"erro\") &&\n    typeof valor.mensagem === \"string\"\n  );\n}\n```",
+          "keyTakeaways": [
+            "Use `typeof`, `instanceof`, `Array.isArray` e `in` para conectar validações de runtime ao Checker estático.",
+            "Type Guards (`x is T`) tornam validações de `unknown` reutilizáveis e limpas.",
+            "Garanta que a lógica booleana dentro do Type Guard realmente comprove o contrato prometido."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Validador de Payload com Type Guard Customizado",
+            "instructions": "Crie `interface Produto { nome: string; preco: number }` e o Type Guard `function ehProduto(v: unknown): v is Produto` validando `typeof`, `!== null`, operador `in` e tipos de `nome` e `preco`. Use-o em `processarLista(itens: readonly unknown[])` para somar apenas os preços de produtos válidos.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><p id=\"soma-produtos\"></p></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "interface Produto {\n  nome: string;\n  preco: number;\n}\n\n// TODO: implemente ehProduto(v: unknown): v is Produto e processarLista\nconst brutos: unknown[] = [\n  { nome: \"Teclado\", preco: 250 },\n  { nome: \"Invalido\", preco: \"gratis\" },\n  null,\n  { nome: \"Mouse\", preco: 150 }\n];\n\nconsole.log(\"Filtre com Type Guard\");\n"
+            },
+            "solutionCode": "interface Produto {\n  nome: string;\n  preco: number;\n}\n\nfunction ehProduto(v: unknown): v is Produto {\n  if (typeof v !== \"object\" || v === null) return false;\n  if (!(\"nome\" in v) || !(\"preco\" in v)) return false;\n  return typeof v.nome === \"string\" && typeof v.preco === \"number\";\n}\n\nfunction processarLista(itens: readonly unknown[]): { validos: number; total: number } {\n  let validos = 0;\n  let total = 0;\n  for (const item of itens) {\n    if (ehProduto(item)) {\n      validos += 1;\n      total += item.preco;\n    }\n  }\n  return { validos, total };\n}\n\nconst brutos: unknown[] = [\n  { nome: \"Teclado\", preco: 250 },\n  { nome: \"Invalido\", preco: \"gratis\" },\n  null,\n  { nome: \"Mouse\", preco: 150 }\n];\n\nconst resumo = processarLista(brutos);\nconsole.log(`Produtos válidos: ${resumo.validos} | Total: R$ ${resumo.total}`);\n",
+            "expectedConsoleOutput": [
+              "Produtos válidos: 2 | Total: R$ 400"
+            ],
+            "checks": [
+              {
+                "id": "ts-m2-03-c1",
+                "description": "Declara predicado de tipo v is Produto",
+                "type": "code-regex",
+                "target": "ehProduto\\([^)]*\\):\\s*v\\s+is\\s+Produto"
+              },
+              {
+                "id": "ts-m2-03-c2",
+                "description": "Verifica propriedades com operador in e typeof",
+                "type": "code-includes",
+                "target": "\"nome\" in"
+              },
+              {
+                "id": "ts-m2-03-c3",
+                "description": "Filtra apenas os 2 produtos válidos somando R$ 400",
+                "type": "output-includes",
+                "target": "Produtos válidos: 2 | Total: R$ 400"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ts-m3-generics-utility",
+      "title": "Módulo 3: Funções Tipadas, Generics <T> & Utility Types",
+      "level": "intermediario",
+      "description": "Escreva abstrações reutilizáveis sem perder o tipo original usando Generics `<T>`, constraints com `extends keyof` e Utility Types.",
+      "lessons": [
+        {
+          "id": "ts-m3-01-funcoes-generics",
+          "title": "Funções Tipadas, Overloads e Generics <T>",
+          "level": "intermediario",
+          "estimatedMinutes": 20,
+          "objectives": [
+            "Entender por que usar `any` em funções utilitárias destrói a informação de tipo do retorno.",
+            "Declarar funções e interfaces genéricas (`<T>`) preservando a relação entrada -> saída.",
+            "Entender quando usar parâmetros genéricos com valor padrão (`<T = string>`)."
+          ],
+          "contentMarkdown": "# Funções Tipadas e Generics `<T>`\n\nImagine uma função `embrulhar(valor)`. Se você tipar como `valor: unknown`, quem chamar perde o tipo original e precisa fazer narrowing de novo. **Generics** resolvem isso capturando o tipo passado pelo chamador em uma variável de tipo `<T>`.\n\n```ts\ninterface Caixa<T> {\n  valor: T;\n  criadoEm: string;\n}\n\nfunction empacotar<T>(valor: T): Caixa<T> {\n  return { valor, criadoEm: \"2026-01-01\" };\n}\n\nconst caixaNumero = empacotar(42); // inferido como Caixa<number>\nconst caixaTexto = empacotar(\"TS\"); // inferido como Caixa<string>\n```\n\n## Múltiplos Parâmetros Genéricos\n\nEm transformações, usamos `<TEntrada, TSaida>` (ou `<T, U>`):\n\n```ts\nfunction mapearPrimeiro<T, U>(lista: readonly T[], fn: (item: T) => U): U | undefined {\n  if (lista.length === 0) return undefined;\n  return fn(lista[0]);\n}\n```",
+          "keyTakeaways": [
+            "Generics (`<T>`) funcionam como parâmetros para tipos, mantendo segurança estática sem duplicar código.",
+            "Na maioria das chamadas, o TypeScript infere `<T>` automaticamente a partir dos argumentos.",
+            "Use tipos genéricos quando houver relação entre dois parâmetros ou entre entrada e retorno."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Envelope de Resposta Genérico <T>",
+            "instructions": "Crie `interface RespostaApi<T> { ok: true; dados: T } | { ok: false; erro: string }` (usando `type`) e a função genérica `criarSucesso<T>(dados: T)` além de `mapearSucesso<T, U>(resp: RespostaApi<T>, fn: (d: T) => U): RespostaApi<U>`. Teste transformando um objeto usuário em seu nome.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><p id=\"gen-out\"></p></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: crie type RespostaApi<T>, criarSucesso<T> e mapearSucesso<T, U>\nconsole.log(\"Implemente os Generics\");\n"
+            },
+            "solutionCode": "type RespostaApi<T> =\n  | { ok: true; dados: T }\n  | { ok: false; erro: string };\n\nfunction criarSucesso<T>(dados: T): RespostaApi<T> {\n  return { ok: true, dados };\n}\n\nfunction mapearSucesso<T, U>(resp: RespostaApi<T>, fn: (valor: T) => U): RespostaApi<U> {\n  if (!resp.ok) return resp;\n  return { ok: true, dados: fn(resp.dados) };\n}\n\nconst respUsuario = criarSucesso({ id: 1, nome: \"Beatriz\" });\nconst respNome = mapearSucesso(respUsuario, (u) => u.nome.toUpperCase());\n\nif (respNome.ok) {\n  console.log(`Sucesso mapeado: ${respNome.dados}`);\n}\n",
+            "expectedConsoleOutput": [
+              "Sucesso mapeado: BEATRIZ"
+            ],
+            "checks": [
+              {
+                "id": "ts-m3-01-c1",
+                "description": "Declara tipo genérico RespostaApi<T>",
+                "type": "code-includes",
+                "target": "type RespostaApi<T>"
+              },
+              {
+                "id": "ts-m3-01-c2",
+                "description": "Declara função genérica mapearSucesso<T, U>",
+                "type": "code-regex",
+                "target": "function\\s+mapearSucesso<T,\\s*U>"
+              },
+              {
+                "id": "ts-m3-01-c3",
+                "description": "Preserva o tipo no mapeamento e imprime BEATRIZ",
+                "type": "output-includes",
+                "target": "Sucesso mapeado: BEATRIZ"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m3-02-constraints-keyof",
+          "title": "Constraints (extends), keyof e Indexed Access Types",
+          "level": "intermediario",
+          "estimatedMinutes": 22,
+          "objectives": [
+            "Restringir parâmetros genéricos com `<T extends Contrato>` para acessar propriedades garantidas.",
+            "Extrair a união de chaves de um tipo usando `keyof T`.",
+            "Referenciar o tipo de uma propriedade específica com Indexed Access Types (`T[K]`)."
+          ],
+          "contentMarkdown": "# Constraints (`extends`), `keyof` e `T[K]`\n\nUm Generic puro `<T>` pode ser qualquer coisa, logo você não pode ler `item.id` dentro da função. Para exigir que `T` tenha determinadas propriedades, usamos uma **constraint** com `extends`:\n\n```ts\ninterface ComId {\n  id: string;\n}\n\nfunction indexarPorId<T extends ComId>(itens: readonly T[]): Record<string, T> {\n  const mapa: Record<string, T> = {};\n  for (const item of itens) {\n    mapa[item.id] = item;\n  }\n  return mapa;\n}\n```\n\n## `keyof` e Indexed Access (`T[K]`)\n\nCombinando `K extends keyof T` com `T[K]`, você cria leitores e ordenadores **100% tipados**:\n\n```ts\nfunction lerCampo<T, K extends keyof T>(obj: T, chave: K): T[K] {\n  return obj[chave];\n}\n```\n\nSe tentar chamar `lerCampo(curso, \"chaveInexistente\")`, o compilador bloqueia imediatamente!",
+          "keyTakeaways": [
+            "`<T extends Base>` garante estrutura mínima mantendo o tipo completo `T` no retorno.",
+            "`keyof T` gera a união literal das chaves públicas do tipo `T`.",
+            "`T[K]` (Indexed Access Type) obtém exatamente o tipo da propriedade `K` dentro de `T`."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Extrator Seguro de Propriedades com keyof e extends",
+            "instructions": "Implemente `selecionarCampo<T extends object, K extends keyof T>(itens: readonly T[], chave: K): T[K][]` que retorna um array com os valores da propriedade `chave` de cada item, preservando o tipo exato `T[K][]`. Teste extraindo `titulo` e `minutos` de um array de aulas.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><p id=\"keyof-out\"></p></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: implemente selecionarCampo<T extends object, K extends keyof T>\nconst aulas = [\n  { id: \"a1\", titulo: \"Generics\", minutos: 20 },\n  { id: \"a2\", titulo: \"Keyof\", minutos: 22 }\n];\n\nconsole.log(\"Implemente selecionarCampo\");\n"
+            },
+            "solutionCode": "function selecionarCampo<T extends object, K extends keyof T>(\n  itens: readonly T[],\n  chave: K\n): T[K][] {\n  return itens.map((item) => item[chave]);\n}\n\nconst aulas = [\n  { id: \"a1\", titulo: \"Generics\", minutos: 20 },\n  { id: \"a2\", titulo: \"Keyof\", minutos: 22 }\n];\n\nconst titulos: string[] = selecionarCampo(aulas, \"titulo\");\nconst duracoes: number[] = selecionarCampo(aulas, \"minutos\");\nconst somaMinutos = duracoes.reduce((acc, m) => acc + m, 0);\n\nconsole.log(`Títulos: ${titulos.join(\", \")}`);\nconsole.log(`Minutos totais: ${somaMinutos}`);\n",
+            "expectedConsoleOutput": [
+              "Títulos: Generics, Keyof",
+              "Minutos totais: 42"
+            ],
+            "checks": [
+              {
+                "id": "ts-m3-02-c1",
+                "description": "Usa constraint K extends keyof T e retorno T[K][]",
+                "type": "code-regex",
+                "target": "K\\s+extends\\s+keyof\\s+T[\\s\\S]*T\\[K\\]\\[\\]"
+              },
+              {
+                "id": "ts-m3-02-c2",
+                "description": "Extrai títulos como string[]",
+                "type": "output-includes",
+                "target": "Títulos: Generics, Keyof"
+              },
+              {
+                "id": "ts-m3-02-c3",
+                "description": "Extrai minutos como number[] somando 42",
+                "type": "output-includes",
+                "target": "Minutos totais: 42"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m3-03-utility-types",
+          "title": "Utility Types: Pick, Omit, Partial, Required e Record",
+          "level": "intermediario",
+          "estimatedMinutes": 20,
+          "objectives": [
+            "Evitar duplicação de interfaces derivando DTOs de criação/atualização com `Omit`, `Pick` e `Partial`.",
+            "Criar mapas/dicionários fortemente tipados com `Record<Chaves, Valor>`.",
+            "Combinar `Required` e `Readonly` para normalizar configurações."
+          ],
+          "contentMarkdown": "# Utility Types Essenciais\n\nO TypeScript traz tipos utilitários embutidos para transformar contratos existentes sem repetir campos manualmente:\n\n| Utility Type | Efeito | Caso de Uso Típico |\n| --- | --- | --- |\n| `Pick<T, K>` | Mantém apenas as chaves `K` | Card resumido de listagem |\n| `Omit<T, K>` | Remove as chaves `K` | Payload de criação (sem `id` gerado pelo servidor) |\n| `Partial<T>` | Torna todas as propriedades opcionais | Payload de `PATCH` / atualização parcial |\n| `Required<T>` | Torna todas as propriedades obrigatórias | Configuração após aplicar defaults |\n| `Record<K, V>` | Objeto onde toda chave em `K` tem valor `V` | Contadores por status, tabelas de tradução |\n\n```ts\ninterface Usuario {\n  id: string;\n  nome: string;\n  email: string;\n  bio?: string;\n}\n\ntype CriarUsuarioDTO = Omit<Usuario, \"id\">;\ntype AtualizarUsuarioDTO = Partial<CriarUsuarioDTO>;\ntype UsuarioPublico = Pick<Usuario, \"id\" | \"nome\">;\n```",
+          "keyTakeaways": [
+            "Derivar DTOs com `Pick`, `Omit` e `Partial` mantém uma única fonte da verdade.",
+            "`Record<UniaoDeChaves, Valor>` obriga você a preencher todas as chaves da união.",
+            "`Required<T>` remove o modificador opcional (`?`) quando valores padrão já foram preenchidos."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "DTOs de Tarefa com Pick, Omit, Partial e Record",
+            "instructions": "A partir de `interface Tarefa { id: string; titulo: string; status: StatusTarefa; notas?: string }` (com `type StatusTarefa = \"pendente\" | \"feita\"`), crie `CriarTarefaDTO` com `Omit`, `AtualizarTarefaDTO` com `Partial`, `ResumoTarefa` com `Pick`, e um contador `Record<StatusTarefa, number>`. Implemente `atualizar(t: Tarefa, patch: AtualizarTarefaDTO): Tarefa` e imprima os resultados.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><p id=\"util-out\"></p></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "type StatusTarefa = \"pendente\" | \"feita\";\ninterface Tarefa {\n  id: string;\n  titulo: string;\n  status: StatusTarefa;\n  notas?: string;\n}\n\n// TODO: derive CriarTarefaDTO (Omit), AtualizarTarefaDTO (Partial), ResumoTarefa (Pick) e Record<StatusTarefa, number>\nconsole.log(\"Implemente os Utility Types\");\n"
+            },
+            "solutionCode": "type StatusTarefa = \"pendente\" | \"feita\";\ninterface Tarefa {\n  id: string;\n  titulo: string;\n  status: StatusTarefa;\n  notas?: string;\n}\n\ntype CriarTarefaDTO = Omit<Tarefa, \"id\">;\ntype AtualizarTarefaDTO = Partial<CriarTarefaDTO>;\ntype ResumoTarefa = Pick<Tarefa, \"id\" | \"titulo\">;\n\nfunction criarTarefa(id: string, dto: CriarTarefaDTO): Tarefa {\n  return { id, ...dto };\n}\n\nfunction atualizarTarefa(tarefa: Tarefa, patch: AtualizarTarefaDTO): Tarefa {\n  return { ...tarefa, ...patch };\n}\n\nconst t1 = criarTarefa(\"t-1\", { titulo: \"Estudar Utility Types\", status: \"pendente\" });\nconst t1Feita = atualizarTarefa(t1, { status: \"feita\" });\nconst resumo: ResumoTarefa = { id: t1Feita.id, titulo: t1Feita.titulo };\n\nconst contagem: Record<StatusTarefa, number> = { pendente: 0, feita: 0 };\ncontagem[t1Feita.status] += 1;\n\nconsole.log(`Resumo: ${resumo.id} - ${resumo.titulo}`);\nconsole.log(`Contagem feita=${contagem.feita} pendente=${contagem.pendente}`);\n",
+            "expectedConsoleOutput": [
+              "Resumo: t-1 - Estudar Utility Types",
+              "Contagem feita=1 pendente=0"
+            ],
+            "checks": [
+              {
+                "id": "ts-m3-03-c1",
+                "description": "Usa Omit, Partial, Pick e Record",
+                "type": "code-regex",
+                "target": "Omit<[\\s\\S]*Partial<[\\s\\S]*Pick<[\\s\\S]*Record<"
+              },
+              {
+                "id": "ts-m3-03-c2",
+                "description": "Gera resumo da tarefa",
+                "type": "output-includes",
+                "target": "Resumo: t-1 - Estudar Utility Types"
+              },
+              {
+                "id": "ts-m3-03-c3",
+                "description": "Contabiliza status via Record<StatusTarefa, number>",
+                "type": "output-includes",
+                "target": "Contagem feita=1 pendente=0"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ts-m4-classes-dom-erasure",
+      "title": "Módulo 4: Classes, DOM/Eventos Tipados, Módulos & Type Erasure",
+      "level": "avancado",
+      "description": "Aplique TypeScript avançado em classes encapsuladas, manipulação segura do DOM/Eventos, `satisfies` e entenda exatamente o que sobrevive após o Type Erasure.",
+      "lessons": [
+        {
+          "id": "ts-m4-01-classes-modificadores",
+          "title": "Classes, Modificadores de Acesso e Contratos implements",
+          "level": "avancado",
+          "estimatedMinutes": 22,
+          "objectives": [
+            "Controlar encapsulamento em tempo de compilação com `public`, `private`, `protected` e `readonly`.",
+            "Usar *parameter properties* no construtor para reduzir código repetitivo.",
+            "Garantir aderência contratual com `implements Interface`."
+          ],
+          "contentMarkdown": "# Classes, Modificadores e `implements`\n\nTypeScript enriquece as classes do ES2015+ com verificações estáticas de acesso e contratos explícitos via `implements`.\n\n## Modificadores de Acesso e Parameter Properties\n\n- **`public`**: acessível em qualquer lugar (padrão).\n- **`private`**: acessível apenas dentro da própria classe (em TS, checado na compilação; para privacidade forte em runtime JS também existe `#campo`).\n- **`protected`**: acessível na própria classe e em subclasses (`extends`).\n- **`readonly`**: só pode ser atribuído na declaração ou no `constructor`.\n\nCom *parameter properties*, você declara e atribui direto nos parâmetros do construtor:\n\n```ts\ninterface Notificador {\n  enviar(mensagem: string): string;\n}\n\nclass NotificadorEmail implements Notificador {\n  constructor(\n    public readonly remetente: string,\n    private readonly prefixo: string = \"[Hubschool]\"\n  ) {}\n\n  enviar(mensagem: string): string {\n    return `${this.prefixo} (${this.remetente}): ${mensagem}`;\n  }\n}\n```",
+          "keyTakeaways": [
+            "`implements` obriga a classe a cumprir todas as assinaturas de uma ou mais interfaces.",
+            "Parameter properties (`constructor(private readonly x: string)`) economizam declarações duplicadas.",
+            "Lembre que `private` do TS desaparece no JS transpilado; para privacidade estrita em runtime use `#campo`."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Repositório em Memória Tipado com Classe e Interface",
+            "instructions": "Crie `interface Repositorio<T> { salvar(item: T): void; listar(): readonly T[] }`. Implemente `class RepositorioMemoria<T extends { id: string }> implements Repositorio<T>` com propriedade `private itens: T[] = []` e `constructor(public readonly nome: string)`. Instancie para `{ id: string; titulo: string }`, salve 2 itens e imprima no console.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><p id=\"repo-out\"></p></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "// TODO: interface Repositorio<T> e class RepositorioMemoria<T extends { id: string }>\nconsole.log(\"Implemente a classe tipada\");\n"
+            },
+            "solutionCode": "interface Repositorio<T> {\n  salvar(item: T): void;\n  listar(): readonly T[];\n}\n\nclass RepositorioMemoria<T extends { id: string }> implements Repositorio<T> {\n  private itens: T[] = [];\n\n  constructor(public readonly nome: string) {}\n\n  salvar(item: T): void {\n    this.itens.push(item);\n  }\n\n  listar(): readonly T[] {\n    return [...this.itens];\n  }\n}\n\nconst repo = new RepositorioMemoria<{ id: string; titulo: string }>(\"Aulas\");\nrepo.salvar({ id: \"1\", titulo: \"Classes TS\" });\nrepo.salvar({ id: \"2\", titulo: \"DOM Tipado\" });\n\nconsole.log(`Repo ${repo.nome}: ${repo.listar().length} itens`);\n",
+            "expectedConsoleOutput": [
+              "Repo Aulas: 2 itens"
+            ],
+            "checks": [
+              {
+                "id": "ts-m4-01-c1",
+                "description": "Implementa interface genérica com implements",
+                "type": "code-regex",
+                "target": "class\\s+RepositorioMemoria<[^>]+>\\s+implements\\s+Repositorio<T>"
+              },
+              {
+                "id": "ts-m4-01-c2",
+                "description": "Usa private e public readonly parameter property",
+                "type": "code-regex",
+                "target": "private\\s+itens[\\s\\S]*public\\s+readonly\\s+nome"
+              },
+              {
+                "id": "ts-m4-01-c3",
+                "description": "Salva e lista 2 itens corretamente",
+                "type": "output-includes",
+                "target": "Repo Aulas: 2 itens"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m4-02-dom-eventos-tipados",
+          "title": "Tipagem Segura de DOM e Eventos",
+          "level": "avancado",
+          "estimatedMinutes": 22,
+          "objectives": [
+            "Tipar consultas `document.querySelector` usando checagem `instanceof` (`HTMLInputElement`, `HTMLButtonElement`, `HTMLElement`).",
+            "Tipar manipuladores de eventos (`SubmitEvent`, `MouseEvent`, `Event`) sem `any` nem `!` arriscado.",
+            "Atualizar o DOM usando propriedades tipadas seguras (`textContent`, `value`, `disabled`)."
+          ],
+          "contentMarkdown": "# Tipagem Segura de DOM e Eventos\n\nAs bibliotecas padrão do TypeScript (`lib.dom.d.ts`) incluem tipos completos para toda a árvore HTML: `HTMLElement`, `HTMLInputElement`, `HTMLFormElement`, `HTMLButtonElement`, `SubmitEvent`, entre outros.\n\n## Evite `as HTMLInputElement` Cego\n\n`document.querySelector(\"#email\")` retorna `Element | null`, pois o TS não lê seu arquivo `.html`. Em vez de usar `!` ou `as HTMLInputElement`, valide em runtime com **`instanceof`**:\n\n```ts\nconst form = document.querySelector(\"#cadastro\");\nconst campo = document.querySelector(\"#email\");\n\nif (form instanceof HTMLFormElement && campo instanceof HTMLInputElement) {\n  form.addEventListener(\"submit\", (event: SubmitEvent) => {\n    event.preventDefault();\n    console.log(campo.value.trim());\n  });\n}\n```\n\n## `event.currentTarget` vs `event.target`\n\n- `event.target` tem tipo `EventTarget | null` (pode ser um `<span>` clicado dentro de um botão!).\n- `event.currentTarget` representa o elemento onde o listener foi registrado. Sempre valide com `instanceof` antes de ler `.value` ou `.dataset`.",
+          "keyTakeaways": [
+            "Valide elementos do DOM com `instanceof HTMLInputElement` / `HTMLFormElement` em vez de `!` ou `as`.",
+            "Use `SubmitEvent` ou `Event` explícito nos callbacks de `addEventListener`.",
+            "`textContent` aceita `string | null` e protege contra XSS."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Formulário com DOM e Eventos Tipados via instanceof",
+            "instructions": "Capture `#form-inscricao`, `#nome-aluno` e `#resultado-dom` usando `document.querySelector` e faça narrowing com `instanceof HTMLFormElement`, `instanceof HTMLInputElement` e `instanceof HTMLElement` (sem usar `!` nem `as`). Ao receber `submit`, chame `event.preventDefault()`, leia `campo.value.trim()`, atualize `#resultado-dom` com `textContent` e `data-enviado=\"sim\"`, e dispare um `submit` programático para validar.",
+            "files": {
+              "filename": "main.ts",
+              "html": "<form id=\"form-inscricao\">\n  <input id=\"nome-aluno\" type=\"text\" value=\"Marina\" />\n  <button type=\"submit\">Inscrever</button>\n</form>\n<p id=\"resultado-dom\">Pendente</p>",
+              "css": "form { display: flex; gap: 8px; font-family: system-ui, sans-serif; }",
+              "code": "const form = document.querySelector(\"#form-inscricao\");\nconst campo = document.querySelector(\"#nome-aluno\");\nconst saida = document.querySelector(\"#resultado-dom\");\n\n// TODO: valide com instanceof (HTMLFormElement, HTMLInputElement, HTMLElement) e trate SubmitEvent\nconsole.log(\"Valide DOM e evento tipado\");\n"
+            },
+            "solutionCode": "const form = document.querySelector(\"#form-inscricao\");\nconst campo = document.querySelector(\"#nome-aluno\");\nconst saida = document.querySelector(\"#resultado-dom\");\n\nif (\n  form instanceof HTMLFormElement &&\n  campo instanceof HTMLInputElement &&\n  saida instanceof HTMLElement\n) {\n  form.addEventListener(\"submit\", (event: SubmitEvent): void => {\n    event.preventDefault();\n    const nome = campo.value.trim();\n    if (nome.length === 0) return;\n    saida.textContent = `Inscrito: ${nome}`;\n    saida.dataset.enviado = \"sim\";\n    console.log(`DOM atualizado -> ${saida.textContent}`);\n  });\n\n  form.dispatchEvent(new Event(\"submit\", { cancelable: true }));\n}\n",
+            "expectedConsoleOutput": [
+              "DOM atualizado -> Inscrito: Marina"
+            ],
+            "checks": [
+              {
+                "id": "ts-m4-02-c1",
+                "description": "Valida elementos com instanceof HTMLFormElement e HTMLInputElement",
+                "type": "code-regex",
+                "target": "instanceof\\s+HTMLFormElement[\\s\\S]*instanceof\\s+HTMLInputElement"
+              },
+              {
+                "id": "ts-m4-02-c2",
+                "description": "Tipa evento com SubmitEvent e chama preventDefault()",
+                "type": "code-regex",
+                "target": "event:\\s*SubmitEvent[\\s\\S]*preventDefault\\(\\)"
+              },
+              {
+                "id": "ts-m4-02-c3",
+                "description": "Imprime DOM atualizado -> Inscrito: Marina",
+                "type": "output-includes",
+                "target": "DOM atualizado -> Inscrito: Marina"
+              },
+              {
+                "id": "ts-m4-02-c4",
+                "description": "Atualiza #resultado-dom com data-enviado='sim'",
+                "type": "dom-selector",
+                "target": "#resultado-dom[data-enviado=\"sim\"]"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ts-m4-03-modulos-satisfies-erasure",
+          "title": "Módulos (import type), satisfies e Type Erasure na Transpilação",
+          "level": "avancado",
+          "estimatedMinutes": 22,
+          "objectives": [
+            "Usar `import type` em projetos multi-arquivo para garantir remoção completa na transpilação.",
+            "Aplicar o operador `satisfies` (TS 4.9+/5.x) para validar contratos sem perder inferência específica.",
+            "Inspecionar a aba `JS Transpilado` para confirmar o efeito do *Type Erasure* no código emitido."
+          ],
+          "contentMarkdown": "# Módulos, `satisfies` e Type Erasure\n\nAo trabalhar com módulos ES em TypeScript, você frequentemente importa apenas definições de contratos (`interface` ou `type`).\n\n## `import type`\n\n```ts\nimport type { TrackData } from \"./types.js\";\nimport { carregarTrilhas, type FiltroTrilha } from \"./api.js\";\n```\n\nMarcar importações de tipo com `type` evita imports fantasma no JavaScript emitido e previne dependências circulares em runtime.\n\n## Operador `satisfies` (TypeScript 4.9+ / 5.x)\n\nSe você anotar `const rotas: Record<string, string | number[]> = { ... }`, o compilador esquece quais chaves exatas existem e se cada valor é `string` ou `number[]`. Com **`satisfies`**, você valida o contrato **mantendo a inferência estreita**:\n\n```ts\ntype RotaValor = string | { caminho: string; protegida: boolean };\n\nconst rotas = {\n  home: \"/\",\n  painel: { caminho: \"/painel\", protegida: true }\n} satisfies Record<string, RotaValor>;\n\n// TS sabe exatamente que rotas.home é string e rotas.painel é objeto!\nconsole.log(rotas.home.toUpperCase());\nconsole.log(rotas.painel.protegida);\n```\n\n> Execute o desafio abaixo e clique na aba **JS Transpilado**: perceba que `type`, `interface`, anotações e `satisfies` desaparecem completamente no JavaScript final!",
+          "keyTakeaways": [
+            "`import type` garante zero emissão em runtime para contratos importados.",
+            "`satisfies` valida um tipo mais amplo preservando a inferência precisa das propriedades.",
+            "Type Erasure significa que apenas código de valor (funções, objetos, classes) permanece no JS final."
+          ],
+          "practice": {
+            "mode": "web-ts",
+            "title": "Configuração Validada com satisfies e Inspeção de Type Erasure",
+            "instructions": "Crie `type TemaValor = string | readonly [r: number, g: number, b: number]`. Crie um objeto `tema` com chaves `primaria: \"#2563eb\"` e `destaqueRGB: [16, 185, 129]` usando `satisfies Record<string, TemaValor>`. Como o TS preservou o tipo exato de cada chave, chame `.toUpperCase()` em `tema.primaria` e acesse `tema.destaqueRGB.join(\",\")` sem casts ou narrowing extra!",
+            "files": {
+              "filename": "main.ts",
+              "html": "<div class=\"card\"><p id=\"erasure-out\"></p></div>",
+              "css": ".card { font-family: system-ui, sans-serif; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }",
+              "code": "type TemaValor = string | readonly [r: number, g: number, b: number];\n\n// TODO: crie const tema = { ... } satisfies Record<string, TemaValor>\nconsole.log(\"Aplique satisfies\");\n"
+            },
+            "solutionCode": "type TemaValor = string | readonly [r: number, g: number, b: number];\n\nconst tema = {\n  primaria: \"#2563eb\",\n  destaqueRGB: [16, 185, 129]\n} satisfies Record<string, TemaValor>;\n\nconst corHex: string = tema.primaria.toUpperCase();\nconst rgbTexto: string = tema.destaqueRGB.join(\",\");\n\nconsole.log(`Cor: ${corHex} | RGB: ${rgbTexto}`);\n\nconst out = document.querySelector(\"#erasure-out\");\nif (out) {\n  out.textContent = `Tema ativo: ${corHex} (${rgbTexto})`;\n}\n",
+            "expectedConsoleOutput": [
+              "Cor: #2563EB | RGB: 16,185,129"
+            ],
+            "checks": [
+              {
+                "id": "ts-m4-03-c1",
+                "description": "Usa operador satisfies Record<string, TemaValor>",
+                "type": "code-regex",
+                "target": "satisfies\\s+Record<string,\\s*TemaValor>"
+              },
+              {
+                "id": "ts-m4-03-c2",
+                "description": "Acessa .toUpperCase() em tema.primaria preservado por satisfies",
+                "type": "code-includes",
+                "target": "tema.primaria.toUpperCase()"
+              },
+              {
+                "id": "ts-m4-03-c3",
+                "description": "Imprime Cor: #2563EB | RGB: 16,185,129",
+                "type": "output-includes",
+                "target": "Cor: #2563EB | RGB: 16,185,129"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
