@@ -1,19 +1,19 @@
 # Arquitetura de Software — Hubschool
 
-**Versão:** 1.0  
+**Versão:** 2.0  
 **Autor:** Arquiteto de Software (`@arquiteto`)  
-**Status:** Contrato oficial para `content/`, `backend/` e `frontend/`
+**Status:** Contrato oficial v2.0 para `content/`, `backend/` e `frontend/`
 
 ---
 
 ## 1. Premissas do Ambiente e Restrições Técnicas
 
-O Hubschool foi projetado para rodar 100% localmente em Windows (PowerShell 5.1+), Linux e macOS sem dependências externas (sem Docker, sem servidor de banco separado e sem compiladores C/C++).
+O Hubschool roda 100% localmente em Windows (PowerShell 5.1+), Linux e macOS sem dependências externas (sem Docker, sem servidor de banco separado e sem compiladores C/C++).
 
 1. **Runtime:** Node.js `26.x` (com `node:sqlite` `DatabaseSync` nativo).
 2. **PowerShell (Windows):** invocar sempre `npm.cmd` e `npx.cmd` (`ExecutionPolicy` bloqueia `npm.ps1`) e separar comandos com `;` (nunca `&&`).
-3. **Zero `node-gyp`:** é proibido adicionar pacotes nativos C/C++ em `backend/` ou `frontend/`. Toda persistência usa `node:sqlite` com `PRAGMA journal_mode = WAL;` e `PRAGMA foreign_keys = ON;`.
-4. **Separação Estrita de Pacotes:** `backend/`, `frontend/` e `content/` são diretórios independentes. `backend/` e `frontend/` possuem `package.json`, `tsconfig.json` e `node_modules/` próprios, acoplados exclusivamente por `docs/api-contract.md` e pelo schema `TrackData`.
+3. **Zero `node-gyp`:** proibido adicionar pacotes nativos C/C++ em `backend/` ou `frontend/`. Persistência usa `node:sqlite` com `PRAGMA journal_mode = WAL;` e `PRAGMA foreign_keys = ON;`.
+4. **Separação Estrita de Pacotes:** `backend/`, `frontend/` e `content/` possuem independência total, acoplados exclusivamente por `docs/api-contract.md` e pelo schema `TrackData` v2.0.
 
 ---
 
@@ -28,17 +28,17 @@ O Hubschool foi projetado para rodar 100% localmente em Windows (PowerShell 5.1+
 
 ### 2.2 Frontend (`frontend/`, `localhost:5173`)
 - **UI e Build:** React 19 + TypeScript `5.x` + Vite 6 (proxy `/api` -> `http://127.0.0.1:3001`)
-- **Estilos e Ícones:** Tailwind CSS v3 + Lucide React
+- **Estilos e Ícones:** Tailwind CSS v3 + CSS custom properties para **7 temas** (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`) + Lucide React
 - **Roteamento:** React Router v7
 - **Compilador Client-Side:** pacote `typescript` em `dependencies` executando `ts.transpileModule` no navegador (modo `web-ts`)
 - **Testes:** Vitest + `@testing-library/react` + `happy-dom`
 
-### 2.3 Currículo (`content/*.json`)
-- 4 arquivos estáticos UTF-8 versionados no repositório:
-  - `content/javascript.json` (`executionMode: "web-playground"`, `recommendedOrder: 1`)
-  - `content/typescript.json` (`executionMode: "web-playground"`, `recommendedOrder: 2`)
-  - `content/nodejs.json` (`executionMode: "local-lab"`, `recommendedOrder: 3`)
-  - `content/php.json` (`executionMode: "local-lab"`, `recommendedOrder: 4`)
+### 2.3 Currículo (`content/*.json` — 5 Trilhas)
+1. `content/html-css.json` (`slug: "html-css"`, `executionMode: "web-playground"`, `recommendedOrder: 1`)
+2. `content/javascript.json` (`slug: "javascript"`, `executionMode: "web-playground"`, `recommendedOrder: 2`)
+3. `content/typescript.json` (`slug: "typescript"`, `executionMode: "web-playground"`, `recommendedOrder: 3`)
+4. `content/nodejs.json` (`slug: "nodejs"`, `executionMode: "local-lab"`, `recommendedOrder: 4`)
+5. `content/php.json` (`slug: "php"`, `executionMode: "local-lab"`, `recommendedOrder: 5`)
 
 ---
 
@@ -46,37 +46,124 @@ O Hubschool foi projetado para rodar 100% localmente em Windows (PowerShell 5.1+
 
 ```mermaid
 flowchart LR
-    UI["Portal Web\nReact 19 + Vite (:5173)"] -->|REST JSON /api/v1| API["Backend API\nExpress + Zod (:3001)"]
+    UI["Portal Web\nReact 19 + Vite (:5173)\n7 Temas + Projetos + Exercicios"] -->|REST JSON /api/v1| API["Backend API\nExpress + Zod (:3001)"]
 
     subgraph Browser["Execucao Client-Side Segura"]
         UI --> TS["ts.transpileModule\n(Diagnosticos + JS Transpilado)"]
-        UI --> Iframe["iframe sandbox='allow-scripts'\n(srcDoc + postMessage)"]
+        UI --> Iframe["iframe sandbox='allow-scripts'\n(web-html-css / web-js / web-ts)"]
         UI --> LabGen["Gerador Lab PC\n(Download + PowerShell/Bash)"]
     end
 
     subgraph Backend["backend/ (Node 26 + Zero RCE)"]
-        API --> Loader["ContentLoader + Zod\n(validate:content)"]
-        API --> Services["Tracks, Progress, Notes,\nBookmarks, Snippets, Search"]
-        Services --> Repo["SQLite Repositories\n(node:sqlite WAL + FK ON)"]
+        API --> Loader["ContentLoader + Zod\n(validate:content 5 trilhas)"]
+        API --> Services["Tracks, Exercises, Projects,\nProgress, Notes, Bookmarks,\nSnippets, Search"]
+        Services --> Repo["SQLite Repositories\n(node:sqlite WAL + FK ON\n+ Migracao v1->v2)"]
     end
 
-    Loader --> Content[("content/*.json\nJS, TS, Node.js, PHP")]
+    Loader --> Content[("content/*.json\nHTML/CSS, JS, TS, Node.js, PHP")]
     Repo --> DB[("SQLite Local\nbackend/data/hubschool.db")]
 ```
 
 ---
 
-## 4. Schema Oficial do Currículo (`TrackData`)
+## 4. Schema Oficial do Currículo (`TrackData` v2.0)
 
-Cada arquivo `content/<slug>.json` deve validar integralmente contra a interface abaixo (e seu respectivo schema Zod no backend):
+Cada arquivo `content/<slug>.json` deve validar integralmente contra as interfaces abaixo e o schema Zod equivalente em `backend/src/content/schema.ts`:
 
 ```ts
+export type TrackSlug = "html-css" | "javascript" | "typescript" | "nodejs" | "php";
+export type ExecutionMode = "web-playground" | "local-lab";
+export type PracticeMode = "web-html-css" | "web-js" | "web-ts" | "local-node" | "local-php";
+export type SkillLevel = "iniciante" | "intermediario" | "avancado";
+export type CheckType = "output-includes" | "code-includes" | "code-regex" | "dom-selector";
+
+export interface ReferenceLink {
+  title: string;
+  url: string;
+}
+
+export interface PracticeCheck {
+  id: string;
+  description: string;
+  type: CheckType;
+  target: string;
+}
+
+export interface LessonPractice {
+  mode: PracticeMode;
+  title: string;
+  instructions: string;
+  files: {
+    filename: string;
+    html?: string;
+    css?: string;
+    code: string;
+  };
+  solutionHtml?: string;
+  solutionCss?: string;
+  solutionCode: string;
+  expectedConsoleOutput: string[];
+  checks: PracticeCheck[];
+  localLab?: {
+    prerequisites: string[];
+    quickCreatePowerShell: string;
+    quickCreateBash: string;
+    runCommand: string;
+    howToVerifyLocally: string[];
+    troubleshooting: string[];
+  };
+}
+
+export interface LessonExercise {
+  id: string; // Único globalmente, ex: "js-m1-01-ex01"
+  number: number; // 1..N
+  title: string;
+  difficulty: SkillLevel;
+  kind: "code" | "quiz";
+  prompt: string;
+  hint: string;
+  // Obrigatórios quando kind === "code"
+  starterFiles?: {
+    html?: string;
+    css?: string;
+    code: string;
+  };
+  solutionHtml?: string;
+  solutionCss?: string;
+  solutionCode?: string;
+  checks?: PracticeCheck[];
+  // Obrigatórios quando kind === "quiz"
+  options?: string[]; // exatamente 4 opções
+  correctOptionIndex?: number; // 0..3
+  explanation?: string;
+}
+
+export interface TrackProject {
+  id: string; // Único globalmente, ex: "proj-js-01-kanban"
+  slug: string;
+  title: string;
+  tagline: string;
+  difficulty: SkillLevel;
+  estimatedHours: number;
+  technologies: string[];
+  overviewMarkdown: string;
+  learningOutcomes: string[];
+  steps: {
+    id: string;
+    title: string;
+    descriptionMarkdown: string;
+    deliverable: string;
+  }[]; // 4 a 6 marcos
+  practice: LessonPractice;
+  references: ReferenceLink[]; // >= 2 URLs verificadas
+}
+
 export interface TrackData {
-  slug: "javascript" | "typescript" | "nodejs" | "php";
+  slug: TrackSlug;
   name: string;
   tagline: string;
   versionFocus: string;
-  executionMode: "web-playground" | "local-lab";
+  executionMode: ExecutionMode;
   recommendedOrder: number;
   overview: {
     summary: string;
@@ -87,15 +174,12 @@ export interface TrackData {
     ecosystem: {
       packageManager: string;
       officialDocsUrl: string;
-      keyTools: {
-        name: string;
-        category: string;
-        description: string;
-      }[];
+      keyTools: { name: string; category: string; description: string }[];
     };
+    officialReferences?: ReferenceLink[]; // >= 4 URLs reais
   };
   roadmap: {
-    level: "iniciante" | "intermediario" | "avancado";
+    level: SkillLevel;
     title: string;
     milestones: string[];
   }[];
@@ -104,18 +188,11 @@ export interface TrackData {
     linuxMac: string[];
     verifyCommand: string;
     ideRecommendations: string[];
-    commonSetupErrors: {
-      problem: string;
-      fix: string;
-    }[];
+    commonSetupErrors: { problem: string; fix: string }[];
   };
   cheatsheet: {
     category: string;
-    items: {
-      label: string;
-      snippet: string;
-      note: string;
-    }[];
+    items: { label: string; snippet: string; note: string }[];
   }[];
   commonPitfalls: {
     title: string;
@@ -130,61 +207,48 @@ export interface TrackData {
   modules: {
     id: string;
     title: string;
-    level: "iniciante" | "intermediario" | "avancado";
+    level: SkillLevel;
     description: string;
     lessons: {
       id: string; // Único globalmente entre todas as trilhas
       title: string;
-      level: "iniciante" | "intermediario" | "avancado";
+      level: SkillLevel;
       estimatedMinutes: number;
       objectives: string[];
       contentMarkdown: string;
       keyTakeaways: string[];
-      practice: {
-        mode: "web-js" | "web-ts" | "local-node" | "local-php";
-        title: string;
-        instructions: string;
-        files: {
-          filename: string;
-          html?: string;
-          css?: string;
-          code: string;
-        };
-        solutionCode: string;
-        expectedConsoleOutput: string[];
-        checks: {
-          id: string;
-          description: string;
-          type: "output-includes" | "code-includes" | "code-regex" | "dom-selector";
-          target: string;
-        }[];
-        localLab?: {
-          prerequisites: string[];
-          quickCreatePowerShell: string;
-          quickCreateBash: string;
-          runCommand: string;
-          howToVerifyLocally: string[];
-          troubleshooting: string[];
-        };
-      };
+      references: ReferenceLink[]; // >= 2 URLs verificadas
+      practice: LessonPractice;
+      exercises: LessonExercise[]; // 6 a 12 por aula
     }[];
   }[];
+  projects: TrackProject[]; // Exatamente 4 projetos por trilha (20 no total)
 }
 ```
 
 ### Invariantes do Validador (`npm.cmd run validate:content`)
-1. Todos os 4 arquivos (`javascript.json`, `typescript.json`, `nodejs.json`, `php.json`) existem em `CONTENT_DIR` e respeitam o schema Zod `TrackData`.
-2. `lesson.id` é único globalmente entre todas as 4 trilhas; `module.id` é único dentro de cada trilha.
-3. Coerência de modo:
-   - Trilhas `web-playground` (`javascript`, `typescript`) usam `practice.mode` `"web-js"` ou `"web-ts"`.
-   - Trilhas `local-lab` (`nodejs`, `php`) usam `practice.mode` `"local-node"` ou `"local-php"`, possuem `localLab` preenchido e utilizam apenas `checks` estáticos (`"code-includes"` ou `"code-regex"`).
-4. Para toda aula, todo check de tipo `"code-includes"` (substring presente em `solutionCode`) e `"code-regex"` (`new RegExp(target, 'm').test(solutionCode)`) **deve passar** contra `practice.solutionCode`.
+1. Todos os 5 arquivos (`html-css.json`, `javascript.json`, `typescript.json`, `nodejs.json`, `php.json`) existem em `CONTENT_DIR` e respeitam o schema Zod `TrackData` v2.0.
+2. Unicidade global de `lesson.id`, `exercise.id` e `project.id` entre todas as 5 trilhas; unicidade de `module.id` e `project.slug` por trilha.
+3. Cada trilha possui **exatamente 4 projetos** em `projects`, e cada aula possui **6 a 12 exercícios** em `exercises`.
+4. Coerência de modo:
+   - `html-css` -> `web-html-css`; `javascript` -> `web-js`; `typescript` -> `web-ts` (`web-playground`).
+   - `nodejs` -> `local-node`; `php` -> `local-php` (`local-lab`, exigindo `localLab` completo e apenas `checks` estáticos `code-includes` ou `code-regex`).
+5. Regra combinada para checks estáticos (`code-includes` e `code-regex`):
+   - Em aulas, exercícios `kind: "code"` e projetos, o avaliador monta:
+     ```ts
+     const combinedSource = [
+       solutionHtml ?? files.html ?? "",
+       solutionCss ?? files.css ?? "",
+       solutionCode ?? ""
+     ].join("\n");
+     ```
+   - Todo check `code-includes` deve estar contido em `combinedSource`, e todo `code-regex` deve casar via `new RegExp(target, "m").test(combinedSource)`.
 
 ---
 
-## 5. Modelo de Dados SQLite (`node:sqlite`)
+## 5. Modelo de Dados SQLite v2 (`node:sqlite`) e Migração v1 -> v2
 
-Localização padrão: `backend/data/hubschool.db` (criado automaticamente na inicialização se o diretório existir ou após `fs.mkdirSync(..., { recursive: true })`).
+Localização padrão: `backend/data/hubschool.db` (ou `:memory:` nos testes).
 
 Pragmas obrigatórios na abertura de conexão:
 ```sql
@@ -192,12 +256,22 @@ PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 ```
 
-### 5.1 Tabelas
+### 5.1 Migração Automática v1 -> v2 no Boot
+Se a tabela `lesson_progress` já existir no banco (banco criado na v1), o backend inspeciona:
+```sql
+SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'lesson_progress';
+```
+Caso a DDL retornada **não contenha `'html-css'`**, o backend executa em uma única transação (`BEGIN IMMEDIATE ... COMMIT`):
+1. Cria tabelas temporárias `*_v2` (`lesson_progress_v2`, `study_notes_v2`, `bookmarks_v2`, `saved_snippets_v2`) com as novas restrições `CHECK` incluindo `'html-css'` e `'web-html-css'`.
+2. Copia todos os registros existentes (`INSERT INTO *_v2 SELECT * FROM *`).
+3. Remove as tabelas antigas (`DROP TABLE ...`), renomeia `*_v2` para os nomes oficiais (`ALTER TABLE ... RENAME TO ...`) e recria índices.
+
+### 5.2 Tabelas Oficiais v2
 
 ```sql
 CREATE TABLE IF NOT EXISTS lesson_progress (
   lesson_id TEXT PRIMARY KEY,
-  track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+  track_slug TEXT NOT NULL CHECK (track_slug IN ('html-css', 'javascript', 'typescript', 'nodejs', 'php')),
   status TEXT NOT NULL DEFAULT 'nao_iniciado' CHECK (status IN ('nao_iniciado', 'em_andamento', 'concluido')),
   challenge_passed INTEGER NOT NULL DEFAULT 0 CHECK (challenge_passed IN (0, 1)),
   updated_at TEXT NOT NULL
@@ -208,7 +282,7 @@ CREATE INDEX IF NOT EXISTS idx_lesson_progress_track
 
 CREATE TABLE IF NOT EXISTS study_notes (
   lesson_id TEXT PRIMARY KEY,
-  track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+  track_slug TEXT NOT NULL CHECK (track_slug IN ('html-css', 'javascript', 'typescript', 'nodejs', 'php')),
   content TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL
 );
@@ -218,7 +292,7 @@ CREATE INDEX IF NOT EXISTS idx_study_notes_track
 
 CREATE TABLE IF NOT EXISTS bookmarks (
   lesson_id TEXT PRIMARY KEY,
-  track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+  track_slug TEXT NOT NULL CHECK (track_slug IN ('html-css', 'javascript', 'typescript', 'nodejs', 'php')),
   created_at TEXT NOT NULL
 );
 
@@ -227,10 +301,10 @@ CREATE INDEX IF NOT EXISTS idx_bookmarks_track
 
 CREATE TABLE IF NOT EXISTS saved_snippets (
   id TEXT PRIMARY KEY,
-  track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+  track_slug TEXT NOT NULL CHECK (track_slug IN ('html-css', 'javascript', 'typescript', 'nodejs', 'php')),
   lesson_id TEXT NULL,
   title TEXT NOT NULL,
-  mode TEXT NOT NULL CHECK (mode IN ('web-js', 'web-ts', 'local-node', 'local-php')),
+  mode TEXT NOT NULL CHECK (mode IN ('web-html-css', 'web-js', 'web-ts', 'local-node', 'local-php')),
   html_code TEXT NOT NULL DEFAULT '',
   css_code TEXT NOT NULL DEFAULT '',
   main_code TEXT NOT NULL,
@@ -241,30 +315,62 @@ CREATE TABLE IF NOT EXISTS saved_snippets (
 
 CREATE INDEX IF NOT EXISTS idx_saved_snippets_track
   ON saved_snippets (track_slug, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS exercise_progress (
+  exercise_id TEXT PRIMARY KEY,
+  lesson_id TEXT NOT NULL,
+  track_slug TEXT NOT NULL CHECK (track_slug IN ('html-css', 'javascript', 'typescript', 'nodejs', 'php')),
+  completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1)),
+  selected_option INTEGER NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_exercise_progress_lesson
+  ON exercise_progress (lesson_id, track_slug);
+
+CREATE TABLE IF NOT EXISTS project_progress (
+  project_id TEXT PRIMARY KEY,
+  track_slug TEXT NOT NULL CHECK (track_slug IN ('html-css', 'javascript', 'typescript', 'nodejs', 'php')),
+  status TEXT NOT NULL DEFAULT 'nao_iniciado' CHECK (status IN ('nao_iniciado', 'em_andamento', 'concluido')),
+  completed_steps_json TEXT NOT NULL DEFAULT '[]',
+  challenge_passed INTEGER NOT NULL DEFAULT 0 CHECK (challenge_passed IN (0, 1)),
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_project_progress_track
+  ON project_progress (track_slug, status);
 ```
 
-Observação: todas as consultas SQL devem usar **queries parametrizadas** (`stmt.get(...)`, `stmt.all(...)`, `stmt.run(...)`) e nunca interpolar strings do usuário em SQL.
+Todas as consultas SQL usam exclusivamente **queries parametrizadas**.
 
 ---
 
-## 6. Segurança Arquitetural e Execução
+## 6. Segurança Arquitetural, Execução e Sistema de Temas
 
 ### 6.1 Zero RCE no Backend
-- O backend **nunca** executa código JavaScript, TypeScript, Node.js ou PHP enviado por requisições HTTP ou lido do currículo.
+- O backend **nunca** executa código enviado por requisições HTTP ou lido de arquivos `content/*.json`.
 - É proibido importar ou invocar `child_process`, `node:child_process`, `vm`, `node:vm`, `eval` ou `new Function` em `backend/src/`.
 
-### 6.2 Playground Web Sandboxed (`web-js` e `web-ts`)
+### 6.2 Playground Web Sandboxed (`web-html-css`, `web-js` e `web-ts`)
 - O preview é renderizado exclusivamente em `<iframe sandbox="allow-scripts" srcDoc={...} />`.
-- **Proibido adicionar `allow-same-origin`** ao atributo `sandbox`: o iframe deve permanecer em origem opaca (`null`), sem acesso a `window.parent` DOM, `localStorage`, cookies ou API do host.
-- O script injetado no `srcDoc` intercepta `console.log/info/warn/error`, `window.onerror` e `unhandledrejection`, além de avaliar seletores `dom-selector` solicitados, enviando mensagens estruturadas via `window.parent.postMessage(...)` (com limite de 200 mensagens no painel para conter loops de log).
-- O botão **Resetar Sandbox** altera a `key` React do `<iframe>`, destruindo imediatamente qualquer `setInterval`, `setTimeout` ou loop em execução.
-- Para `web-ts`, o frontend compila o código com `ts.transpileModule(code, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, strict: true } })`, exibindo diagnósticos na UI e populando a aba read-only `JS Transpilado`.
+- **Proibido adicionar `allow-same-origin`** ao `sandbox`: origem opaca (`null`), sem acesso ao DOM, `localStorage`, cookies ou API do host.
+- O script injetado no `srcDoc` intercepta `console.log/info/warn/error`, `window.onerror`, `unhandledrejection` e avalia `dom-selector`, enviando eventos via `window.parent.postMessage(...)` (limite de 200 mensagens).
+- **Resetar Sandbox** altera a `key` React do `<iframe>`, encerrando timers/loops ativos.
+- Para `web-ts`, `ts.transpileModule(code, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, strict: true } })` transpila no navegador e popula a aba `JS Transpilado` e o painel de diagnósticos.
+- Para `web-html-css`, HTML e CSS são o foco principal (JS opcional), com suporte a `solutionHtml`, `solutionCss` e `solutionCode`, além de verificação combinada `[html, css, code]` + `dom-selector`.
 
 ### 6.3 Laboratório Guiado para PC (`local-node` e `local-php`)
-- Para Node.js e PHP, o portal fornece editor de código com verificação estática local (`code-includes` e `code-regex`), download do arquivo fonte (`Blob`), saída esperada no terminal e geração dinâmica de comandos PowerShell e Bash de 1-clique contendo o **código atual do editor** para o aluno criar e executar na própria máquina.
+- Para `nodejs` e `php` (aulas, exercícios `code` e projetos), validação estática local (`code-includes` e `code-regex`), download via Blob, saída esperada no terminal e geração dinâmica de comandos PowerShell e Bash de 1-clique com o código atual do editor.
 
 ### 6.4 Renderização Markdown Segura (Anti-XSS)
-- O renderizador de `contentMarkdown` no frontend deve escapar todo HTML bruto (`&`, `<`, `>`, `"`, `'`) antes de aplicar transformações Markdown e nunca inserir HTML arbitrário vindo do usuário ou de snippets sem sanitização estrita.
+- O renderizador Markdown escapa todo HTML bruto (`&`, `<`, `>`, `"`, `'`) e sanitiza URLs de links (`http://`, `https://`, `/`) antes de renderizar React nodes, sem `dangerouslySetInnerHTML`.
+
+### 6.5 Sistema de Modo Escuro & 7 Temas (Frontend)
+- `ThemeContext` gerencia os 7 temas: `light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`.
+- Persistência em `localStorage`:
+  - `hubschool:theme` — tema ativo atual
+  - `hubschool:last-dark-theme` — último tema escuro escolhido (para o botão de alternância rápida Claro/Escuro)
+- Aplica `data-theme="<id>"` no elemento `<html>` (`document.documentElement`), controlando variáveis CSS (`--bg-page`, `--bg-surface`, `--text-primary`, `--accent`, editor/blocos de código) e mantendo contraste acessível em todos os 7 temas.
 
 ---
 
@@ -278,13 +384,14 @@ DB_PATH=./data/hubschool.db
 CONTENT_DIR=../content
 ```
 
-### Estrutura Alvo do Repositório
+### Estrutura Alvo do Repositório (v2.0)
 ```text
 Hubschool/
 ├── AGENTS.md
 ├── README.md
 ├── .gitignore
 ├── content/
+│   ├── html-css.json
 │   ├── javascript.json
 │   ├── typescript.json
 │   ├── nodejs.json

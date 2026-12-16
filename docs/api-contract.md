@@ -1,6 +1,6 @@
 # Contrato de API REST — Hubschool
 
-**Versão:** 1.0  
+**Versão:** 2.0  
 **Autor:** Arquiteto de Software (`@arquiteto`)  
 **Base URL (dev):** `http://127.0.0.1:3001/api/v1` (ou via proxy Vite `/api/v1`)  
 **Formato:** `application/json; charset=utf-8`
@@ -12,10 +12,10 @@
 ## 1. Convenções Gerais
 
 - **Chaves JSON:** `camelCase`.
-- **Slugs válidos de trilha (`trackSlug`):** `"javascript" | "typescript" | "nodejs" | "php"`.
-- **Status válidos de aula:** `"nao_iniciado" | "em_andamento" | "concluido"`.
-- **Modos de prática:** `"web-js" | "web-ts" | "local-node" | "local-php"`.
-- **Datas/Horas:** ISO-8601 UTC (`"2026-12-15T20:00:00.000Z"`).
+- **Slugs válidos de trilha (`trackSlug`):** `"html-css" | "javascript" | "typescript" | "nodejs" | "php"`.
+- **Status válidos de aula e projeto:** `"nao_iniciado" | "em_andamento" | "concluido"`.
+- **Modos de prática:** `"web-html-css" | "web-js" | "web-ts" | "local-node" | "local-php"`.
+- **Datas/Horas:** ISO-8601 UTC (`"2026-12-16T12:00:00.000Z"`).
 
 ### Formato de Erro Padronizado
 
@@ -34,7 +34,7 @@
 | HTTP | `error.code` | Quando usar |
 |---|---|---|
 | `400` | `VALIDATION_ERROR` | Body, params ou query inválidos (Zod) |
-| `404` | `NOT_FOUND` | Trilha, aula ou snippet não encontrado |
+| `404` | `NOT_FOUND` | Trilha, aula, exercício, projeto ou snippet não encontrado |
 | `500` | `INTERNAL_ERROR` | Erro inesperado no servidor (sem vazar stacktrace) |
 
 ---
@@ -47,9 +47,11 @@
 ```json
 {
   "status": "ok",
-  "tracksCount": 4,
-  "lessonsCount": 32,
-  "timestamp": "2026-12-15T20:00:00.000Z"
+  "tracksCount": 5,
+  "lessonsCount": 48,
+  "exercisesCount": 520,
+  "projectsCount": 20,
+  "timestamp": "2026-12-16T12:00:00.000Z"
 }
 ```
 
@@ -58,32 +60,40 @@
 ## 3. Dashboard
 
 ### `GET /api/v1/dashboard`
-Retorna métricas agregadas, resumo das 4 trilhas ordenadas por `recommendedOrder`, progresso recente e aulas favoritadas.
+Retorna métricas agregadas (aulas, desafios, exercícios, projetos, snippets, favoritos), resumo das 5 trilhas ordenadas por `recommendedOrder`, progresso recente e aulas favoritadas.
 
 **Response `200`:**
 ```json
 {
   "totals": {
-    "tracks": 4,
-    "lessons": 32,
+    "tracks": 5,
+    "lessons": 48,
     "completedLessons": 5,
     "challengesPassed": 4,
+    "exercises": 520,
+    "completedExercises": 18,
+    "projects": 20,
+    "completedProjects": 1,
     "savedSnippets": 2,
     "bookmarks": 3
   },
   "tracks": [
     {
-      "slug": "javascript",
-      "name": "JavaScript",
-      "tagline": "A linguagem da Web e lógica assíncrona moderna",
-      "versionFocus": "ES2024+ & Web APIs",
+      "slug": "html-css",
+      "name": "HTML5 & CSS3",
+      "tagline": "Estrutura semântica, layout moderno e acessibilidade",
+      "versionFocus": "HTML5 Semântico & CSS3 Moderno",
       "executionMode": "web-playground",
       "recommendedOrder": 1,
       "modulesCount": 4,
       "lessonsCount": 8,
-      "completedLessons": 3,
-      "challengesPassed": 2,
-      "progressPercent": 38
+      "completedLessons": 2,
+      "challengesPassed": 1,
+      "exercisesCount": 88,
+      "completedExercises": 12,
+      "projectsCount": 4,
+      "completedProjects": 0,
+      "progressPercent": 25
     }
   ],
   "recentProgress": [
@@ -94,7 +104,7 @@ Retorna métricas agregadas, resumo das 4 trilhas ordenadas por `recommendedOrde
       "trackName": "JavaScript",
       "status": "concluido",
       "challengePassed": true,
-      "updatedAt": "2026-12-15T19:45:00.000Z"
+      "updatedAt": "2026-12-16T11:45:00.000Z"
     }
   ],
   "bookmarkedLessons": [
@@ -103,7 +113,7 @@ Retorna métricas agregadas, resumo das 4 trilhas ordenadas por `recommendedOrde
       "lessonTitle": "Funções, Escopo Léxico e Closures",
       "trackSlug": "javascript",
       "trackName": "JavaScript",
-      "createdAt": "2026-12-15T19:50:00.000Z"
+      "createdAt": "2026-12-16T11:50:00.000Z"
     }
   ]
 }
@@ -114,23 +124,27 @@ Retorna métricas agregadas, resumo das 4 trilhas ordenadas por `recommendedOrde
 ## 4. Trilhas e Aulas
 
 ### `GET /api/v1/tracks`
-Lista todas as trilhas ordenadas por `recommendedOrder`.
+Lista todas as 5 trilhas ordenadas por `recommendedOrder` com contadores de módulos, aulas, exercícios e projetos.
 
 **Response `200`:**
 ```json
 {
   "tracks": [
     {
-      "slug": "javascript",
-      "name": "JavaScript",
-      "tagline": "A linguagem da Web e lógica assíncrona moderna",
-      "versionFocus": "ES2024+ & Web APIs",
+      "slug": "html-css",
+      "name": "HTML5 & CSS3",
+      "tagline": "...",
+      "versionFocus": "HTML5 Semântico & CSS3 Moderno",
       "executionMode": "web-playground",
       "recommendedOrder": 1,
       "modulesCount": 4,
       "lessonsCount": 8,
       "completedLessons": 0,
       "challengesPassed": 0,
+      "exercisesCount": 88,
+      "completedExercises": 0,
+      "projectsCount": 4,
+      "completedProjects": 0,
       "progressPercent": 0
     }
   ]
@@ -138,16 +152,16 @@ Lista todas as trilhas ordenadas por `recommendedOrder`.
 ```
 
 ### `GET /api/v1/tracks/:slug`
-Retorna o Raio-X completo da trilha (`overview`, `roadmap`, `localSetupGuide`, `cheatsheet`, `commonPitfalls`, `glossary`), módulos com metadados de cada aula enriquecidos com o estado do usuário, e estatísticas agregadas.
+Retorna o Raio-X completo da trilha (`overview` incluindo `officialReferences`, `roadmap`, `localSetupGuide`, `cheatsheet`, `commonPitfalls`, `glossary`), `modules` com metadados das aulas (incluindo `exercisesCount` e `completedExercisesCount`), `projects` (os 4 projetos da trilha com progresso) e `stats`.
 
 **Response `200`:**
 ```json
 {
   "track": {
-    "slug": "javascript",
-    "name": "JavaScript",
+    "slug": "html-css",
+    "name": "HTML5 & CSS3",
     "tagline": "...",
-    "versionFocus": "ES2024+ & Web APIs",
+    "versionFocus": "HTML5 Semântico & CSS3 Moderno",
     "executionMode": "web-playground",
     "recommendedOrder": 1,
     "overview": {
@@ -157,16 +171,19 @@ Retorna o Raio-X completo da trilha (`overview`, `roadmap`, `localSetupGuide`, `
       "whenNotToUse": ["..."],
       "prerequisites": ["..."],
       "ecosystem": {
-        "packageManager": "npm",
-        "officialDocsUrl": "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript",
-        "keyTools": [{ "name": "Vite", "category": "Bundler", "description": "..." }]
-      }
+        "packageManager": "...",
+        "officialDocsUrl": "https://developer.mozilla.org/pt-BR/docs/Web/HTML",
+        "keyTools": [{ "name": "...", "category": "...", "description": "..." }]
+      },
+      "officialReferences": [
+        { "title": "MDN HTML", "url": "https://developer.mozilla.org/pt-BR/docs/Web/HTML" }
+      ]
     },
     "roadmap": [{ "level": "iniciante", "title": "...", "milestones": ["..."] }],
     "localSetupGuide": {
       "windows": ["..."],
       "linuxMac": ["..."],
-      "verifyCommand": "node -v",
+      "verifyCommand": "...",
       "ideRecommendations": ["VS Code"],
       "commonSetupErrors": [{ "problem": "...", "fix": "..." }]
     },
@@ -175,23 +192,40 @@ Retorna o Raio-X completo da trilha (`overview`, `roadmap`, `localSetupGuide`, `
     "glossary": [{ "term": "...", "definition": "..." }],
     "modules": [
       {
-        "id": "js-m1",
-        "title": "Fundamentos e Tipos",
+        "id": "htmlcss-m1",
+        "title": "HTML Semântico e Acessibilidade",
         "level": "iniciante",
         "description": "...",
         "lessons": [
           {
-            "id": "js-m1-01-variaveis-tipos",
+            "id": "htmlcss-m1-01-landmarks-aria",
             "title": "...",
             "level": "iniciante",
-            "estimatedMinutes": 20,
+            "estimatedMinutes": 25,
             "objectives": ["..."],
-            "practiceMode": "web-js",
+            "practiceMode": "web-html-css",
             "status": "nao_iniciado",
             "challengePassed": false,
-            "isBookmarked": false
+            "isBookmarked": false,
+            "exercisesCount": 12,
+            "completedExercisesCount": 0
           }
         ]
+      }
+    ],
+    "projects": [
+      {
+        "id": "proj-html-css-01-landing",
+        "slug": "landing-semantica-grid",
+        "title": "Landing Page Semântica com Grid & Container Queries",
+        "tagline": "...",
+        "difficulty": "iniciante",
+        "estimatedHours": 3,
+        "technologies": ["HTML5", "CSS3", "Container Queries"],
+        "stepsCount": 5,
+        "completedStepsCount": 0,
+        "status": "nao_iniciado",
+        "challengePassed": false
       }
     ]
   },
@@ -199,6 +233,10 @@ Retorna o Raio-X completo da trilha (`overview`, `roadmap`, `localSetupGuide`, `
     "lessonsCount": 8,
     "completedLessons": 0,
     "challengesPassed": 0,
+    "exercisesCount": 88,
+    "completedExercises": 0,
+    "projectsCount": 4,
+    "completedProjects": 0,
     "progressPercent": 0
   }
 }
@@ -206,60 +244,97 @@ Retorna o Raio-X completo da trilha (`overview`, `roadmap`, `localSetupGuide`, `
 Retorna `404 NOT_FOUND` se `:slug` não existir.
 
 ### `GET /api/v1/tracks/:slug/lessons/:lessonId`
-Retorna o conteúdo completo da aula (incluindo `contentMarkdown`, `keyTakeaways`, `practice` com `files`, `solutionCode`, `expectedConsoleOutput`, `checks` e `localLab` quando aplicável), estado salvo do usuário e navegação anterior/próxima dentro da trilha.
+Retorna o conteúdo completo da aula (`contentMarkdown`, `keyTakeaways`, `references`, `practice` com `solutionHtml?`, `solutionCss?`, `solutionCode`, `exercises`), estado salvo do usuário (incluindo `completedExerciseIds` e `quizAnswers`) e navegação anterior/próxima.
 
 **Response `200`:**
 ```json
 {
   "track": {
-    "slug": "javascript",
-    "name": "JavaScript",
+    "slug": "html-css",
+    "name": "HTML5 & CSS3",
     "executionMode": "web-playground"
   },
   "module": {
-    "id": "js-m1",
-    "title": "Fundamentos e Tipos"
+    "id": "htmlcss-m1",
+    "title": "HTML Semântico e Acessibilidade"
   },
   "lesson": {
-    "id": "js-m1-01-variaveis-tipos",
+    "id": "htmlcss-m1-01-landmarks-aria",
     "title": "...",
     "level": "iniciante",
-    "estimatedMinutes": 20,
+    "estimatedMinutes": 25,
     "objectives": ["..."],
     "contentMarkdown": "# ...",
     "keyTakeaways": ["..."],
+    "references": [
+      { "title": "MDN Landmarks", "url": "https://developer.mozilla.org/..." }
+    ],
     "practice": {
-      "mode": "web-js",
+      "mode": "web-html-css",
       "title": "...",
       "instructions": "...",
       "files": {
-        "filename": "app.js",
-        "html": "<div id=\"app\"></div>",
-        "css": "body { font-family: sans-serif; }",
-        "code": "console.log('olá');"
+        "filename": "index.html",
+        "html": "<main></main>",
+        "css": "main { padding: 1rem; }",
+        "code": ""
       },
-      "solutionCode": "...",
-      "expectedConsoleOutput": ["..."],
+      "solutionHtml": "<main><h1>Olá</h1></main>",
+      "solutionCss": "main { padding: 1rem; }",
+      "solutionCode": "",
+      "expectedConsoleOutput": [],
       "checks": [
         {
           "id": "chk-1",
           "description": "...",
-          "type": "output-includes",
-          "target": "..."
+          "type": "dom-selector",
+          "target": "main h1"
         }
       ]
-    }
+    },
+    "exercises": [
+      {
+        "id": "htmlcss-m1-01-ex01",
+        "number": 1,
+        "title": "...",
+        "difficulty": "iniciante",
+        "kind": "code",
+        "prompt": "...",
+        "hint": "...",
+        "starterFiles": { "html": "...", "css": "...", "code": "" },
+        "solutionHtml": "...",
+        "solutionCss": "...",
+        "solutionCode": "",
+        "checks": [{ "id": "ex-chk-1", "description": "...", "type": "code-includes", "target": "<main>" }]
+      },
+      {
+        "id": "htmlcss-m1-01-ex02",
+        "number": 2,
+        "title": "...",
+        "difficulty": "iniciante",
+        "kind": "quiz",
+        "prompt": "...",
+        "hint": "...",
+        "options": ["A", "B", "C", "D"],
+        "correctOptionIndex": 1,
+        "explanation": "..."
+      }
+    ]
   },
   "userState": {
     "status": "nao_iniciado",
     "challengePassed": false,
     "isBookmarked": false,
     "note": "",
-    "updatedAt": null
+    "updatedAt": null,
+    "completedExerciseIds": ["htmlcss-m1-01-ex02"],
+    "quizAnswers": {
+      "htmlcss-m1-01-ex02": 1
+    }
   },
   "navigation": {
     "prev": null,
-    "next": { "id": "js-m1-02-...", "title": "..." }
+    "next": { "id": "htmlcss-m1-02-...", "title": "..." }
   }
 }
 ```
@@ -267,44 +342,196 @@ Retorna `404 NOT_FOUND` se a trilha ou `lessonId` não existir naquela trilha.
 
 ---
 
-## 5. Busca Global
+## 5. Exercícios
 
-### `GET /api/v1/search?q=<term>&track=<optional_slug>`
-Busca case-insensitive em aulas (`title`, `objectives`, `contentMarkdown`), itens de `cheatsheet`, `commonPitfalls` e `glossary`.
-- Query `q`: string obrigatória (trim; se vazia, retorna `400 VALIDATION_ERROR` ou `results: []` conforme validação — recomendado `min(1)` quando `q` ausente/vazio retornar `400 VALIDATION_ERROR`).
-- Query `track`: opcional, filtra por `TrackSlug`.
+### `PUT /api/v1/exercises/:exerciseId/progress`
+Registra ou atualiza a conclusão de um exercício (`code` ou `quiz`) em `exercise_progress`. Valida se `exerciseId` pertence a `lessonId` e `trackSlug` (`404 NOT_FOUND` caso contrário).
+
+**Request Body:**
+```json
+{
+  "trackSlug": "html-css",
+  "lessonId": "htmlcss-m1-01-landmarks-aria",
+  "completed": true,
+  "selectedOption": 1
+}
+```
+- `selectedOption`: inteiro opcional (`0..3`), usado principalmente em exercícios `kind: "quiz"`.
 
 **Response `200`:**
 ```json
 {
-  "query": "event loop",
-  "results": [
+  "exerciseId": "htmlcss-m1-01-ex02",
+  "lessonId": "htmlcss-m1-01-landmarks-aria",
+  "trackSlug": "html-css",
+  "completed": true,
+  "selectedOption": 1,
+  "updatedAt": "2026-12-16T12:10:00.000Z"
+}
+```
+
+---
+
+## 6. Projetos Práticos
+
+### `GET /api/v1/projects`
+Lista os 20 projetos práticos de todas as trilhas, com suporte a filtros opcionais:
+- `?trackSlug=` (`html-css | javascript | typescript | nodejs | php`)
+- `?difficulty=` (`iniciante | intermediario | avancado`)
+- `?tech=` (busca case-insensitive em `technologies[]`)
+
+**Response `200`:**
+```json
+{
+  "projects": [
     {
-      "type": "lesson",
-      "trackSlug": "javascript",
-      "trackName": "JavaScript",
-      "title": "Event Loop, Microtasks e Macrotasks",
-      "excerpt": "...trecho relevante...",
-      "lessonId": "js-m4-01-event-loop"
-    },
-    {
-      "type": "glossary",
-      "trackSlug": "nodejs",
-      "trackName": "Node.js",
-      "title": "Event Loop",
-      "excerpt": "Mecanismo da libuv..."
+      "id": "proj-html-css-01-landing",
+      "slug": "landing-semantica-grid",
+      "trackSlug": "html-css",
+      "trackName": "HTML5 & CSS3",
+      "title": "Landing Page Semântica com Grid & Container Queries",
+      "tagline": "...",
+      "difficulty": "iniciante",
+      "estimatedHours": 3,
+      "technologies": ["HTML5", "CSS3", "Container Queries"],
+      "stepsCount": 5,
+      "completedStepsCount": 2,
+      "status": "em_andamento",
+      "challengePassed": false,
+      "updatedAt": "2026-12-16T12:15:00.000Z"
     }
   ]
 }
 ```
-O campo `lessonId` é incluído quando `type === "lesson"`.
+
+### `GET /api/v1/tracks/:slug/projects/:projectId`
+Retorna os detalhes completos de um projeto prático (`overviewMarkdown`, `learningOutcomes`, `steps`, `practice`, `references`) e o progresso salvo do usuário. Aceita `:projectId` como `project.id` (ou `project.slug` como fallback se desejado, recomendando `project.id`).
+
+**Response `200`:**
+```json
+{
+  "track": {
+    "slug": "html-css",
+    "name": "HTML5 & CSS3",
+    "executionMode": "web-playground"
+  },
+  "project": {
+    "id": "proj-html-css-01-landing",
+    "slug": "landing-semantica-grid",
+    "title": "...",
+    "tagline": "...",
+    "difficulty": "iniciante",
+    "estimatedHours": 3,
+    "technologies": ["HTML5", "CSS3", "Container Queries"],
+    "overviewMarkdown": "...",
+    "learningOutcomes": ["..."],
+    "steps": [
+      {
+        "id": "step-1",
+        "title": "Estrutura Semântica Base",
+        "descriptionMarkdown": "...",
+        "deliverable": "..."
+      }
+    ],
+    "practice": {
+      "mode": "web-html-css",
+      "title": "...",
+      "instructions": "...",
+      "files": { "filename": "index.html", "html": "...", "css": "...", "code": "" },
+      "solutionHtml": "...",
+      "solutionCss": "...",
+      "solutionCode": "",
+      "expectedConsoleOutput": [],
+      "checks": [...]
+    },
+    "references": [{ "title": "...", "url": "https://..." }]
+  },
+  "userState": {
+    "status": "em_andamento",
+    "completedStepIds": ["step-1"],
+    "challengePassed": false,
+    "updatedAt": "2026-12-16T12:15:00.000Z"
+  }
+}
+```
+Retorna `404 NOT_FOUND` se trilha ou projeto não existir.
+
+### `PUT /api/v1/projects/:projectId/progress`
+Cria ou atualiza o progresso de um projeto prático em `project_progress`. Valida se `projectId` pertence a `trackSlug`.
+
+**Request Body:**
+```json
+{
+  "trackSlug": "html-css",
+  "status": "em_andamento",
+  "completedStepIds": ["step-1", "step-2"],
+  "challengePassed": false
+}
+```
+- `completedStepIds`: array opcional de strings (quando omitido, preserva os passos atuais).
+- `challengePassed`: booleano opcional (quando omitido, preserva o valor atual).
+
+**Response `200`:**
+```json
+{
+  "projectId": "proj-html-css-01-landing",
+  "trackSlug": "html-css",
+  "status": "em_andamento",
+  "completedStepIds": ["step-1", "step-2"],
+  "challengePassed": false,
+  "updatedAt": "2026-12-16T12:20:00.000Z"
+}
+```
 
 ---
 
-## 6. Progresso de Estudo
+## 7. Busca Global
+
+### `GET /api/v1/search?q=<term>&track=<optional_slug>`
+Busca case-insensitive em aulas, **exercícios**, **projetos**, `cheatsheet`, `commonPitfalls` e `glossary`.
+- Query `q`: string obrigatória (trim `min(1)`; retorna `400 VALIDATION_ERROR` se ausente/vazia).
+- Query `track`: opcional (`TrackSlug`).
+
+**Response `200`:**
+```json
+{
+  "query": "grid",
+  "results": [
+    {
+      "type": "lesson",
+      "trackSlug": "html-css",
+      "trackName": "HTML5 & CSS3",
+      "title": "CSS Grid, Subgrid e Container Queries",
+      "excerpt": "...trecho relevante...",
+      "lessonId": "htmlcss-m3-02-grid-subgrid"
+    },
+    {
+      "type": "exercise",
+      "trackSlug": "html-css",
+      "trackName": "HTML5 & CSS3",
+      "title": "Exercício 4: Layout com repeat(auto-fit)",
+      "excerpt": "...trecho relevante...",
+      "lessonId": "htmlcss-m3-02-grid-subgrid"
+    },
+    {
+      "type": "project",
+      "trackSlug": "html-css",
+      "trackName": "HTML5 & CSS3",
+      "title": "Landing Page Semântica com Grid & Container Queries",
+      "excerpt": "...trecho relevante...",
+      "projectId": "proj-html-css-01-landing"
+    }
+  ]
+}
+```
+Tipos possíveis de `results[].type`: `"lesson" | "exercise" | "project" | "cheatsheet" | "pitfall" | "glossary"`.
+
+---
+
+## 8. Progresso de Aulas
 
 ### `PUT /api/v1/progress/:lessonId`
-Cria ou atualiza (upsert) o progresso de uma aula na tabela `lesson_progress`. Valida se `lessonId` pertence à trilha `trackSlug` informada (`404 NOT_FOUND` caso contrário).
+Upsert em `lesson_progress`. Valida se `lessonId` pertence a `trackSlug` (`404 NOT_FOUND` caso contrário).
 
 **Request Body:**
 ```json
@@ -314,9 +541,6 @@ Cria ou atualiza (upsert) o progresso de uma aula na tabela `lesson_progress`. V
   "challengePassed": true
 }
 ```
-- `trackSlug`: obrigatório (`"javascript" | "typescript" | "nodejs" | "php"`).
-- `status`: obrigatório (`"nao_iniciado" | "em_andamento" | "concluido"`).
-- `challengePassed`: booleano opcional (se omitido, preserva valor atual ou inicia como `false`).
 
 **Response `200`:**
 ```json
@@ -325,178 +549,42 @@ Cria ou atualiza (upsert) o progresso de uma aula na tabela `lesson_progress`. V
   "trackSlug": "javascript",
   "status": "concluido",
   "challengePassed": true,
-  "updatedAt": "2026-12-15T20:10:00.000Z"
+  "updatedAt": "2026-12-16T12:25:00.000Z"
 }
 ```
 
 ---
 
-## 7. Anotações por Aula
+## 9. Anotações por Aula
 
 ### `GET /api/v1/notes`
-Lista todas as anotações salvas (query opcional `?trackSlug=`).
-
-**Response `200`:**
-```json
-{
-  "notes": [
-    {
-      "lessonId": "js-m1-01-variaveis-tipos",
-      "trackSlug": "javascript",
-      "content": "Lembrar da diferença entre let e const.",
-      "updatedAt": "2026-12-15T20:12:00.000Z"
-    }
-  ]
-}
-```
+Lista anotações salvas (query opcional `?trackSlug=`).
 
 ### `PUT /api/v1/notes/:lessonId`
-Cria ou atualiza a anotação da aula (`study_notes`). Valida se `lessonId` pertence a `trackSlug`.
-
-**Request Body:**
-```json
-{
-  "trackSlug": "javascript",
-  "content": "Anotação atualizada pelo aluno."
-}
-```
-
-**Response `200`:**
-```json
-{
-  "lessonId": "js-m1-01-variaveis-tipos",
-  "trackSlug": "javascript",
-  "content": "Anotação atualizada pelo aluno.",
-  "updatedAt": "2026-12-15T20:15:00.000Z"
-}
-```
+Body `{ trackSlug, content }` -> upsert em `study_notes`. Retorna `{ lessonId, trackSlug, content, updatedAt }`.
 
 ---
 
-## 8. Favoritos (Bookmarks)
+## 10. Favoritos (Bookmarks)
 
 ### `POST /api/v1/bookmarks/:lessonId`
-Adiciona uma aula aos favoritos (`bookmarks`, idempotente). Valida se `lessonId` pertence a `trackSlug`.
-
-**Request Body:**
-```json
-{
-  "trackSlug": "javascript"
-}
-```
-
-**Response `200`:**
-```json
-{
-  "lessonId": "js-m1-01-variaveis-tipos",
-  "isBookmarked": true
-}
-```
+Body `{ trackSlug }` -> idempotente -> `{ lessonId, isBookmarked: true }`.
 
 ### `DELETE /api/v1/bookmarks/:lessonId`
-Remove uma aula dos favoritos (idempotente).
-
-**Response `200`:**
-```json
-{
-  "lessonId": "js-m1-01-variaveis-tipos",
-  "isBookmarked": false
-}
-```
+Idempotente -> `{ lessonId, isBookmarked: false }`.
 
 ---
 
-## 9. Caderno de Snippets (`/playground`)
+## 11. Caderno de Snippets (`/playground`)
 
 ### `GET /api/v1/snippets`
-Lista snippets salvos (query opcional `?trackSlug=`), ordenados por `isFavorite DESC, updatedAt DESC`.
-
-**Response `200`:**
-```json
-{
-  "snippets": [
-    {
-      "id": "c7a8f2c1-0000-4000-8000-000000000001",
-      "trackSlug": "typescript",
-      "lessonId": "ts-m1-01-tipos-base",
-      "title": "União Discriminada de Resposta",
-      "mode": "web-ts",
-      "htmlCode": "<div id=\"app\"></div>",
-      "cssCode": "",
-      "mainCode": "type Result = { ok: true; data: string } | { ok: false; error: string };",
-      "isFavorite": true,
-      "createdAt": "2026-12-15T20:20:00.000Z",
-      "updatedAt": "2026-12-15T20:20:00.000Z"
-    }
-  ]
-}
-```
+Query opcional `?trackSlug=`, ordenado por `isFavorite DESC, updatedAt DESC`. Retorna `{ snippets: [...] }`.
 
 ### `POST /api/v1/snippets`
-Salva um novo snippet em `saved_snippets`.
-
-**Request Body:**
-```json
-{
-  "trackSlug": "javascript",
-  "lessonId": "js-m1-01-variaveis-tipos",
-  "title": "Meu primeiro teste DOM",
-  "mode": "web-js",
-  "htmlCode": "<div id=\"app\"></div>",
-  "cssCode": "",
-  "mainCode": "document.getElementById('app').textContent = 'Olá!';",
-  "isFavorite": false
-}
-```
-- `lessonId`, `htmlCode`, `cssCode`, `isFavorite` são opcionais (`lessonId` default `null`, `htmlCode`/`cssCode` default `""`, `isFavorite` default `false`).
-
-**Response `201`:**
-```json
-{
-  "snippet": {
-    "id": "...",
-    "trackSlug": "javascript",
-    "lessonId": "js-m1-01-variaveis-tipos",
-    "title": "Meu primeiro teste DOM",
-    "mode": "web-js",
-    "htmlCode": "<div id=\"app\"></div>",
-    "cssCode": "",
-    "mainCode": "document.getElementById('app').textContent = 'Olá!';",
-    "isFavorite": false,
-    "createdAt": "2026-12-15T20:22:00.000Z",
-    "updatedAt": "2026-12-15T20:22:00.000Z"
-  }
-}
-```
+Body `{ trackSlug, lessonId?, title, mode, htmlCode?, cssCode?, mainCode, isFavorite? }` (`mode` inclui `"web-html-css"`). Retorna `201 { snippet }`.
 
 ### `PUT /api/v1/snippets/:id`
-Atualiza título, código, modo ou favorito de um snippet existente.
-
-**Request Body (campos parciais permitidos, ao menos 1 campo):**
-```json
-{
-  "title": "Meu teste DOM v2",
-  "mainCode": "console.log('atualizado');",
-  "isFavorite": true
-}
-```
-
-**Response `200`:**
-```json
-{
-  "snippet": { "...": "..." }
-}
-```
-Retorna `404 NOT_FOUND` se `:id` não existir.
+Atualização parcial (`title?`, `mode?`, `htmlCode?`, `cssCode?`, `mainCode?`, `isFavorite?`). Retorna `200 { snippet }` ou `404 NOT_FOUND`.
 
 ### `DELETE /api/v1/snippets/:id`
-Remove um snippet salvo.
-
-**Response `200`:**
-```json
-{
-  "deleted": true,
-  "id": "..."
-}
-```
-Retorna `404 NOT_FOUND` se `:id` não existir.
+Remove snippet. Retorna `200 { deleted: true, id }` ou `404 NOT_FOUND`.
