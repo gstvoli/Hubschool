@@ -1,6 +1,6 @@
 # Contrato de API REST — Hubschool
 
-**Versão:** 2.0  
+**Versão:** 2.1  
 **Autor:** Arquiteto de Software (`@arquiteto`)  
 **Base URL (dev):** `http://127.0.0.1:3001/api/v1` (ou via proxy Vite `/api/v1`)  
 **Formato:** `application/json; charset=utf-8`
@@ -12,10 +12,12 @@
 ## 1. Convenções Gerais
 
 - **Chaves JSON:** `camelCase`.
-- **Slugs válidos de trilha (`trackSlug`):** `"html-css" | "javascript" | "typescript" | "nodejs" | "php"`.
+- **Slugs válidos de trilha (`trackSlug`):** `"html-css" | "javascript" | "typescript" | "nodejs" | "php" | "arquitetura-software"`.
+- **Categorias válidas de trilha (`category`):** `"desenvolvimento" | "arquitetura"`.
+- **Modos de execução (`executionMode`):** `"web-playground" | "local-lab" | "architecture-studio"`.
+- **Modos de prática (`mode`):** `"web-html-css" | "web-js" | "web-ts" | "local-node" | "local-php" | "arch-case"`.
 - **Status válidos de aula e projeto:** `"nao_iniciado" | "em_andamento" | "concluido"`.
-- **Modos de prática:** `"web-html-css" | "web-js" | "web-ts" | "local-node" | "local-php"`.
-- **Datas/Horas:** ISO-8601 UTC (`"2026-12-16T12:00:00.000Z"`).
+- **Datas/Horas:** ISO-8601 UTC (`"2026-12-16T18:00:00.000Z"`).
 
 ### Formato de Erro Padronizado
 
@@ -47,11 +49,11 @@
 ```json
 {
   "status": "ok",
-  "tracksCount": 5,
-  "lessonsCount": 48,
-  "exercisesCount": 520,
-  "projectsCount": 20,
-  "timestamp": "2026-12-16T12:00:00.000Z"
+  "tracksCount": 6,
+  "lessonsCount": 58,
+  "exercisesCount": 660,
+  "projectsCount": 24,
+  "timestamp": "2026-12-16T18:00:00.000Z"
 }
 ```
 
@@ -60,19 +62,19 @@
 ## 3. Dashboard
 
 ### `GET /api/v1/dashboard`
-Retorna métricas agregadas (aulas, desafios, exercícios, projetos, snippets, favoritos), resumo das 5 trilhas ordenadas por `recommendedOrder`, progresso recente e aulas favoritadas.
+Retorna métricas agregadas (aulas, desafios, exercícios, projetos, snippets, favoritos), resumo das 6 trilhas ordenadas por `recommendedOrder` (cada uma com `category`), progresso recente e aulas favoritadas.
 
 **Response `200`:**
 ```json
 {
   "totals": {
-    "tracks": 5,
-    "lessons": 48,
+    "tracks": 6,
+    "lessons": 58,
     "completedLessons": 5,
     "challengesPassed": 4,
-    "exercises": 520,
+    "exercises": 660,
     "completedExercises": 18,
-    "projects": 20,
+    "projects": 24,
     "completedProjects": 1,
     "savedSnippets": 2,
     "bookmarks": 3
@@ -81,6 +83,7 @@ Retorna métricas agregadas (aulas, desafios, exercícios, projetos, snippets, f
     {
       "slug": "html-css",
       "name": "HTML5 & CSS3",
+      "category": "desenvolvimento",
       "tagline": "Estrutura semântica, layout moderno e acessibilidade",
       "versionFocus": "HTML5 Semântico & CSS3 Moderno",
       "executionMode": "web-playground",
@@ -89,11 +92,29 @@ Retorna métricas agregadas (aulas, desafios, exercícios, projetos, snippets, f
       "lessonsCount": 8,
       "completedLessons": 2,
       "challengesPassed": 1,
-      "exercisesCount": 88,
+      "exercisesCount": 92,
       "completedExercises": 12,
       "projectsCount": 4,
       "completedProjects": 0,
       "progressPercent": 25
+    },
+    {
+      "slug": "arquitetura-software",
+      "name": "Arquitetura de Software",
+      "category": "arquitetura",
+      "tagline": "Trade-offs, SOLID, Clean/Hexagonal, DDD e Sistemas Distribuídos",
+      "versionFocus": "C4, SOLID, Clean/Hexagonal, DDD & Sistemas Distribuídos",
+      "executionMode": "architecture-studio",
+      "recommendedOrder": 6,
+      "modulesCount": 4,
+      "lessonsCount": 10,
+      "completedLessons": 0,
+      "challengesPassed": 0,
+      "exercisesCount": 110,
+      "completedExercises": 0,
+      "projectsCount": 4,
+      "completedProjects": 0,
+      "progressPercent": 0
     }
   ],
   "recentProgress": [
@@ -124,24 +145,25 @@ Retorna métricas agregadas (aulas, desafios, exercícios, projetos, snippets, f
 ## 4. Trilhas e Aulas
 
 ### `GET /api/v1/tracks`
-Lista todas as 5 trilhas ordenadas por `recommendedOrder` com contadores de módulos, aulas, exercícios e projetos.
+Lista todas as 6 trilhas ordenadas por `recommendedOrder`, expondo `category` (`"desenvolvimento" | "arquitetura"`), `executionMode` e contadores de módulos, aulas, exercícios e projetos.
 
 **Response `200`:**
 ```json
 {
   "tracks": [
     {
-      "slug": "html-css",
-      "name": "HTML5 & CSS3",
+      "slug": "arquitetura-software",
+      "name": "Arquitetura de Software",
+      "category": "arquitetura",
       "tagline": "...",
-      "versionFocus": "HTML5 Semântico & CSS3 Moderno",
-      "executionMode": "web-playground",
-      "recommendedOrder": 1,
+      "versionFocus": "C4, SOLID, Clean/Hexagonal, DDD & Sistemas Distribuídos",
+      "executionMode": "architecture-studio",
+      "recommendedOrder": 6,
       "modulesCount": 4,
-      "lessonsCount": 8,
+      "lessonsCount": 10,
       "completedLessons": 0,
       "challengesPassed": 0,
-      "exercisesCount": 88,
+      "exercisesCount": 110,
       "completedExercises": 0,
       "projectsCount": 4,
       "completedProjects": 0,
@@ -152,18 +174,19 @@ Lista todas as 5 trilhas ordenadas por `recommendedOrder` com contadores de mód
 ```
 
 ### `GET /api/v1/tracks/:slug`
-Retorna o Raio-X completo da trilha (`overview` incluindo `officialReferences`, `roadmap`, `localSetupGuide`, `cheatsheet`, `commonPitfalls`, `glossary`), `modules` com metadados das aulas (incluindo `exercisesCount` e `completedExercisesCount`), `projects` (os 4 projetos da trilha com progresso) e `stats`.
+Retorna o Raio-X completo da trilha (`category`, `overview` incluindo `officialReferences`, `roadmap`, `localSetupGuide`, `cheatsheet`, `commonPitfalls`, `glossary`), `modules` com metadados das aulas (`exercisesCount`, `completedExercisesCount`), `projects` (os 4 projetos da trilha com progresso) e `stats`.
 
 **Response `200`:**
 ```json
 {
   "track": {
-    "slug": "html-css",
-    "name": "HTML5 & CSS3",
+    "slug": "arquitetura-software",
+    "name": "Arquitetura de Software",
+    "category": "arquitetura",
     "tagline": "...",
-    "versionFocus": "HTML5 Semântico & CSS3 Moderno",
-    "executionMode": "web-playground",
-    "recommendedOrder": 1,
+    "versionFocus": "C4, SOLID, Clean/Hexagonal, DDD & Sistemas Distribuídos",
+    "executionMode": "architecture-studio",
+    "recommendedOrder": 6,
     "overview": {
       "summary": "...",
       "howItWorks": "...",
@@ -171,12 +194,12 @@ Retorna o Raio-X completo da trilha (`overview` incluindo `officialReferences`, 
       "whenNotToUse": ["..."],
       "prerequisites": ["..."],
       "ecosystem": {
-        "packageManager": "...",
-        "officialDocsUrl": "https://developer.mozilla.org/pt-BR/docs/Web/HTML",
-        "keyTools": [{ "name": "...", "category": "...", "description": "..." }]
+        "packageManager": "npm / composer / structurizr",
+        "officialDocsUrl": "https://martinfowler.com/architecture/",
+        "keyTools": [{ "name": "C4 Model", "category": "Modelagem", "description": "..." }]
       },
       "officialReferences": [
-        { "title": "MDN HTML", "url": "https://developer.mozilla.org/pt-BR/docs/Web/HTML" }
+        { "title": "Martin Fowler — Software Architecture", "url": "https://martinfowler.com/architecture/" }
       ]
     },
     "roadmap": [{ "level": "iniciante", "title": "...", "milestones": ["..."] }],
@@ -192,18 +215,18 @@ Retorna o Raio-X completo da trilha (`overview` incluindo `officialReferences`, 
     "glossary": [{ "term": "...", "definition": "..." }],
     "modules": [
       {
-        "id": "htmlcss-m1",
-        "title": "HTML Semântico e Acessibilidade",
+        "id": "arch-m1",
+        "title": "Fundamentos, Qualidade, SOLID e Padrões GoF",
         "level": "iniciante",
         "description": "...",
         "lessons": [
           {
-            "id": "htmlcss-m1-01-landmarks-aria",
+            "id": "arch-m1-01-fundamentos-qualidade-c4-adr",
             "title": "...",
             "level": "iniciante",
-            "estimatedMinutes": 25,
+            "estimatedMinutes": 30,
             "objectives": ["..."],
-            "practiceMode": "web-html-css",
+            "practiceMode": "arch-case",
             "status": "nao_iniciado",
             "challengePassed": false,
             "isBookmarked": false,
@@ -215,13 +238,13 @@ Retorna o Raio-X completo da trilha (`overview` incluindo `officialReferences`, 
     ],
     "projects": [
       {
-        "id": "proj-html-css-01-landing",
-        "slug": "landing-semantica-grid",
-        "title": "Landing Page Semântica com Grid & Container Queries",
+        "id": "proj-arch-01-monolito-modular-ports-adapters",
+        "slug": "monolito-modular-ports-adapters",
+        "title": "...",
         "tagline": "...",
-        "difficulty": "iniciante",
-        "estimatedHours": 3,
-        "technologies": ["HTML5", "CSS3", "Container Queries"],
+        "difficulty": "intermediario",
+        "estimatedHours": 4,
+        "technologies": ["TypeScript", "Node.js", "Clean Architecture", "C4 Model"],
         "stepsCount": 5,
         "completedStepsCount": 0,
         "status": "nao_iniciado",
@@ -230,10 +253,10 @@ Retorna o Raio-X completo da trilha (`overview` incluindo `officialReferences`, 
     ]
   },
   "stats": {
-    "lessonsCount": 8,
+    "lessonsCount": 10,
     "completedLessons": 0,
     "challengesPassed": 0,
-    "exercisesCount": 88,
+    "exercisesCount": 110,
     "completedExercises": 0,
     "projectsCount": 4,
     "completedProjects": 0,
@@ -244,79 +267,62 @@ Retorna o Raio-X completo da trilha (`overview` incluindo `officialReferences`, 
 Retorna `404 NOT_FOUND` se `:slug` não existir.
 
 ### `GET /api/v1/tracks/:slug/lessons/:lessonId`
-Retorna o conteúdo completo da aula (`contentMarkdown`, `keyTakeaways`, `references`, `practice` com `solutionHtml?`, `solutionCss?`, `solutionCode`, `exercises`), estado salvo do usuário (incluindo `completedExerciseIds` e `quizAnswers`) e navegação anterior/próxima.
+Retorna o conteúdo completo da aula (`track` com `category` e `executionMode`, `contentMarkdown`, `keyTakeaways`, `references`, `practice`, `exercises`), estado salvo do usuário (`completedExerciseIds` e `quizAnswers`) e navegação anterior/próxima.
 
 **Response `200`:**
 ```json
 {
   "track": {
-    "slug": "html-css",
-    "name": "HTML5 & CSS3",
-    "executionMode": "web-playground"
+    "slug": "arquitetura-software",
+    "name": "Arquitetura de Software",
+    "category": "arquitetura",
+    "executionMode": "architecture-studio"
   },
   "module": {
-    "id": "htmlcss-m1",
-    "title": "HTML Semântico e Acessibilidade"
+    "id": "arch-m1",
+    "title": "Fundamentos, Qualidade, SOLID e Padrões GoF"
   },
   "lesson": {
-    "id": "htmlcss-m1-01-landmarks-aria",
+    "id": "arch-m1-01-fundamentos-qualidade-c4-adr",
     "title": "...",
     "level": "iniciante",
-    "estimatedMinutes": 25,
+    "estimatedMinutes": 30,
     "objectives": ["..."],
     "contentMarkdown": "# ...",
     "keyTakeaways": ["..."],
     "references": [
-      { "title": "MDN Landmarks", "url": "https://developer.mozilla.org/..." }
+      { "title": "C4 Model", "url": "https://c4model.com/" }
     ],
     "practice": {
-      "mode": "web-html-css",
+      "mode": "arch-case",
       "title": "...",
       "instructions": "...",
       "files": {
-        "filename": "index.html",
-        "html": "<main></main>",
-        "css": "main { padding: 1rem; }",
-        "code": ""
+        "filename": "adr-estudo-caso.md",
+        "code": "# ADR-001: ..."
       },
-      "solutionHtml": "<main><h1>Olá</h1></main>",
-      "solutionCss": "main { padding: 1rem; }",
-      "solutionCode": "",
+      "solutionCode": "# ADR-001: ...",
       "expectedConsoleOutput": [],
       "checks": [
         {
           "id": "chk-1",
-          "description": "...",
-          "type": "dom-selector",
-          "target": "main h1"
+          "description": "Define Contexto, Decisão e Consequências",
+          "type": "code-includes",
+          "target": "## Decisão"
         }
       ]
     },
     "exercises": [
       {
-        "id": "htmlcss-m1-01-ex01",
+        "id": "arch-m1-01-ex01",
         "number": 1,
-        "title": "...",
-        "difficulty": "iniciante",
-        "kind": "code",
-        "prompt": "...",
-        "hint": "...",
-        "starterFiles": { "html": "...", "css": "...", "code": "" },
-        "solutionHtml": "...",
-        "solutionCss": "...",
-        "solutionCode": "",
-        "checks": [{ "id": "ex-chk-1", "description": "...", "type": "code-includes", "target": "<main>" }]
-      },
-      {
-        "id": "htmlcss-m1-01-ex02",
-        "number": 2,
         "title": "...",
         "difficulty": "iniciante",
         "kind": "quiz",
         "prompt": "...",
         "hint": "...",
         "options": ["A", "B", "C", "D"],
-        "correctOptionIndex": 1,
+        "correctOptionIndex": 2,
         "explanation": "..."
       }
     ]
@@ -327,14 +333,12 @@ Retorna o conteúdo completo da aula (`contentMarkdown`, `keyTakeaways`, `refere
     "isBookmarked": false,
     "note": "",
     "updatedAt": null,
-    "completedExerciseIds": ["htmlcss-m1-01-ex02"],
-    "quizAnswers": {
-      "htmlcss-m1-01-ex02": 1
-    }
+    "completedExerciseIds": [],
+    "quizAnswers": {}
   },
   "navigation": {
     "prev": null,
-    "next": { "id": "htmlcss-m1-02-...", "title": "..." }
+    "next": { "id": "arch-m1-02-solid-acoplamento-coesao", "title": "..." }
   }
 }
 ```
@@ -350,23 +354,22 @@ Registra ou atualiza a conclusão de um exercício (`code` ou `quiz`) em `exerci
 **Request Body:**
 ```json
 {
-  "trackSlug": "html-css",
-  "lessonId": "htmlcss-m1-01-landmarks-aria",
+  "trackSlug": "arquitetura-software",
+  "lessonId": "arch-m1-01-fundamentos-qualidade-c4-adr",
   "completed": true,
-  "selectedOption": 1
+  "selectedOption": 2
 }
 ```
-- `selectedOption`: inteiro opcional (`0..3`), usado principalmente em exercícios `kind: "quiz"`.
 
 **Response `200`:**
 ```json
 {
-  "exerciseId": "htmlcss-m1-01-ex02",
-  "lessonId": "htmlcss-m1-01-landmarks-aria",
-  "trackSlug": "html-css",
+  "exerciseId": "arch-m1-01-ex01",
+  "lessonId": "arch-m1-01-fundamentos-qualidade-c4-adr",
+  "trackSlug": "arquitetura-software",
   "completed": true,
-  "selectedOption": 1,
-  "updatedAt": "2026-12-16T12:10:00.000Z"
+  "selectedOption": 2,
+  "updatedAt": "2026-12-16T18:10:00.000Z"
 }
 ```
 
@@ -375,8 +378,8 @@ Registra ou atualiza a conclusão de um exercício (`code` ou `quiz`) em `exerci
 ## 6. Projetos Práticos
 
 ### `GET /api/v1/projects`
-Lista os 20 projetos práticos de todas as trilhas, com suporte a filtros opcionais:
-- `?trackSlug=` (`html-css | javascript | typescript | nodejs | php`)
+Lista os 24 projetos práticos de todas as trilhas, com filtros opcionais:
+- `?trackSlug=` (`html-css | javascript | typescript | nodejs | php | arquitetura-software`)
 - `?difficulty=` (`iniciante | intermediario | avancado`)
 - `?tech=` (busca case-insensitive em `technologies[]`)
 
@@ -385,101 +388,99 @@ Lista os 20 projetos práticos de todas as trilhas, com suporte a filtros opcion
 {
   "projects": [
     {
-      "id": "proj-html-css-01-landing",
-      "slug": "landing-semantica-grid",
-      "trackSlug": "html-css",
-      "trackName": "HTML5 & CSS3",
-      "title": "Landing Page Semântica com Grid & Container Queries",
+      "id": "proj-arch-01-monolito-modular-ports-adapters",
+      "slug": "monolito-modular-ports-adapters",
+      "trackSlug": "arquitetura-software",
+      "trackName": "Arquitetura de Software",
+      "category": "arquitetura",
+      "title": "...",
       "tagline": "...",
-      "difficulty": "iniciante",
-      "estimatedHours": 3,
-      "technologies": ["HTML5", "CSS3", "Container Queries"],
+      "difficulty": "intermediario",
+      "estimatedHours": 4,
+      "technologies": ["TypeScript", "Clean Architecture", "C4 Model"],
       "stepsCount": 5,
-      "completedStepsCount": 2,
-      "status": "em_andamento",
+      "completedStepsCount": 0,
+      "status": "nao_iniciado",
       "challengePassed": false,
-      "updatedAt": "2026-12-16T12:15:00.000Z"
+      "updatedAt": null
     }
   ]
 }
 ```
 
 ### `GET /api/v1/tracks/:slug/projects/:projectId`
-Retorna os detalhes completos de um projeto prático (`overviewMarkdown`, `learningOutcomes`, `steps`, `practice`, `references`) e o progresso salvo do usuário. Aceita `:projectId` como `project.id` (ou `project.slug` como fallback se desejado, recomendando `project.id`).
+Retorna os detalhes completos de um projeto prático (`track` com `category` e `executionMode`, `project` com `overviewMarkdown`, `learningOutcomes`, `steps`, `practice`, `references`) e `userState`.
 
 **Response `200`:**
 ```json
 {
   "track": {
-    "slug": "html-css",
-    "name": "HTML5 & CSS3",
-    "executionMode": "web-playground"
+    "slug": "arquitetura-software",
+    "name": "Arquitetura de Software",
+    "category": "arquitetura",
+    "executionMode": "architecture-studio"
   },
   "project": {
-    "id": "proj-html-css-01-landing",
-    "slug": "landing-semantica-grid",
+    "id": "proj-arch-01-monolito-modular-ports-adapters",
+    "slug": "monolito-modular-ports-adapters",
     "title": "...",
     "tagline": "...",
-    "difficulty": "iniciante",
-    "estimatedHours": 3,
-    "technologies": ["HTML5", "CSS3", "Container Queries"],
+    "difficulty": "intermediario",
+    "estimatedHours": 4,
+    "technologies": ["TypeScript", "Clean Architecture", "C4 Model"],
     "overviewMarkdown": "...",
     "learningOutcomes": ["..."],
     "steps": [
       {
         "id": "step-1",
-        "title": "Estrutura Semântica Base",
+        "title": "Definir Bounded Contexts e Diagrama C4",
         "descriptionMarkdown": "...",
         "deliverable": "..."
       }
     ],
     "practice": {
-      "mode": "web-html-css",
+      "mode": "arch-case",
       "title": "...",
       "instructions": "...",
-      "files": { "filename": "index.html", "html": "...", "css": "...", "code": "" },
-      "solutionHtml": "...",
-      "solutionCss": "...",
-      "solutionCode": "",
+      "files": { "filename": "adr-monolito-modular.md", "code": "..." },
+      "solutionCode": "...",
       "expectedConsoleOutput": [],
       "checks": [...]
     },
     "references": [{ "title": "...", "url": "https://..." }]
   },
   "userState": {
-    "status": "em_andamento",
-    "completedStepIds": ["step-1"],
+    "status": "nao_iniciado",
+    "completedStepIds": [],
     "challengePassed": false,
-    "updatedAt": "2026-12-16T12:15:00.000Z"
+    "updatedAt": null
   }
 }
 ```
 Retorna `404 NOT_FOUND` se trilha ou projeto não existir.
 
 ### `PUT /api/v1/projects/:projectId/progress`
-Cria ou atualiza o progresso de um projeto prático em `project_progress`. Valida se `projectId` pertence a `trackSlug`.
+Upsert em `project_progress`. Valida se `projectId` pertence a `trackSlug`.
 
 **Request Body:**
 ```json
 {
-  "trackSlug": "html-css",
+  "trackSlug": "arquitetura-software",
   "status": "em_andamento",
-  "completedStepIds": ["step-1", "step-2"],
+  "completedStepIds": ["step-1"],
   "challengePassed": false
 }
 ```
-- `completedStepIds`: array opcional de strings (quando omitido, preserva os passos atuais).
-- `challengePassed`: booleano opcional (quando omitido, preserva o valor atual).
 
 **Response `200`:**
 ```json
 {
-  "projectId": "proj-html-css-01-landing",
-  "trackSlug": "html-css",
+  "projectId": "proj-arch-01-monolito-modular-ports-adapters",
+  "trackSlug": "arquitetura-software",
   "status": "em_andamento",
-  "completedStepIds": ["step-1", "step-2"],
+  "completedStepIds": ["step-1"],
   "challengePassed": false,
-  "updatedAt": "2026-12-16T12:20:00.000Z"
+  "updatedAt": "2026-12-16T18:20:00.000Z"
 }
 ```
 
@@ -488,42 +489,7 @@ Cria ou atualiza o progresso de um projeto prático em `project_progress`. Valid
 ## 7. Busca Global
 
 ### `GET /api/v1/search?q=<term>&track=<optional_slug>`
-Busca case-insensitive em aulas, **exercícios**, **projetos**, `cheatsheet`, `commonPitfalls` e `glossary`.
-- Query `q`: string obrigatória (trim `min(1)`; retorna `400 VALIDATION_ERROR` se ausente/vazia).
-- Query `track`: opcional (`TrackSlug`).
-
-**Response `200`:**
-```json
-{
-  "query": "grid",
-  "results": [
-    {
-      "type": "lesson",
-      "trackSlug": "html-css",
-      "trackName": "HTML5 & CSS3",
-      "title": "CSS Grid, Subgrid e Container Queries",
-      "excerpt": "...trecho relevante...",
-      "lessonId": "htmlcss-m3-02-grid-subgrid"
-    },
-    {
-      "type": "exercise",
-      "trackSlug": "html-css",
-      "trackName": "HTML5 & CSS3",
-      "title": "Exercício 4: Layout com repeat(auto-fit)",
-      "excerpt": "...trecho relevante...",
-      "lessonId": "htmlcss-m3-02-grid-subgrid"
-    },
-    {
-      "type": "project",
-      "trackSlug": "html-css",
-      "trackName": "HTML5 & CSS3",
-      "title": "Landing Page Semântica com Grid & Container Queries",
-      "excerpt": "...trecho relevante...",
-      "projectId": "proj-html-css-01-landing"
-    }
-  ]
-}
-```
+Busca case-insensitive em aulas, exercícios, projetos, `cheatsheet`, `commonPitfalls` e `glossary` (aceita `track=arquitetura-software`).
 Tipos possíveis de `results[].type`: `"lesson" | "exercise" | "project" | "cheatsheet" | "pitfall" | "glossary"`.
 
 ---
@@ -531,27 +497,7 @@ Tipos possíveis de `results[].type`: `"lesson" | "exercise" | "project" | "chea
 ## 8. Progresso de Aulas
 
 ### `PUT /api/v1/progress/:lessonId`
-Upsert em `lesson_progress`. Valida se `lessonId` pertence a `trackSlug` (`404 NOT_FOUND` caso contrário).
-
-**Request Body:**
-```json
-{
-  "trackSlug": "javascript",
-  "status": "concluido",
-  "challengePassed": true
-}
-```
-
-**Response `200`:**
-```json
-{
-  "lessonId": "js-m1-01-variaveis-tipos",
-  "trackSlug": "javascript",
-  "status": "concluido",
-  "challengePassed": true,
-  "updatedAt": "2026-12-16T12:25:00.000Z"
-}
-```
+Body `{ trackSlug, status, challengePassed? }` -> upsert em `lesson_progress` (aceita `trackSlug: "arquitetura-software"`).
 
 ---
 
@@ -561,7 +507,7 @@ Upsert em `lesson_progress`. Valida se `lessonId` pertence a `trackSlug` (`404 N
 Lista anotações salvas (query opcional `?trackSlug=`).
 
 ### `PUT /api/v1/notes/:lessonId`
-Body `{ trackSlug, content }` -> upsert em `study_notes`. Retorna `{ lessonId, trackSlug, content, updatedAt }`.
+Body `{ trackSlug, content }` -> upsert em `study_notes`.
 
 ---
 
@@ -578,10 +524,10 @@ Idempotente -> `{ lessonId, isBookmarked: false }`.
 ## 11. Caderno de Snippets (`/playground`)
 
 ### `GET /api/v1/snippets`
-Query opcional `?trackSlug=`, ordenado por `isFavorite DESC, updatedAt DESC`. Retorna `{ snippets: [...] }`.
+Query opcional `?trackSlug=`, ordenado por `isFavorite DESC, updatedAt DESC`.
 
 ### `POST /api/v1/snippets`
-Body `{ trackSlug, lessonId?, title, mode, htmlCode?, cssCode?, mainCode, isFavorite? }` (`mode` inclui `"web-html-css"`). Retorna `201 { snippet }`.
+Body `{ trackSlug, lessonId?, title, mode, htmlCode?, cssCode?, mainCode, isFavorite? }` (`trackSlug` inclui `"arquitetura-software"`, `mode` inclui `"arch-case"`). Retorna `201 { snippet }`.
 
 ### `PUT /api/v1/snippets/:id`
 Atualização parcial (`title?`, `mode?`, `htmlCode?`, `cssCode?`, `mainCode?`, `isFavorite?`). Retorna `200 { snippet }` ou `404 NOT_FOUND`.

@@ -1,25 +1,29 @@
 ---
-description: Contexto oficial do projeto Hubschool (v2.0), regras técnicas e estrutura padrão de equipe /swarm (12 membros) carregados automaticamente pelo Antigravity em qualquer máquina.
+description: Contexto oficial do projeto Hubschool (v2.1), regras técnicas e estrutura padrão de equipe /swarm (13 membros) carregados automaticamente pelo Antigravity em qualquer máquina.
 ---
 
-# Hubschool — Regras do Workspace e Esquema Swarm (v2.0)
+# Hubschool — Regras do Workspace e Esquema Swarm (v2.1)
 
 ## 1. Visão Geral e Stack
-Portal local de estudos práticos de programação em PT-BR com **5 trilhas** (`HTML5 & CSS3`, `JavaScript`, `TypeScript`, `Node.js` e `PHP`), Raio-X por tecnologia, Estúdio Split-Pane com Playground Web Ao Vivo (`<iframe sandbox="allow-scripts">` + compilador TypeScript client-side), Laboratório Guiado para PC (`Node.js` e `PHP`), **6 a 12 exercícios práticos/quizzes por aula**, **20 projetos práticos multilinguagem (4 por trilha)**, **Modo Escuro com 7 temas** (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`), Caderno de Snippets, Busca Global e persistência local.
+Portal local de estudos práticos de programação e engenharia de software em PT-BR com **6 trilhas** separadas em duas categorias na barra de navegação:
+- **Desenvolvimento** (`category: "desenvolvimento"`): `HTML5 & CSS3`, `JavaScript`, `TypeScript`, `Node.js` e `PHP`
+- **Arquitetura** (`category: "arquitetura"`): `Arquitetura de Software` (`C4`, `SOLID`, `GoF`, `Clean/Hexagonal`, `DDD`, `EDA/Sagas/Outbox`, `Resiliência`, `Observabilidade & Segurança`)
+
+Inclui Raio-X por tecnologia/disciplina, Estúdio Split-Pane com Playground Web Ao Vivo (`<iframe sandbox="allow-scripts">` + compilador TypeScript client-side), Laboratório Guiado para PC (`Node.js` e `PHP`), **Estúdio de Arquitetura (`ArchitectureCaseStudio`)** com questões de múltipla escolha (`quiz`) e Estudos de Caso / ADR (`arch-case`), **6 a 12 exercícios por aula**, **24 projetos práticos (4 por trilha)**, **Modo Escuro com 7 temas** (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`), Caderno de Snippets, Busca Global e persistência local.
 
 - **Backend (`backend/`, `127.0.0.1:3001`)**: Node.js `26.x` + TypeScript + Express + Zod + SQLite nativo (`node:sqlite`, `WAL`, `PRAGMA foreign_keys = ON`) + Vitest/Supertest.
-- **Frontend (`frontend/`, `localhost:5173`)**: React 19 + TypeScript + Vite 6 + Tailwind CSS v3 + React Router v7 + Lucide React + compilador `typescript` client-side (`ts.transpileModule`) + `ThemeContext` (7 temas) + Vitest/Testing Library/`happy-dom` (proxy `/api` -> `http://127.0.0.1:3001`).
-- **Currículo (`content/*.json`)**: `content/html-css.json`, `content/javascript.json`, `content/typescript.json`, `content/nodejs.json`, `content/php.json` seguindo o schema `TrackData` v2.0.
-- **Banco local**: `backend/data/hubschool.db` (migrations automáticas v1 -> v2 no boot; zero Docker, zero banco externo, zero compilador C++).
+- **Frontend (`frontend/`, `localhost:5173`)**: React 19 + TypeScript + Vite 6 + Tailwind CSS v3 + React Router v7 + Lucide React + compilador `typescript` client-side (`ts.transpileModule`) + `ThemeContext` (7 temas) + `PageLoader`/`PageContentGate` + Vitest/Testing Library/`happy-dom` (proxy `/api` -> `http://127.0.0.1:3001`).
+- **Currículo (`content/*.json`)**: `content/html-css.json`, `content/javascript.json`, `content/typescript.json`, `content/nodejs.json`, `content/php.json`, `content/arquitetura-software.json` seguindo o schema `TrackData` v2.1.
+- **Banco local**: `backend/data/hubschool.db` (migrations automáticas `001`..`003` no boot; zero Docker, zero banco externo, zero compilador C++).
 
 ## 2. Documentos-Fonte (Ler Antes de Alterar)
 - `README.md` — visão geral, início rápido e status atual.
-- `docs/requisitos.md` — requisitos funcionais e não funcionais (v1 + v2.0).
+- `docs/requisitos.md` — requisitos funcionais e não funcionais (v1, v2.0 e v2.1).
 - `docs/analise-critica-e-seguranca.md` — auditoria de riscos arquiteturais, isolamento XSS/iframe, zero RCE e decisões pedagógicas.
-- `docs/arquitetura.md` — arquitetura, schema `TrackData` v2.0, modelo SQLite v2 e migração v1 -> v2, temas e segurança.
-- `docs/api-contract.md` — contrato REST `/api/v1/*` v2.0 entre `backend/` e `frontend/`.
+- `docs/arquitetura.md` — arquitetura, schema `TrackData` v2.1, modelo SQLite e migrations (`v1->v2->v3`), temas e segurança.
+- `docs/api-contract.md` — contrato REST `/api/v1/*` v2.1 entre `backend/` e `frontend/`.
 - `docs/setup.md` — setup completo no Windows/Linux/macOS, variáveis `.env`, scripts e testes.
-- `docs/guia-uso.md` — guia operacional das telas do portal (Dashboard, Raio-X, Estúdio Split-Pane, Exercícios, Projetos, Playground, Busca, Temas).
+- `docs/guia-uso.md` — guia operacional das telas do portal (Dashboard, Raio-X, Estúdio Split-Pane, Exercícios, Arquitetura/ADR, Projetos, Playground, Busca, Temas).
 - `docs/proximos-passos.md` — checklist rápido para rodar, validar e evoluir em outro PC.
 - `docs/guia-antigravity-swarm.md` — como retomar este projeto e o `/swarm` em outro PC.
 - `docs/changelog.md` — histórico cronológico de decisões e entregas.
@@ -27,7 +31,7 @@ Portal local de estudos práticos de programação em PT-BR com **5 trilhas** (`
 ## 3. Regras Técnicas e Segurança Obrigatórias
 1. **Windows PowerShell**: usar sempre `npm.cmd` e `npx.cmd` (`ExecutionPolicy` bloqueia `npm.ps1`), e encadear comandos com `;` em vez de `&&`. Em macOS/Linux usar `npm`/`npx`.
 2. **Zero `node-gyp`**: não adicionar dependências nativas C/C++ em `backend/` ou `frontend/`. Manter SQLite nativo (`node:sqlite` com `DatabaseSync`, `WAL` e `PRAGMA foreign_keys = ON`).
-3. **Zero RCE no Backend**: é **proibido** executar código do usuário no backend (`child_process`, `vm`, `eval`, `Function` são proibidos para execução de snippets, exercícios, lições ou projetos). Trilhas `Node.js` e `PHP` operam via Laboratório Guiado para PC com validação estática e scripts locais PowerShell/Bash gerados no navegador.
+3. **Zero RCE no Backend**: é **proibido** executar código do usuário no backend (`child_process`, `vm`, `eval`, `Function` são proibidos para execução de snippets, exercícios, lições ou projetos). Trilhas `Node.js` e `PHP` operam via Laboratório Guiado para PC; `Arquitetura de Software` (`arch-case`) opera via quizzes interativos e validação estática de ADRs/estudos de caso.
 4. **Isolamento do Playground Web & Anti-XSS**:
    - Preview web (`web-html-css`, `web-js`, `web-ts`) deve usar `<iframe sandbox="allow-scripts">` **SEM** `allow-same-origin`, com `srcDoc` e comunicação controlada via `postMessage` (limite de logs e reset recriando `key` do iframe).
    - Renderizador Markdown no frontend deve **sempre escapar HTML bruto** antes de formatar, impedindo XSS.
@@ -37,7 +41,7 @@ Portal local de estudos práticos de programação em PT-BR com **5 trilhas** (`
    - `backend/`: `npm.cmd run validate:content`, `npm.cmd run build` e `npm.cmd test`
    - `frontend/`: `npm.cmd run build` e `npm.cmd test`
 
-## 4. Esquema Padrão da Equipe (`/swarm` — 12 Membros)
+## 4. Esquema Padrão da Equipe (`/swarm` — 13 Membros)
 Quando uma sessão `/swarm` operar neste projeto, usar esta divisão de papéis com **posse exclusiva de arquivos** (nunca colocar dois workers editando o mesmo arquivo):
 
 | Membro | Papel | Posse Exclusiva |
@@ -49,8 +53,9 @@ Quando uma sessão `/swarm` operar neste projeto, usar esta divisão de papéis 
 | `curriculo-ts` | Autor de Currículo TypeScript | `content/typescript.json` |
 | `curriculo-backend` | Autor de Currículo Node.js | `content/nodejs.json` |
 | `curriculo-php` | Autor de Currículo PHP | `content/php.json` |
-| `dev-backend` | Desenvolvedor Backend (`.gitignore`, loader/validador Zod, SQLite `node:sqlite`, migração v1->v2, API REST `/api/v1/*`, testes) | `.gitignore`, `backend/**` |
-| `dev-frontend` | Desenvolvedor Frontend (portal React, 7 temas, Playground Web HTML/CSS/JS/TS sandboxed, Lab PC Node/PHP, Exercícios, Projetos, testes) | `frontend/**` |
+| `curriculo-arquitetura` | Autor de Currículo Arquitetura de Software | `content/arquitetura-software.json` |
+| `dev-backend` | Desenvolvedor Backend (`.gitignore`, loader/validador Zod, SQLite `node:sqlite`, migrations `001`..`003`, API REST `/api/v1/*`, testes) | `.gitignore`, `backend/**` |
+| `dev-frontend` | Desenvolvedor Frontend (portal React, 7 temas, navbar por categoria, `ArchitectureCaseStudio`, Playground Web sandboxed, Lab PC, Exercícios, Projetos, testes) | `frontend/**` |
 | `revisor` | Revisor / QA e Auditor de Segurança (audita specs, conteúdo, segurança, roda builds/testes/E2E) | **Somente leitura** |
 | `documentador` | Documentador Técnico e Git (README, guias, changelog, Conventional Commits em `main` e push para `https://github.com/gstvoli/Hubschool` quando instruído) | `README.md`, `docs/setup.md`, `docs/guia-uso.md`, `docs/proximos-passos.md`, `docs/guia-antigravity-swarm.md`, `docs/changelog.md` |
 | `monitor` | Monitor de stall (carrega skill `swarm_monitor`) | Nenhum arquivo |

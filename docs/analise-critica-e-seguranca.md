@@ -1,19 +1,19 @@
 # Análise Crítica, Riscos e Decisões de Segurança — Hubschool
 
-**Versão:** 2.0  
+**Versão:** 2.1  
 **Autor:** Analista de Requisitos (`@requisitos`)  
-**Objetivo:** Documentar as 5 principais falhas e riscos identificados na concepção inicial do projeto e as melhorias arquiteturais, pedagógicas e de segurança aplicadas ao **Hubschool** (incluindo a evolução v2.0).
+**Objetivo:** Documentar as 5 principais falhas e riscos identificados na concepção inicial do projeto e as melhorias arquiteturais, pedagógicas e de segurança aplicadas ao **Hubschool** (cobrindo as evoluções v2.0 e v2.1).
 
 ---
 
 ## Resumo Executivo
 
-A transformação de uma ideia genérica de "portal de estudos com playground de código para HTML/CSS, JS, TS, Node.js e PHP" em uma aplicação segura, funcional e 100% local exigiu atacar cinco riscos críticos antes da codificação:
+A transformação de uma ideia genérica de "portal de estudos com playground de código" em uma plataforma educacional segura, abrangente (Desenvolvimento + Arquitetura de Software) e 100% local exigiu atacar cinco riscos críticos antes e durante a evolução do projeto:
 
 1. **Quebra de isolamento e travamento por loops no Playground Web**
 2. **Falsa compilação de TypeScript sem diagnósticos reais no navegador**
-3. **Risco crítico de RCE (Remote Code Execution) no backend ao suportar Node.js e PHP**
-4. **Falta de progressão pedagógica e perda de estado sem persistência estruturada**
+3. **Risco crítico de RCE (Remote Code Execution) no backend ao suportar Node.js, PHP e estudos técnicos**
+4. **Falta de progressão pedagógica, migrações inseguras e regressões visuais/UX**
 5. **Desalinhamento da divisão de agentes `/swarm` herdada do projeto `Gusbot`**
 
 ---
@@ -22,7 +22,7 @@ A transformação de uma ideia genérica de "portal de estudos com playground de
 
 ### Falha / Risco no Pedido Inicial
 - Em playgrounds web ingênuos, é comum usar `eval(code)` na página principal ou renderizar um `<iframe>` com `sandbox="allow-scripts allow-same-origin"` (ou sem atributo `sandbox`).
-- **Impacto de segurança:** com `allow-same-origin`, o código do estudante (ou um snippet HTML/CSS/JS malicioso colado de terceiros) compartilha a mesma origem do portal (`localhost:5173`), podendo ler/alterar o DOM da aplicação principal, acessar `localStorage` (incluindo preferências de tema) ou disparar requisições indevidas contra a API local (`PUT /api/v1/progress`, `DELETE /api/v1/snippets`).
+- **Impacto de segurança:** com `allow-same-origin`, o código do estudante (ou um snippet HTML/CSS/JS malicioso) compartilha a mesma origem do portal (`localhost:5173`), podendo ler/alterar o DOM da aplicação principal, acessar `localStorage` (incluindo preferências de tema) ou disparar requisições indevidas contra a API local (`PUT /api/v1/progress`, `DELETE /api/v1/snippets`).
 - **Impacto de estabilidade e XSS:** laços infinitos, `setInterval` agressivos ou injeção de HTML bruto / URLs `javascript:` em aulas Markdown e referências podem congelar a interface ou executar scripts fora da área de prática.
 
 ### Melhoria Aplicada no Hubschool
@@ -46,7 +46,7 @@ A transformação de uma ideia genérica de "portal de estudos com playground de
 
 ---
 
-## 3. Zero RCE no Backend para Node/PHP + Laboratório Ativo Guiado para PC
+## 3. Zero RCE no Backend para Node/PHP e Estúdio de Arquitetura (`arch-case`)
 
 ### Falha / Risco no Pedido Inicial
 - Um pedido inicial de "executar Node.js e PHP no portal web" costuma induzir a criação de endpoints como `POST /api/run` usando `child_process.exec`/`spawn`, `vm` ou `eval` no servidor Express.
@@ -54,50 +54,48 @@ A transformação de uma ideia genérica de "portal de estudos com playground de
 
 ### Melhoria Aplicada no Hubschool
 - **Invariante Zero RCE:** o `backend/` é **estritamente proibido** de importar ou usar `child_process`, `vm`, `eval` ou `Function`. A auditoria de QA (`@revisor`) verifica essa invariante em todo o código-fonte do backend.
-- **Laboratório Ativo Guiado para PC (`local-node` / `local-php`):** em vez de executar código no servidor, o portal entrega uma experiência prática completa e segura (aplicada às aulas, aos exercícios `code` e aos projetos de Node.js e PHP):
+- **Laboratório Ativo Guiado para PC (`local-node` / `local-php`):** entrega uma experiência prática completa e segura (aulas, exercícios `code` e projetos de Node.js e PHP):
   1. Editor de código no navegador com **verificador estático** (`code-includes` / `code-regex`) que valida os requisitos do desafio e grava o progresso no SQLite.
   2. Exibição da **saída esperada no terminal** (`expectedConsoleOutput`), pré-requisitos e troubleshooting.
   3. **Download direto** do arquivo (`.mjs` / `.php`) via `Blob`.
-  4. **Scripts 1-clique gerados dinamicamente** para **PowerShell** e **Bash**, embutindo o **código atual do editor do aluno** para criar o arquivo e executá-lo imediatamente no runtime local (`node` ou `php`) do próprio usuário, sob seu total controle.
+  4. **Scripts 1-clique gerados dinamicamente** para **PowerShell** e **Bash**, embutindo o **código atual do editor do aluno** para criar e rodar o arquivo no runtime local do próprio usuário.
+- **Estúdio de Arquitetura (`architecture-studio` / `arch-case`):** na trilha `arquitetura-software`, a prática foge completamente de execução remota: combina **deck dedicado de questões de múltipla escolha (`quiz`)** sobre trade-offs reais com **Estudo de Caso & ADR Prático** validado estaticamente (`code-includes`/`code-regex`), mantendo zero RCE.
 
 ---
 
-## 4. Grafo de Pré-requisitos Pedagógicos, Migração Segura e Retenção via SQLite
+## 4. Grafo Pedagógico, Migrações SQLite Seguras e Qualidade UX/Temas
 
 ### Falha / Risco no Pedido Inicial
-- Apresentar HTML/CSS, JavaScript, TypeScript, Node.js e PHP como listas planas sem ordem recomendada nem prática guiada desorienta iniciantes (que tentam aprender JavaScript/TypeScript/PHP sem base semântica de Web, ou Node.js sem closures/assincronismo).
-- Além disso, guardar progresso, notas, respostas de exercícios e marcos de projetos apenas em `localStorage` torna o estudo frágil e impossibilita consultas estruturadas; e alterar constraints SQLite em versões futuras sem migração transacional destruiria dados já salvos pelo aluno.
+- Misturar trilhas de codificação com Arquitetura de Software sem separação clara na navegação confunde a trilha de aprendizado; além disso, alterar constraints `CHECK` no SQLite sem migração transacional destruiria progresso/notas salvos por usuários de versões anteriores.
+- Em UI multi-tema e navegação SPA rápida, classes utilitárias fixas (`bg-slate-200`, `:hover` brancos ou `bg-gradient-to-br from-white`) quebram contraste nos temas escuros, e skeletons parciais causam contração brusca e flash de conteúdo antigo ao trocar de rota.
 
 ### Melhoria Aplicada no Hubschool
-- **Grafo de pré-requisitos pedagógicos:** o sistema define `recommendedOrder` (`1: HTML5 & CSS3 -> 2: JavaScript -> 3: TypeScript & 4: Node.js`, e `1: HTML5 & CSS3 -> 5: PHP`) e exibe visualmente essa trilha no Dashboard, mantendo liberdade de navegação sem bloqueios artificiais.
-- **Retenção profunda (aulas + exercícios + projetos):** cada aula conta com `6` a `12` exercícios (`code` + `quiz`) e cada trilha conta com `4` projetos multilinguagem (`20` ao todo) com marcos acompanháveis.
-- **Persistência durável e migração segura em `node:sqlite`:** o banco `backend/data/hubschool.db` (modo WAL, `PRAGMA foreign_keys = ON`, zero `node-gyp`) executa no boot migração transacional v1 -> v2 (preservando dados existentes ao expandir `CHECK` constraints para `'html-css'` e `'web-html-css'`) e mantém:
-  - `lesson_progress`, `study_notes`, `bookmarks`, `saved_snippets`
-  - `exercise_progress` (conclusão de exercícios e opção escolhida em quizzes)
-  - `project_progress` (status, passos concluídos em JSON e aprovação final)
-- **Acessibilidade visual em 7 temas:** variáveis CSS centralizadas garantem legibilidade e contraste consistente nos temas `light`, `dark`, `monokai`, `onedark`, `dracula`, `nord` e `solarized-dark`.
+- **Separação por categoria e grafo pedagógico:** as trilhas são classificadas em `desenvolvimento` (`HTML5 & CSS3 -> JavaScript -> TypeScript & Node.js`, `HTML5 & CSS3 -> PHP`) e `arquitetura` (`Arquitetura de Software` como consolidação), refletidas tanto na navbar (faixa categorizada **Desenvolvimento** vs **Arquitetura**) quanto no Dashboard.
+- **Migrações SQLite atômicas (`001 -> 002 -> 003`):** o banco `backend/data/hubschool.db` (`node:sqlite`, WAL, `PRAGMA foreign_keys = ON`, zero `node-gyp`) executa migrações transacionais automáticas no boot, expandindo `CHECK` constraints em `002` (`html-css`/`web-html-css` + `exercise_progress`/`project_progress`) e `003` (`arquitetura-software`/`arch-case` nas 6 tabelas) preservando todos os registros existentes.
+- **UX de carregamento e contraste em 7 temas:** adoção de `PageLoader` / `PageContentGate` em tela cheia com gate pós-commit (zero skeletons `bg-slate-200`, zero flash de rota anterior) e variáveis `--hs-surface-hover` + overrides completos garantindo legibilidade nos 7 temas (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`).
 
 ---
 
 ## 5. Adaptação do Esquema de Agentes do `Gusbot` para o `Hubschool`
 
 ### Falha / Risco no Pedido Inicial
-- O modelo `/swarm` do projeto de referência (`Gusbot/AGENTS.md`) inclui o papel `acessos` (`docs/acessos-e-permissoes.md`), criado para consolidar credenciais da Meta Cloud API, chaves HMAC e decisões LGPD de produção.
-- No **Hubschool**, não existem APIs externas nem segredos de terceiros; em contrapartida, a v2.0 eleva o volume e a profundidade de conteúdo para **5 trilhas ricas**, dezenas de aulas com referências verificadas, **centenas de exercícios (`code` + `quiz`)** e **20 projetos multilinguagem**. Concentrar currículos tão extensos em apenas 1 ou 2 autores geraria gargalo e risco de edição concorrente.
+- O modelo `/swarm` do projeto de referência (`Gusbot/AGENTS.md`) inclui o papel `acessos` (`docs/acessos-e-permissoes.md`), voltado a credenciais Meta Cloud API, chaves HMAC e decisões LGPD de produção.
+- No **Hubschool**, não existem segredos externos; em contrapartida, a plataforma cresceu até **6 trilhas aprofundadas** (5 de Desenvolvimento + 1 de Arquitetura de Software), centenas de exercícios (`code` + `quiz`) e **24 projetos práticos**. Concentrar currículos tão extensos em poucos agentes criaria gargalo e risco de conflito de edição.
 
 ### Melhoria Aplicada no Hubschool
-- **Substituição de `acessos` por 5 especialistas de currículo com posse exclusiva (1 arquivo JSON por agente):**
-  - `curriculo-html-css`: posse exclusiva de `content/html-css.json`
-  - `curriculo-web`: posse exclusiva de `content/javascript.json`
-  - `curriculo-ts`: posse exclusiva de `content/typescript.json`
-  - `curriculo-backend`: posse exclusiva de `content/nodejs.json`
-  - `curriculo-php`: posse exclusiva de `content/php.json`
-- **Demais papéis preservados com fronteiras claras (time de 12 membros):**
+- **Substituição de `acessos` por 6 especialistas de currículo com posse exclusiva (1 arquivo JSON por agente):**
+  - `curriculo-html-css`: `content/html-css.json`
+  - `curriculo-web`: `content/javascript.json`
+  - `curriculo-ts`: `content/typescript.json`
+  - `curriculo-backend`: `content/nodejs.json`
+  - `curriculo-php`: `content/php.json`
+  - `curriculo-arquitetura`: `content/arquitetura-software.json`
+- **Demais papéis preservados com fronteiras claras (time de 13 membros):**
   - `requisitos`: `docs/requisitos.md`, `docs/analise-critica-e-seguranca.md`
   - `arquiteto`: `AGENTS.md`, `docs/arquitetura.md`, `docs/api-contract.md` (e `git init` inicial)
   - `dev-backend`: `.gitignore`, `backend/**`
   - `dev-frontend`: `frontend/**`
-  - `revisor`: auditoria integral somente leitura (segurança, 5 currículos, 20 projetos, builds, testes e E2E)
+  - `revisor`: auditoria integral somente leitura (segurança, 6 currículos, 24 projetos, builds, testes e E2E)
   - `documentador`: `README.md`, guias (`docs/setup.md`, `docs/guia-uso.md`, `docs/proximos-passos.md`, `docs/guia-antigravity-swarm.md`, `docs/changelog.md`), commits locais em `main` e `git push` autorizado
   - `monitor`: prevenção de stall sem posse de arquivos
 
