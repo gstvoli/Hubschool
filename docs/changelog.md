@@ -4,6 +4,30 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.0.0] — 2026-12-16 — 5 Trilhas, 550 Exercícios, 20 Projetos e 7 Temas
+
+### Adicionado
+- **Nova trilha #1 `html-css` (`HTML5 & CSS3`)**: `content/html-css.json` (`web-html-css`, 4 módulos, 8 aulas, 92 exercícios, 4 projetos); `recommendedOrder` reordenado: `javascript` (2), `typescript` (3), `nodejs` (4), `php` (5).
+- **Currículo aprofundado (pesquisa web, IDs de aula preservados)**: `overview.officialReferences`, `references` (>= 2 URLs) em todas as 48 aulas e `contentMarkdown` ampliado (MDN/TC39/V8/web.dev, TypeScript Handbook 5.x, nodejs.org, php.net 8.3–8.5).
+- **550 exercícios** (`code` e `quiz`, 6 a 12 por aula): `html-css` 92, `javascript` 136, `typescript` 138, `nodejs` 92, `php` 92; checks estáticos validados contra `[solutionHtml, solutionCss, solutionCode]`.
+- **20 projetos multilinguagem** (4 por trilha, HTML5 + CSS3 + JS/TS/Node.js/PHP, com passos, referências e `localLab` em Node/PHP).
+- **Backend**: schema Zod v2.0 (`html-css`, `web-html-css`, `exercises`, `projects`), `validate:content` das 5 trilhas, migração SQLite v1 -> v2 automática (preserva dados), tabelas `exercise_progress` e `project_progress`, e endpoints `PUT /api/v1/exercises/:exerciseId/progress`, `GET /api/v1/projects`, `GET /api/v1/tracks/:slug/projects/:projectId`, `PUT /api/v1/projects/:projectId/progress`; `health`, `dashboard`, `tracks`, `lessons` e `search` enriquecidos (`exercise`/`project`).
+- **Frontend**: `ThemeContext` com **7 temas** (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`) e alternador Claro/Escuro; modo `web-html-css`; aba **Exercícios** (quiz + code) e referências nas aulas; catálogo `/projetos` com filtros e estúdio `/trilhas/:slug/projetos/:projectId`.
+- **Equipe `/swarm` ampliada para 12 membros**: `curriculo-html-css`, `curriculo-ts` e `curriculo-php` adicionados; `curriculo-web` (JavaScript) e `curriculo-backend` (Node.js) com posse reduzida.
+
+### Alterado
+- `README.md`, `docs/setup.md`, `docs/guia-uso.md`, `docs/proximos-passos.md`, `docs/guia-antigravity-swarm.md`, `AGENTS.md`, `docs/requisitos.md`, `docs/analise-critica-e-seguranca.md`, `docs/arquitetura.md` e `docs/api-contract.md` atualizados para v2.0.
+- Contraste do Hero (`.hs-hero`) corrigido nos 6 temas escuros; `testTimeout: 15000` no Vitest do frontend.
+
+### Validado e Aprovado (`@revisor`)
+- `validate:content`: 5 trilhas, 20 módulos, 48 aulas, 550 exercícios, 20 projetos OK; `ts.transpileModule` (ES2022/strict) com 0 diagnósticos.
+- `backend/`: `build` OK; `npm.cmd test` 4 arquivos, **19/19 testes**.
+- `frontend/`: `build` OK; `npm.cmd test` 9 arquivos, **19/19 testes**.
+- Segurança: iframe `sandbox="allow-scripts"` sem `allow-same-origin`, Markdown sem `dangerouslySetInnerHTML`, zero `child_process`/`vm`/`eval`/`Function` em `backend/src/`.
+- E2E ao vivo em `127.0.0.1:3001`: `health`, `dashboard`, `tracks`, `tracks/html-css`, `projects` (200), `PUT` de progresso de aula, exercício e projeto (200) e `POST /snippets` (201).
+
+---
+
 ## [1.0.0] — 2026-12-15 — MVP Completo e Aprovado em QA
 
 ### Adicionado

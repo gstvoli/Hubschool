@@ -1,6 +1,6 @@
-# Guia de Uso do Portal — Hubschool
+# Guia de Uso do Portal — Hubschool (v2.0)
 
-Guia prático para navegar pelas trilhas, estudar o Raio-X das tecnologias, resolver desafios no **Estúdio Split-Pane**, rodar experimentos no **Laboratório Guiado PC**, organizar seu **Caderno de Snippets** e usar a **Busca Global**.
+Guia prático para navegar pelas 5 trilhas, estudar o Raio-X das tecnologias, resolver **exercícios** e **desafios** no **Estúdio Split-Pane**, construir **projetos**, rodar experimentos no **Laboratório Guiado PC**, organizar seu **Caderno de Snippets**, usar a **Busca Global** e personalizar os **7 temas**.
 
 ---
 
@@ -8,83 +8,87 @@ Guia prático para navegar pelas trilhas, estudar o Raio-X das tecnologias, reso
 
 Ao abrir `http://localhost:5173`, a barra superior oferece acesso direto a:
 - **Dashboard** (`/`)
-- **JS** (`/trilhas/javascript`)
-- **TS** (`/trilhas/typescript`)
-- **Node.js** (`/trilhas/nodejs`)
-- **PHP** (`/trilhas/php`)
-- **Playground & Caderno** (`/playground`)
-- **Busca** (`/busca`) + campo de **Busca rápida** no cabeçalho
+- **HTML & CSS** (`/trilhas/html-css`), **JS** (`/trilhas/javascript`), **TS** (`/trilhas/typescript`), **Node.js** (`/trilhas/nodejs`) e **PHP** (`/trilhas/php`)
+- **Projetos** (`/projetos`)
+- **Playground** (`/playground`) e **Busca** (`/busca`) + campo de **Busca rápida** no cabeçalho
+- **Alternador Claro/Escuro** e **seletor de tema** (ver seção 8)
 
 ---
 
 ## 2. Dashboard (`/`)
 
-O Dashboard consolida seu andamento em todas as trilhas:
-- **Métricas gerais**: *Aulas Concluídas* (`x / 40`), *Desafios Aprovados*, *Snippets Salvos* e *Favoritos*.
-- **Grafo de Pré-requisitos Pedagógicos**: orienta a sequência recomendada (`JavaScript` -> `TypeScript` e `Node.js`, `Base Web` -> `PHP`), mantendo acesso livre a qualquer trilha a qualquer momento.
-- **Cards das 4 Trilhas**: exibem versão alvo (`versionFocus`), percentual de progresso e badge diferenciando **Playground Web Ao Vivo** (`JavaScript`, `TypeScript`) de **Laboratório Guiado PC** (`Node.js`, `PHP`).
-- **Acesso Rápido**: listas de *Progresso Recente* e *Aulas Favoritadas*.
+- **Métricas gerais**: aulas concluídas (`x / 48`), exercícios concluídos (`x / 550`), projetos concluídos (`x / 20`), desafios aprovados, snippets e favoritos.
+- **Grafo de pré-requisitos pedagógicos**: sequência recomendada `HTML & CSS` -> `JavaScript` -> `TypeScript` -> `Node.js` -> `PHP`, mantendo acesso livre a qualquer trilha.
+- **Cards das 5 trilhas**: versão alvo, percentual de progresso e badge diferenciando **Playground Web Ao Vivo** (`HTML & CSS`, `JavaScript`, `TypeScript`) de **Laboratório Guiado PC** (`Node.js`, `PHP`).
+- **Acesso rápido**: *Progresso Recente* e *Aulas Favoritadas*.
 
 ---
 
 ## 3. Raio-X da Trilha (`/trilhas/:slug`)
 
-Cada trilha possui 5 abas no painel de navegação:
+Cada trilha possui abas:
 
-1. **Módulos & Aulas**: lista os 4 módulos progressivos da trilha com nível (`iniciante`, `intermediario`, `avancado`), tempo estimado, objetivos, status (`Não iniciado`, `Em andamento`, `Concluído`), badge de desafio aprovado e marcador de favorito. Clique em qualquer aula para abrir o Estúdio Split-Pane.
-2. **Como Funciona & Ecossistema**: explicação profunda de arquitetura interna ("por baixo dos panos"), casos de uso, quando evitar, pré-requisitos, ferramentas do ecossistema, documentação oficial e roadmap em 3 níveis.
-3. **Guia de Setup no PC**: passo a passo para **Windows (PowerShell)** e **Linux/macOS**, comando de verificação (com cópia rápida), recomendações de IDE e resolução de erros comuns de ambiente.
-4. **Armadilhas Comuns**: comparação lado a lado entre código problemático e abordagem recomendada com explicação técnica.
-5. **Cheatsheet & Glossário**: comandos/sintaxes agrupados por categoria e termos técnicos com filtro instantâneo por palavra-chave e botão de cópia rápida.
+1. **Módulos & Aulas**: 4 módulos progressivos com nível, tempo estimado, objetivos, status, quantidade de exercícios concluídos por aula, badge de desafio aprovado e favorito.
+2. **Projetos Práticos (4)**: os 4 projetos da trilha (dificuldade, horas estimadas e tecnologias).
+3. **Como Funciona & Ecossistema**: "por baixo dos panos", casos de uso, quando evitar, pré-requisitos, ferramentas, referências oficiais e roadmap em 3 níveis.
+4. **Guia de Setup no PC**: passo a passo Windows (PowerShell) e Linux/macOS, comando de verificação (com cópia rápida), IDE e erros comuns.
+5. **Armadilhas Comuns**: código problemático vs. recomendado, com explicação.
+6. **Cheatsheet & Glossário**: filtro instantâneo e botão de cópia.
 
 ---
 
 ## 4. Estúdio Split-Pane da Aula (`/trilhas/:slug/aulas/:lessonId`)
 
-O Estúdio divide a tela em dois painéis (lado a lado no desktop, empilhados em telas menores):
+Dois painéis (lado a lado no desktop, empilhados em telas menores):
 
-### 4.1 Painel Esquerdo — Conteúdo & Anotações
-- Alterna entre as abas **Conteúdo da Aula** (objetivos, Markdown formatado com cópia de blocos de código e *key takeaways*) e **Minhas Anotações** (bloco de notas persistido no SQLite por `lessonId`).
-- Botão de **Favoritar** e controle para marcar/alternar aula como **Concluída**.
-- Navegação direta para **Aula Anterior** e **Próxima Aula** dentro da trilha.
+### 4.1 Painel Esquerdo — Conteúdo, Exercícios e Anotações
+- **Conteúdo**: objetivos, Markdown formatado (cópia de blocos de código), *key takeaways* e **referências** oficiais da aula.
+- **Exercícios (concluídos/total)**: de 6 a 12 cards por aula.
+  - **Quiz**: escolha 1 das 4 opções; ao responder, a explicação é exibida e o progresso é salvo (`PUT /api/v1/exercises/:id/progress`).
+  - **Code**: botão **Praticar no Playground/Lab** carrega `starterFiles` e `checks` no painel direito (com banner para voltar à prática da aula); ao passar nos checks, o exercício é marcado como concluído.
+- **Minhas Anotações**: bloco de notas por aula persistido no SQLite.
+- **Favoritar**, marcar como **Concluída** e navegar entre **Aula Anterior/Próxima**.
 
 ### 4.2 Painel Direito — Prática Integrada
 
-#### Modo A: Playground Web (`JavaScript` e `TypeScript`)
-- Abas de edição: **`JavaScript (app.js)`** ou **`TypeScript (main.ts)`**, **`HTML`** e **`CSS`**.
-- Em aulas **TypeScript**, exibe também a aba somente leitura **`JS Transpilado`** e o painel de **Diagnósticos TS** em tempo real (via `ts.transpileModule` no navegador).
-- Barra de ações:
-  - **Executar**: renderiza `HTML` + `CSS` + `JS` em `<iframe sandbox="allow-scripts">` isolado e captura `console.log/info/warn/error` e exceções (até 200 mensagens por execução).
-  - **Resetar Sandbox**: recria a instância do `<iframe>` (`key` React), encerrando imediatamente `setInterval`, `setTimeout` ou loops travados.
-  - **Verificar Desafio**: valida os critérios da aula (`output-includes`, `code-includes`, `code-regex` e `dom-selector`) e grava automaticamente `challengePassed: true` ao passar em todos.
-  - **Restaurar Exemplo**, **Ver Solução** e **Salvar no Caderno**.
+#### Modo A: Playground Web (`HTML & CSS`, `JavaScript` e `TypeScript`)
+- Abas **HTML**, **CSS** e **JavaScript/TypeScript**; em `TypeScript`, também a aba somente leitura **`JS Transpilado`** e o painel **Diagnósticos TS** (via `ts.transpileModule` no navegador).
+- Ações:
+  - **Executar**: renderiza `HTML` + `CSS` + `JS` em `<iframe sandbox="allow-scripts">` isolado e captura `console.*` e exceções (até 200 mensagens por execução).
+  - **Resetar Sandbox**: recria o `<iframe>`, encerrando timers e loops travados.
+  - **Verificar Desafio**: valida `output-includes`, `code-includes`, `code-regex` e `dom-selector` (checks estáticos avaliam HTML + CSS + código combinados) e grava `challengePassed: true` ao passar em todos.
+  - **Restaurar Exemplo**, **Ver Solução** (preenche HTML, CSS e código da solução) e **Salvar no Caderno**.
 
 #### Modo B: Laboratório Guiado para PC (`Node.js` e `PHP`)
-Alterna entre duas sub-abas:
-1. **Editor & Verificação**:
-   - Edite o arquivo da prática (`.mjs` ou `.php`).
-   - Clique em **Verificar Código do Desafio** para avaliar estaticamente os critérios (`code-includes` / `code-regex`) no navegador e salvar sua aprovação no banco local.
-   - Use **Baixar Arquivo** para salvar o código atual direto no seu computador via download do navegador.
-   - Use **Restaurar Exemplo**, **Ver Solução** ou **Salvar no Caderno**.
-2. **Guia Prático para Rodar no PC**:
-   - Exibe **Saída Esperada no Terminal**, pré-requisitos e passo a passo de verificação local.
-   - Gera **dinamicamente** comandos **1-clique para PowerShell** e **Bash** já contendo o **código atual do seu editor** — basta copiar e colar no terminal da sua máquina para criar o arquivo e executá-lo com `node` ou `php`.
-   - Inclui seção de troubleshooting para erros comuns no terminal.
+1. **Editor & Verificação**: edite o arquivo (`.mjs` ou `.php`), use **Verificar Código do Desafio** (checks estáticos no navegador), **Baixar Arquivo**, **Restaurar Exemplo**, **Ver Solução** ou **Salvar no Caderno**.
+2. **Guia Prático para Rodar no PC**: **Saída Esperada no Terminal**, pré-requisitos, verificação local e comandos **1-clique PowerShell/Bash** gerados com o **código atual do editor** (copie e cole no seu terminal para criar e executar com `node` ou `php`), além de troubleshooting.
 
 ---
 
-## 5. Playground Livre & Caderno de Snippets (`/playground`)
+## 5. Projetos Práticos (`/projetos` e `/trilhas/:slug/projetos/:projectId`)
 
-Espaço independente das aulas para experimentar nos **4 modos**:
-- `JavaScript (Web)`
-- `TypeScript (Web)`
-- `Node.js (Lab PC)`
-- `PHP (Lab PC)`
-
-Você pode salvar novos snippets, filtrar a lista lateral por trilha, carregar snippets salvos de volta no editor (inclusive os salvos diretamente de dentro de aulas), marcar favoritos e excluir itens. Tudo fica salvo em `saved_snippets` no SQLite local (`backend/data/hubschool.db`).
+- **Catálogo (`/projetos`)**: os 20 projetos (4 por trilha) com filtros por **trilha**, **dificuldade** (`iniciante`, `intermediario`, `avancado`) e **tecnologia**.
+- **Estúdio do Projeto** (split-pane):
+  - **Esquerda**: visão geral, resultados de aprendizado, tecnologias, **passos marcáveis** (4 a 6 marcos, salvos via `PUT /api/v1/projects/:id/progress`) e referências.
+  - **Direita**: Playground Web (`HTML + CSS + JS/TS`) ou Laboratório Guiado PC (`Node.js`/`PHP`) com checks, solução e scripts 1-clique.
 
 ---
 
-## 6. Busca Global (`/busca`)
+## 6. Playground Livre & Caderno de Snippets (`/playground`)
 
-Pesquise qualquer termo técnico (ex.: `event loop`, `generics`, `strict_types`, `pdo`, `libuv`) e filtre opcionalmente por trilha (`JavaScript`, `TypeScript`, `Node.js`, `PHP`). Os resultados agregam correspondências em **Aulas**, **Cheatsheets**, **Armadilhas** e **Glossário** com trechos contextualizados e link direto para a aula ou aba correspondente.
+Espaço independente das aulas com os modos `HTML & CSS (Web)`, `JavaScript (Web)`, `TypeScript (Web)`, `Node.js (Lab PC)` e `PHP (Lab PC)`. Salve snippets, filtre por trilha, recarregue-os no editor (inclusive os salvos de dentro de aulas), favorite e exclua. Tudo fica em `saved_snippets` no SQLite local (`backend/data/hubschool.db`).
+
+---
+
+## 7. Busca Global (`/busca`)
+
+Pesquise (ex.: `event loop`, `generics`, `container queries`, `pdo`, `libuv`) e filtre por trilha. Os resultados incluem **Aulas**, **Exercícios**, **Projetos**, **Cheatsheets**, **Armadilhas** e **Glossário**, com trechos e link direto para o item.
+
+---
+
+## 8. Temas e Modo Escuro
+
+No cabeçalho:
+- **Alternador Claro/Escuro**: troca rápida entre `light` e o último tema escuro usado.
+- **Seletor de tema** (ícone de paleta): `light`, `dark`, `monokai`, `onedark`, `dracula`, `nord` e `solarized-dark`, com amostras de cor.
+- A escolha é persistida em `localStorage` (`hubschool:theme`, `hubschool:last-dark-theme`) e aplicada via `data-theme` no `<html>`.

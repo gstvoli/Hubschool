@@ -1,15 +1,15 @@
-# Guia Antigravity + Swarm em Outro Computador — Hubschool
+# Guia Antigravity + Swarm em Outro Computador — Hubschool (v2.0)
 
-Como retomar o projeto **Hubschool** no Antigravity em outra máquina mantendo todo o contexto arquitetural, as regras de segurança e a mesma equipe `/swarm`.
+Como retomar o projeto **Hubschool** no Antigravity em outra máquina mantendo todo o contexto arquitetural, as regras de segurança e a equipe `/swarm` completa (12 membros).
 
 ---
 
 ## 1. O que vai pelo Git vs. o que fica local
 
-- **Vai automaticamente pelo Git**:
-  - Todo o currículo (`content/*.json`: `javascript.json`, `typescript.json`, `nodejs.json`, `php.json`).
+- **Vai automaticamente pelo Git (`https://github.com/gstvoli/Hubschool`)**:
+  - Todo o currículo das **5 trilhas** (`content/html-css.json`, `content/javascript.json`, `content/typescript.json`, `content/nodejs.json`, `content/php.json`) com aulas, referências, exercícios e 20 projetos práticos.
   - Todo o código (`backend/`, `frontend/`) e toda a documentação (`docs/`, `README.md`).
-  - **`AGENTS.md`** na raiz do repositório — o Antigravity descobre e carrega esse arquivo **automaticamente** ao abrir a pasta `Hubschool` em qualquer computador, absorvendo stack, invariantes de segurança (Zero RCE, iframe sandbox sem `allow-same-origin`, zero `node-gyp`) e o esquema completo da equipe `/swarm`.
+  - **`AGENTS.md`** na raiz do repositório — o Antigravity descobre e carrega esse arquivo **automaticamente** ao abrir a pasta `Hubschool` em qualquer computador, absorvendo stack, invariantes de segurança (Zero RCE, iframe sandbox sem `allow-same-origin`, zero `node-gyp`) e o esquema completo da equipe `/swarm` (12 membros).
 - **Fica local na máquina anterior (não sobe para o Git)**:
   - Histórico de conversas e board do swarm (`~/.gemini/antigravity/brain/`).
   - Variáveis locais (`backend/.env`), dependências (`node_modules/`), builds (`dist/`) e banco SQLite local (`backend/data/hubschool.db`).
@@ -19,15 +19,13 @@ Como retomar o projeto **Hubschool** no Antigravity em outra máquina mantendo t
 
 ## 2. Passo a passo no outro computador
 
-### 2.1 Clonar ou copiar o repositório
-Se estiver usando repositório remoto configurado:
-
+### 2.1 Clonar ou atualizar o repositório
 ```powershell
-git clone <URL-DO-SEU-REPOSITORIO-HUBSCHOOL>
+git clone https://github.com/gstvoli/Hubschool.git
 cd Hubschool
 ```
 
-*(Ou copie a pasta `Hubschool` mantendo o diretório `.git` e execute `npm.cmd install` em `backend/` e `frontend/`.)*
+*(Se já estiver clonado: `git pull origin main`.)*
 
 ### 2.2 Configurar ambiente local (se for rodar/testar)
 Siga o checklist rápido em [docs/proximos-passos.md](proximos-passos.md) e o guia detalhado em [docs/setup.md](setup.md) (`Node.js 26.x`, `npm.cmd install`, `npm.cmd run validate:content`, `npm.cmd run dev` em `backend/` e `frontend/`).
@@ -40,12 +38,12 @@ Abra a pasta `Hubschool` como workspace no Antigravity (IDE ou CLI `agy`). O arq
 ## 3. Como iniciar a sessão no Antigravity
 
 ### Opção A — Retomar com a equipe `/swarm` completa (recomendado)
-Como `AGENTS.md` já contém toda a estrutura e posse exclusiva dos papéis + monitor, basta enviar:
+Como `AGENTS.md` já contém toda a estrutura e posse exclusiva dos 12 papéis, basta enviar:
 
 ```text
-/swarm Vamos continuar o projeto Hubschool seguindo a arquitetura e o esquema de equipe definidos em AGENTS.md.
+/swarm Vamos continuar o projeto Hubschool seguindo a arquitetura v2.0 e o esquema de equipe de 12 membros definidos em AGENTS.md.
 
-Objetivo desta sessão: [DESCREVA AQUI — ex.: adicionar nova aula na trilha TypeScript / evoluir filtro de busca / executar auditoria ponta a ponta].
+Objetivo desta sessão: [DESCREVA AQUI — ex.: adicionar nova aula na trilha HTML5 & CSS3 / criar novo projeto prático / evoluir temas / executar auditoria ponta a ponta].
 
 Peça aos membros relevantes para lerem os docs correspondentes antes de alterar arquivos e respeitar as posses exclusivas de AGENTS.md.
 ```
@@ -62,15 +60,18 @@ Leia README.md e docs/changelog.md e me ajude a [DESCREVA AQUI A TAREFA].
 /swarm Vamos continuar o projeto Hubschool neste workspace.
 Antes de agir, leia README.md, docs/requisitos.md, docs/analise-critica-e-seguranca.md, docs/arquitetura.md, docs/api-contract.md e docs/changelog.md.
 
-Recrie a equipe com posses exclusivas:
+Recrie a equipe de 12 membros com posses exclusivas:
 - requisitos -> docs/requisitos.md, docs/analise-critica-e-seguranca.md
 - arquiteto -> AGENTS.md, docs/arquitetura.md, docs/api-contract.md
-- curriculo-web -> content/javascript.json, content/typescript.json
-- curriculo-backend -> content/nodejs.json, content/php.json
-- dev-backend -> .gitignore, backend/** (Node 26, Express, Zod, node:sqlite, zero node-gyp, zero RCE, npm.cmd no Windows)
-- dev-frontend -> frontend/** (React 19, Vite 6, Tailwind v3, TS compiler client-side, iframe sandbox="allow-scripts", npm.cmd no Windows)
+- curriculo-html-css -> content/html-css.json
+- curriculo-web -> content/javascript.json
+- curriculo-ts -> content/typescript.json
+- curriculo-backend -> content/nodejs.json
+- curriculo-php -> content/php.json
+- dev-backend -> .gitignore, backend/** (Node 26, Express, Zod, node:sqlite, migração v1->v2, zero node-gyp, zero RCE, npm.cmd no Windows)
+- dev-frontend -> frontend/** (React 19, Vite 6, Tailwind v3, 7 temas, TS compiler client-side, iframe sandbox="allow-scripts", Exercícios, Projetos, npm.cmd no Windows)
 - revisor -> somente leitura (auditoria de segurança, currículo, diffs/docs, build, testes e E2E)
-- documentador -> README.md, docs/setup.md, docs/guia-uso.md, docs/proximos-passos.md, docs/guia-antigravity-swarm.md, docs/changelog.md (e commits locais em main)
+- documentador -> README.md, docs/setup.md, docs/guia-uso.md, docs/proximos-passos.md, docs/guia-antigravity-swarm.md, docs/changelog.md (e commits/push quando autorizado)
 - monitor -> monitor de stall (skill swarm_monitor, sem arquivos)
 
 Objetivo desta sessão: [DESCREVA AQUI].
@@ -78,23 +79,27 @@ Objetivo desta sessão: [DESCREVA AQUI].
 
 ---
 
-## 4. Papéis do `/swarm` no Hubschool (Resumo)
+## 4. Papéis do `/swarm` no Hubschool (12 Membros)
 
 | Membro | Especialidade | Trilhas / Área |
 | :--- | :--- | :--- |
-| `requisitos` | Requisitos `RF-01..RF-24` e análise crítica de segurança | Especificação funcional e riscos |
-| `arquiteto` | Stack, schema `TrackData`, SQLite e contrato REST `/api/v1/*` | Arquitetura e contratos |
-| `curriculo-web` | Conteúdo didático, Raio-X, pitfalls e desafios `web-js`/`web-ts` | Trilhas **JavaScript** e **TypeScript** |
-| `curriculo-backend` | Conteúdo didático, Raio-X, `localLab` e desafios `local-node`/`local-php` | Trilhas **Node.js** e **PHP** |
+| `requisitos` | Requisitos e análise crítica de segurança | Especificação funcional e riscos |
+| `arquiteto` | Stack, schema `TrackData`, SQLite v1->v2 e contrato REST `/api/v1/*` | Arquitetura e contratos |
+| `curriculo-html-css` | Conteúdo didático, Raio-X, exercícios e 4 projetos `web-html-css` | Trilha **HTML5 & CSS3** |
+| `curriculo-web` | Conteúdo didático, Raio-X, exercícios e 4 projetos `web-js` | Trilha **JavaScript** |
+| `curriculo-ts` | Conteúdo didático, Raio-X, exercícios e 4 projetos `web-ts` | Trilha **TypeScript** |
+| `curriculo-backend` | Conteúdo didático, Raio-X, exercícios e 4 projetos `local-node` | Trilha **Node.js** |
+| `curriculo-php` | Conteúdo didático, Raio-X, exercícios e 4 projetos `local-php` | Trilha **PHP** |
 | `dev-backend` | Validador Zod `validate:content`, API REST e `node:sqlite` | `backend/` e `.gitignore` |
-| `dev-frontend` | Portal React, Playground Web sandboxed, Lab PC e testes | `frontend/` |
+| `dev-frontend` | Portal React, 7 temas, Playground Web, Lab PC, Exercícios e Projetos | `frontend/` |
 | `revisor` | Auditoria independente de segurança (Zero RCE / XSS / sandbox), builds e testes | Somente leitura |
-| `documentador` | Guias, README, changelog e commits locais em `main` | `README.md` e `docs/` operacionais |
+| `documentador` | Guias, README, changelog e commits/push em `main` | `README.md` e `docs/` operacionais |
+| `monitor` | Prevenção de stall (`swarm_monitor`) | Nenhum arquivo |
 
 ---
 
 ## 5. Dica de continuação limpa
 Sempre que terminar uma sessão em um computador e quiser continuar em outro:
 1. Confirme que validação de conteúdo, testes e builds passam (`npm.cmd run validate:content`, `npm.cmd test` e `npm.cmd run build` em `backend/` e `frontend/`).
-2. Peça ao Antigravity para atualizar `docs/changelog.md` e criar commit local limpo em `main` (e fazer `git push` apenas se houver remoto configurado e você solicitar explicitamente).
-3. No outro computador, atualize o repositório (`git pull origin main` ou cópia atualizada) antes de abrir a conversa.
+2. Peça ao Antigravity para atualizar `docs/changelog.md`, criar commits limpos em `main` e subir para `origin main` (`git push -u origin main`).
+3. No outro computador, rode `git pull origin main` antes de abrir a conversa.
