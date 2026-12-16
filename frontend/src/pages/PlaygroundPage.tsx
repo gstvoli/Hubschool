@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import type { PracticeMode, SavedSnippet, TrackSlug } from '../types/hubschool';
 import { WebPlaygroundStudio } from '../components/WebPlaygroundStudio';
 import { LocalLabStudio } from '../components/LocalLabStudio';
+import { ArchitectureCaseStudio } from '../components/ArchitectureCaseStudio';
 
 interface ModeTemplate {
   mode: PracticeMode;
@@ -63,6 +64,15 @@ const MODE_TEMPLATES: Record<PracticeMode, ModeTemplate> = {
     css: '',
     code: `<?php\ndeclare(strict_types=1);\n\n$versao = PHP_VERSION;\necho "PHP ativo: {$versao}\\n";`,
     runCommand: 'php experimento.php',
+  },
+  'arch-case': {
+    mode: 'arch-case',
+    label: 'Estudo de Caso / ADR',
+    trackSlug: 'arquitetura-software',
+    filename: 'adr-001.md',
+    html: '',
+    css: '',
+    code: `# ADR-001: Escolha de Estilo Arquitetural\n\n## Contexto\nDescreva o problema de negócio, restrições e atributos de qualidade.\n\n## Decisão\nAdotar Monólito Modular com fronteiras explícitas por Bounded Context.\n\n## Consequências\n- Positivas: deploy único e refatoração segura.\n- Trade-offs: exige disciplina de acoplamento entre módulos.`,
   },
 };
 
@@ -226,6 +236,7 @@ export function PlaygroundPage() {
                 <option value="typescript">TypeScript</option>
                 <option value="nodejs">Node.js</option>
                 <option value="php">PHP</option>
+                <option value="arquitetura-software">Arquitetura de Software</option>
               </select>
             </div>
 
@@ -299,7 +310,17 @@ export function PlaygroundPage() {
 
         {/* Active Studio */}
         <section className="lg:col-span-8">
-          {isWebMode ? (
+          {selectedMode === 'arch-case' ? (
+            <ArchitectureCaseStudio
+              key={`${selectedMode}-${activeSnippet?.id ?? 'template'}`}
+              trackSlug={template.trackSlug}
+              title={currentTitle}
+              filename={template.filename}
+              initialCode={currentCode}
+              defaultTab="case"
+              onSaveSnippet={handleSaveSnippet}
+            />
+          ) : isWebMode ? (
             <WebPlaygroundStudio
               key={`${selectedMode}-${activeSnippet?.id ?? 'template'}`}
               mode={selectedMode as 'web-html-css' | 'web-js' | 'web-ts'}

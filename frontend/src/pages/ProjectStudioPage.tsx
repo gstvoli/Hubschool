@@ -15,6 +15,7 @@ import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { LessonStatusBadge, LevelBadge } from '../components/StatusBadge';
 import { WebPlaygroundStudio } from '../components/WebPlaygroundStudio';
 import { LocalLabStudio } from '../components/LocalLabStudio';
+import { ArchitectureCaseStudio } from '../components/ArchitectureCaseStudio';
 import { PageContentGate } from '../components/PageLoader';
 
 export function ProjectStudioPage() {
@@ -310,7 +311,26 @@ export function ProjectStudioPage() {
 
         {/* Right Pane: Studio */}
         <section className="lg:col-span-7" aria-label="Estúdio do projeto">
-          {isWebMode ? (
+          {practice.mode === 'arch-case' ? (
+            <ArchitectureCaseStudio
+              trackSlug={track.slug}
+              title={practice.title}
+              instructions={practice.instructions}
+              filename={practice.files.filename}
+              initialCode={practice.files.code}
+              solutionCode={practice.solutionCode}
+              checks={practice.checks}
+              defaultTab="case"
+              onChallengePassed={handleProjectChallengePassed}
+              onSaveSnippet={async (payload) => {
+                await api.createSnippet({
+                  trackSlug: track.slug,
+                  lessonId: null,
+                  ...payload,
+                });
+              }}
+            />
+          ) : isWebMode ? (
             <WebPlaygroundStudio
               mode={practice.mode as 'web-html-css' | 'web-js' | 'web-ts'}
               trackSlug={track.slug}

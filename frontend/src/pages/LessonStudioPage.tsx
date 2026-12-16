@@ -23,6 +23,7 @@ import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { LessonStatusBadge, LevelBadge } from '../components/StatusBadge';
 import { WebPlaygroundStudio } from '../components/WebPlaygroundStudio';
 import { LocalLabStudio } from '../components/LocalLabStudio';
+import { ArchitectureCaseStudio } from '../components/ArchitectureCaseStudio';
 import { PageContentGate } from '../components/PageLoader';
 
 type LeftTab = 'content' | 'exercises' | 'notes';
@@ -654,9 +655,11 @@ export function LessonStudioPage() {
                                   <Code2 className="h-3.5 w-3.5" />
                                   {isPracticing
                                     ? 'Ativo no Editor ao Lado'
-                                    : isWebMode
-                                      ? 'Praticar no Playground'
-                                      : 'Praticar no Lab'}
+                                    : practice.mode === 'arch-case'
+                                      ? 'Praticar no Estudo de Caso'
+                                      : isWebMode
+                                        ? 'Praticar no Playground'
+                                        : 'Praticar no Lab'}
                                 </button>
                               </div>
                             )}
@@ -717,7 +720,69 @@ export function LessonStudioPage() {
             </div>
           )}
 
-          {isWebMode ? (
+          {practice.mode === 'arch-case' ? (
+            <ArchitectureCaseStudio
+              key={activeExercise ? `arch-ex-${activeExercise.id}` : `arch-${lesson.id}`}
+              trackSlug={track.slug}
+              title={
+                activeExercise
+                  ? `Exercício #${activeExercise.number}: ${activeExercise.title}`
+                  : practice.title
+              }
+              instructions={activeExercise ? activeExercise.prompt : practice.instructions}
+              filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
+              initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
+              solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
+              checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
+              defaultTab={activeExercise ? 'case' : undefined}
+              exercises={exercises}
+              completedExerciseIds={completedIds}
+              quizAnswers={userState.quizAnswers ?? {}}
+              onSubmitQuiz={async (exercise, selectedOption, isCorrect) => {
+                await api.updateExerciseProgress(exercise.id, {
+                  trackSlug: track.slug,
+                  lessonId: lesson.id,
+                  completed: isCorrect,
+                  selectedOption,
+                });
+                setData((prev) => {
+                  if (!prev) return prev;
+                  const existing = prev.userState.completedExerciseIds ?? [];
+                  const nextCompleted = isCorrect
+                    ? existing.includes(exercise.id)
+                      ? existing
+                      : [...existing, exercise.id]
+                    : existing;
+                  return {
+                    ...prev,
+                    userState: {
+                      ...prev.userState,
+                      completedExerciseIds: nextCompleted,
+                      quizAnswers: {
+                        ...(prev.userState.quizAnswers ?? {}),
+                        [exercise.id]: selectedOption,
+                      },
+                    },
+                  };
+                });
+              }}
+              onCompleteCodeExercise={async (exercise) => {
+                await handleExercisePassed(exercise.id);
+              }}
+              onChallengePassed={
+                activeExercise
+                  ? () => handleExercisePassed(activeExercise.id)
+                  : handleChallengePassed
+              }
+              onSaveSnippet={async (payload) => {
+                await api.createSnippet({
+                  trackSlug: track.slug,
+                  lessonId: lesson.id,
+                  ...payload,
+                });
+              }}
+            />
+          ) : isWebMode ? (
             <WebPlaygroundStudio
               key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
               mode={practice.mode as 'web-html-css' | 'web-js' | 'web-ts'}

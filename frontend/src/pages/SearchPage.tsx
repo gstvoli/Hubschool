@@ -143,6 +143,7 @@ export function SearchPage() {
             <option value="typescript">TypeScript</option>
             <option value="nodejs">Node.js</option>
             <option value="php">PHP</option>
+            <option value="arquitetura-software">Arquitetura de Software</option>
           </select>
 
           <button type="submit" className="btn btn-primary shrink-0">

@@ -1,4 +1,4 @@
-import { Globe, Terminal, CheckCircle2, Clock, Circle } from 'lucide-react';
+import { Globe, Terminal, CheckCircle2, Clock, Circle, Compass } from 'lucide-react';
 import type { ExecutionMode, LessonLevel, LessonStatus } from '../types/hubschool';
 
 export function ExecutionModeBadge({ mode }: { mode: ExecutionMode }) {
@@ -7,6 +7,15 @@ export function ExecutionModeBadge({ mode }: { mode: ExecutionMode }) {
       <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
         <Globe className="h-3 w-3" />
         Playground Web Ao Vivo
+      </span>
+    );
+  }
+
+  if (mode === 'architecture-studio') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-medium text-purple-700 ring-1 ring-inset ring-purple-600/20">
+        <Compass className="h-3 w-3" />
+        Estudo de Caso &amp; Quiz
       </span>
     );
   }

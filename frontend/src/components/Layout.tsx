@@ -4,6 +4,7 @@ import {
   BookOpen,
   Check,
   Code2,
+  Compass,
   FolderGit2,
   GraduationCap,
   Menu,
@@ -15,12 +16,16 @@ import {
 } from 'lucide-react';
 import { THEMES, useTheme } from '../context/ThemeContext';
 
-const NAV_TRACKS = [
+const DEV_TRACKS = [
   { slug: 'html-css', label: 'HTML & CSS' },
   { slug: 'javascript', label: 'JS' },
   { slug: 'typescript', label: 'TS' },
   { slug: 'nodejs', label: 'Node.js' },
   { slug: 'php', label: 'PHP' },
+];
+
+const ARCH_TRACKS = [
+  { slug: 'arquitetura-software', label: 'Arquitetura de Software' },
 ];
 
 export function Layout() {
@@ -57,9 +62,15 @@ export function Layout() {
       isActive ? 'hs-nav-link-active' : 'hs-nav-link'
     }`;
 
+  const subNavClass = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+      isActive ? 'hs-nav-link-active' : 'hs-nav-link'
+    }`;
+
   return (
     <div className="min-h-screen flex flex-col">
       <header className="hs-header sticky top-0 z-30 border-b backdrop-blur">
+        {/* Linha principal do cabeçalho */}
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4 min-w-0">
             <Link
@@ -72,27 +83,16 @@ export function Layout() {
               <div>
                 <span className="block text-base font-bold tracking-tight">Hubschool</span>
                 <span className="hidden sm:block text-[11px] font-medium text-slate-500">
-                  Estúdio Local v2.0
+                  Estúdio Local v2.1
                 </span>
               </div>
             </Link>
 
-            <nav className="hidden xl:flex items-center gap-0.5" aria-label="Navegação principal">
+            <nav className="hidden xl:flex items-center gap-1" aria-label="Navegação principal">
               <NavLink to="/" end className={navClass}>
                 <BookOpen className="h-4 w-4" />
                 Dashboard
               </NavLink>
-              <div className="mx-1 h-4 w-px bg-slate-200" />
-              {NAV_TRACKS.map((track) => (
-                <NavLink
-                  key={track.slug}
-                  to={`/trilhas/${track.slug}`}
-                  className={navClass}
-                >
-                  {track.label}
-                </NavLink>
-              ))}
-              <div className="mx-1 h-4 w-px bg-slate-200" />
               <NavLink to="/projetos" className={navClass}>
                 <FolderGit2 className="h-4 w-4" />
                 Projetos
@@ -117,7 +117,7 @@ export function Layout() {
                 onChange={(e) => setQuickQuery(e.target.value)}
                 placeholder="Buscar aula, projeto..."
                 aria-label="Busca rápida"
-                className="input w-44 py-1.5 pl-9 pr-3 text-xs"
+                className="input w-48 py-1.5 pl-9 pr-3 text-xs"
               />
             </form>
 
@@ -202,6 +202,62 @@ export function Layout() {
           </div>
         </div>
 
+        {/* Segunda faixa: categorias Desenvolvimento vs Arquitetura */}
+        <div
+          className="hidden xl:block border-t"
+          style={{
+            borderColor: 'var(--hs-border)',
+            backgroundColor: 'var(--hs-surface-alt)',
+          }}
+        >
+          <nav
+            aria-label="Trilhas por categoria"
+            className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-1.5 sm:px-6"
+          >
+            <div className="flex items-center gap-2" role="group" aria-label="Desenvolvimento">
+              <span
+                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: 'var(--hs-text-muted)' }}
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                Desenvolvimento
+              </span>
+              <div className="flex items-center gap-1">
+                {DEV_TRACKS.map((track) => (
+                  <NavLink
+                    key={track.slug}
+                    to={`/trilhas/${track.slug}`}
+                    className={subNavClass}
+                  >
+                    {track.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2" role="group" aria-label="Arquitetura">
+              <span
+                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: 'var(--hs-text-muted)' }}
+              >
+                <Compass className="h-3.5 w-3.5" />
+                Arquitetura
+              </span>
+              <div className="flex items-center gap-1">
+                {ARCH_TRACKS.map((track) => (
+                  <NavLink
+                    key={track.slug}
+                    to={`/trilhas/${track.slug}`}
+                    className={subNavClass}
+                  >
+                    {track.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          </nav>
+        </div>
+
         {mobileOpen && (
           <div className="border-t border-slate-200 px-4 py-3 xl:hidden space-y-3">
             <form onSubmit={handleQuickSearch} className="relative">
@@ -214,37 +270,71 @@ export function Layout() {
                 className="input pl-9"
               />
             </form>
-            <nav className="flex flex-wrap gap-1.5" aria-label="Menu mobile">
-              <NavLink to="/" end className={navClass} onClick={() => setMobileOpen(false)}>
-                Dashboard
-              </NavLink>
-              {NAV_TRACKS.map((track) => (
+            <nav className="space-y-3" aria-label="Menu mobile">
+              <div className="flex flex-wrap gap-1.5">
+                <NavLink to="/" end className={navClass} onClick={() => setMobileOpen(false)}>
+                  Dashboard
+                </NavLink>
                 <NavLink
-                  key={track.slug}
-                  to={`/trilhas/${track.slug}`}
+                  to="/projetos"
                   className={navClass}
                   onClick={() => setMobileOpen(false)}
                 >
-                  {track.label}
+                  Projetos
                 </NavLink>
-              ))}
-              <NavLink
-                to="/projetos"
-                className={navClass}
-                onClick={() => setMobileOpen(false)}
-              >
-                Projetos
-              </NavLink>
-              <NavLink
-                to="/playground"
-                className={navClass}
-                onClick={() => setMobileOpen(false)}
-              >
-                Playground & Caderno
-              </NavLink>
-              <NavLink to="/busca" className={navClass} onClick={() => setMobileOpen(false)}>
-                Busca
-              </NavLink>
+                <NavLink
+                  to="/playground"
+                  className={navClass}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Playground & Caderno
+                </NavLink>
+                <NavLink to="/busca" className={navClass} onClick={() => setMobileOpen(false)}>
+                  Busca
+                </NavLink>
+              </div>
+
+              <div className="space-y-1.5">
+                <p
+                  className="text-[11px] font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--hs-text-muted)' }}
+                >
+                  Desenvolvimento
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {DEV_TRACKS.map((track) => (
+                    <NavLink
+                      key={track.slug}
+                      to={`/trilhas/${track.slug}`}
+                      className={subNavClass}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {track.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <p
+                  className="text-[11px] font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--hs-text-muted)' }}
+                >
+                  Arquitetura
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {ARCH_TRACKS.map((track) => (
+                    <NavLink
+                      key={track.slug}
+                      to={`/trilhas/${track.slug}`}
+                      className={subNavClass}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {track.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
             </nav>
           </div>
         )}

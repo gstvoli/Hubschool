@@ -1,11 +1,19 @@
-export type TrackSlug = 'html-css' | 'javascript' | 'typescript' | 'nodejs' | 'php';
-export type ExecutionMode = 'web-playground' | 'local-lab';
+export type TrackSlug =
+  | 'html-css'
+  | 'javascript'
+  | 'typescript'
+  | 'nodejs'
+  | 'php'
+  | 'arquitetura-software';
+export type TrackCategory = 'desenvolvimento' | 'arquitetura';
+export type ExecutionMode = 'web-playground' | 'local-lab' | 'architecture-studio';
 export type PracticeMode =
   | 'web-html-css'
   | 'web-js'
   | 'web-ts'
   | 'local-node'
-  | 'local-php';
+  | 'local-php'
+  | 'arch-case';
 export type LessonLevel = 'iniciante' | 'intermediario' | 'avancado';
 export type LessonStatus = 'nao_iniciado' | 'em_andamento' | 'concluido';
 export type CheckType = 'output-includes' | 'code-includes' | 'code-regex' | 'dom-selector';
@@ -20,6 +28,7 @@ export interface TrackSummary {
   name: string;
   tagline: string;
   versionFocus: string;
+  category?: TrackCategory;
   executionMode: ExecutionMode;
   recommendedOrder: number;
   modulesCount: number;
@@ -180,6 +189,7 @@ export interface TrackDetail {
   name: string;
   tagline: string;
   versionFocus: string;
+  category?: TrackCategory;
   executionMode: ExecutionMode;
   recommendedOrder: number;
   overview: {
@@ -297,6 +307,7 @@ export interface LessonDetailResponse {
   track: {
     slug: TrackSlug;
     name: string;
+    category?: TrackCategory;
     executionMode: ExecutionMode;
   };
   module: {
@@ -323,6 +334,8 @@ export interface ProjectsCatalogResponse {
   projects: (TrackProjectSummary & {
     trackSlug: TrackSlug;
     trackName: string;
+    trackCategory?: TrackCategory;
+    category?: TrackCategory;
   })[];
 }
 
@@ -330,6 +343,7 @@ export interface ProjectDetailResponse {
   track: {
     slug: TrackSlug;
     name: string;
+    category?: TrackCategory;
     executionMode: ExecutionMode;
   };
   project: TrackProjectDetail;
