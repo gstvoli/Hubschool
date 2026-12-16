@@ -12,6 +12,8 @@ const server = instance.app.listen(config.port, config.host, () => {
     port: config.port,
     tracksCount: totals.tracksCount,
     lessonsCount: totals.lessonsCount,
+    exercisesCount: totals.exercisesCount,
+    projectsCount: totals.projectsCount,
   });
 });
 

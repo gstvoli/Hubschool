@@ -8,8 +8,10 @@ import { runMigrations } from './db/migrations.js';
 import { Errors } from './errors/AppError.js';
 import { createErrorHandler } from './middlewares/errorHandler.js';
 import { BookmarksRepository } from './repositories/bookmarksRepo.js';
+import { ExercisesRepository } from './repositories/exercisesRepo.js';
 import { NotesRepository } from './repositories/notesRepo.js';
 import { ProgressRepository } from './repositories/progressRepo.js';
+import { ProjectsRepository } from './repositories/projectsRepo.js';
 import { SnippetsRepository } from './repositories/snippetsRepo.js';
 import { createApiRouter } from './routes/apiRouter.js';
 import { TrackData } from './schemas/trackSchema.js';
@@ -35,13 +37,17 @@ export function createApp(config: AppConfig, options?: { tracks?: TrackData[] })
   const notesRepo = new NotesRepository(db);
   const bookmarksRepo = new BookmarksRepository(db);
   const snippetsRepo = new SnippetsRepository(db);
+  const exercisesRepo = new ExercisesRepository(db);
+  const projectsRepo = new ProjectsRepository(db);
 
   const studyService = new StudyService(
     content,
     progressRepo,
     notesRepo,
     bookmarksRepo,
-    snippetsRepo
+    snippetsRepo,
+    exercisesRepo,
+    projectsRepo
   );
 
   const app = express();

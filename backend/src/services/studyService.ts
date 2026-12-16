@@ -1,15 +1,23 @@
 import { ContentStore, SearchResultItem } from '../content/contentLoader.js';
 import { Errors } from '../errors/AppError.js';
 import { BookmarksRepository } from '../repositories/bookmarksRepo.js';
+import { ExerciseProgressRecord, ExercisesRepository } from '../repositories/exercisesRepo.js';
 import { NotesRepository, StudyNoteRecord } from '../repositories/notesRepo.js';
 import { LessonProgressRecord, ProgressRepository } from '../repositories/progressRepo.js';
+import { ProjectProgressRecord, ProjectsRepository } from '../repositories/projectsRepo.js';
 import {
   CreateSnippetInput,
   SavedSnippetRecord,
   SnippetsRepository,
   UpdateSnippetInput,
 } from '../repositories/snippetsRepo.js';
-import { LessonStatus, TrackData, TrackSlug } from '../schemas/trackSchema.js';
+import {
+  LessonStatus,
+  Level,
+  ProjectStatus,
+  TrackData,
+  TrackSlug,
+} from '../schemas/trackSchema.js';
 
 export interface TrackSummary {
   slug: TrackSlug;
@@ -22,6 +30,10 @@ export interface TrackSummary {
   lessonsCount: number;
   completedLessons: number;
   challengesPassed: number;
+  exercisesCount: number;
+  completedExercises: number;
+  projectsCount: number;
+  completedProjects: number;
   progressPercent: number;
 }
 
@@ -31,7 +43,9 @@ export class StudyService {
     private readonly progressRepo: ProgressRepository,
     private readonly notesRepo: NotesRepository,
     private readonly bookmarksRepo: BookmarksRepository,
-    private readonly snippetsRepo: SnippetsRepository
+    private readonly snippetsRepo: SnippetsRepository,
+    private readonly exercisesRepo: ExercisesRepository,
+    private readonly projectsRepo: ProjectsRepository
   ) {}
 
   public getHealth() {
@@ -40,18 +54,32 @@ export class StudyService {
       status: 'ok' as const,
       tracksCount: totals.tracksCount,
       lessonsCount: totals.lessonsCount,
+      exercisesCount: totals.exercisesCount,
+      projectsCount: totals.projectsCount,
       timestamp: new Date().toISOString(),
     };
   }
 
   public listTrackSummaries(): TrackSummary[] {
-    const allProgress = this.progressRepo.listAll();
-    const progressByLesson = new Map(allProgress.map((p) => [p.lessonId, p]));
+    const progressByLesson = new Map(
+      this.progressRepo.listAll().map((p) => [p.lessonId, p])
+    );
+    const completedExerciseIds = new Set(
+      this.exercisesRepo
+        .listAll()
+        .filter((e) => e.completed)
+        .map((e) => e.exerciseId)
+    );
+    const projectProgressById = new Map(
+      this.projectsRepo.listAll().map((p) => [p.projectId, p])
+    );
 
     return this.content.getTracksSorted().map((track) => {
       let lessonsCount = 0;
       let completedLessons = 0;
       let challengesPassed = 0;
+      let exercisesCount = 0;
+      let completedExercises = 0;
 
       for (const mod of track.modules) {
         for (const lesson of mod.lessons) {
@@ -59,10 +87,23 @@ export class StudyService {
           const p = progressByLesson.get(lesson.id);
           if (p?.status === 'concluido') completedLessons += 1;
           if (p?.challengePassed) challengesPassed += 1;
+
+          for (const ex of lesson.exercises) {
+            exercisesCount += 1;
+            if (completedExerciseIds.has(ex.id)) {
+              completedExercises += 1;
+            }
+          }
         }
       }
 
-      const progressPercent = lessonsCount > 0 ? Math.round((completedLessons / lessonsCount) * 100) : 0;
+      const projectsCount = track.projects.length;
+      const completedProjects = track.projects.filter(
+        (proj) => projectProgressById.get(proj.id)?.status === 'concluido'
+      ).length;
+
+      const progressPercent =
+        lessonsCount > 0 ? Math.round((completedLessons / lessonsCount) * 100) : 0;
 
       return {
         slug: track.slug,
@@ -75,6 +116,10 @@ export class StudyService {
         lessonsCount,
         completedLessons,
         challengesPassed,
+        exercisesCount,
+        completedExercises,
+        projectsCount,
+        completedProjects,
         progressPercent,
       };
     });
@@ -85,6 +130,8 @@ export class StudyService {
     const totalsContent = this.content.getTotals();
     const completedLessons = tracks.reduce((acc, t) => acc + t.completedLessons, 0);
     const challengesPassed = tracks.reduce((acc, t) => acc + t.challengesPassed, 0);
+    const completedExercises = tracks.reduce((acc, t) => acc + t.completedExercises, 0);
+    const completedProjects = tracks.reduce((acc, t) => acc + t.completedProjects, 0);
     const savedSnippets = this.snippetsRepo.count();
     const allBookmarks = this.bookmarksRepo.listAll();
 
@@ -125,6 +172,10 @@ export class StudyService {
         lessons: totalsContent.lessonsCount,
         completedLessons,
         challengesPassed,
+        exercises: totalsContent.exercisesCount,
+        completedExercises,
+        projects: totalsContent.projectsCount,
+        completedProjects,
         savedSnippets,
         bookmarks: bookmarkedLessons.length,
       },
@@ -144,10 +195,21 @@ export class StudyService {
       this.progressRepo.listByTrack(track.slug).map((p) => [p.lessonId, p])
     );
     const bookmarkSet = new Set(this.bookmarksRepo.listByTrack(track.slug).map((b) => b.lessonId));
+    const completedExerciseIds = new Set(
+      this.exercisesRepo
+        .listByTrack(track.slug)
+        .filter((e) => e.completed)
+        .map((e) => e.exerciseId)
+    );
+    const projectProgressMap = new Map(
+      this.projectsRepo.listByTrack(track.slug).map((p) => [p.projectId, p])
+    );
 
     let lessonsCount = 0;
     let completedLessons = 0;
     let challengesPassed = 0;
+    let exercisesCount = 0;
+    let completedExercises = 0;
 
     const modules = track.modules.map((mod) => ({
       id: mod.id,
@@ -162,6 +224,13 @@ export class StudyService {
         if (status === 'concluido') completedLessons += 1;
         if (passed) challengesPassed += 1;
 
+        const lessonExercisesCount = lesson.exercises.length;
+        const lessonCompletedExercises = lesson.exercises.filter((ex) =>
+          completedExerciseIds.has(ex.id)
+        ).length;
+        exercisesCount += lessonExercisesCount;
+        completedExercises += lessonCompletedExercises;
+
         return {
           id: lesson.id,
           title: lesson.title,
@@ -172,11 +241,33 @@ export class StudyService {
           status,
           challengePassed: passed,
           isBookmarked: bookmarkSet.has(lesson.id),
+          exercisesCount: lessonExercisesCount,
+          completedExercisesCount: lessonCompletedExercises,
         };
       }),
     }));
 
-    const progressPercent = lessonsCount > 0 ? Math.round((completedLessons / lessonsCount) * 100) : 0;
+    const projects = track.projects.map((project) => {
+      const pp = projectProgressMap.get(project.id);
+      return {
+        id: project.id,
+        slug: project.slug,
+        title: project.title,
+        tagline: project.tagline,
+        difficulty: project.difficulty,
+        estimatedHours: project.estimatedHours,
+        technologies: project.technologies,
+        stepsCount: project.steps.length,
+        completedStepsCount: pp?.completedStepIds.length ?? 0,
+        status: pp?.status ?? ('nao_iniciado' as const),
+        challengePassed: pp?.challengePassed ?? false,
+      };
+    });
+
+    const projectsCount = projects.length;
+    const completedProjects = projects.filter((p) => p.status === 'concluido').length;
+    const progressPercent =
+      lessonsCount > 0 ? Math.round((completedLessons / lessonsCount) * 100) : 0;
 
     return {
       track: {
@@ -193,11 +284,16 @@ export class StudyService {
         commonPitfalls: track.commonPitfalls,
         glossary: track.glossary,
         modules,
+        projects,
       },
       stats: {
         lessonsCount,
         completedLessons,
         challengesPassed,
+        exercisesCount,
+        completedExercises,
+        projectsCount,
+        completedProjects,
         progressPercent,
       },
     };
@@ -212,6 +308,17 @@ export class StudyService {
     const progress = this.progressRepo.getByLesson(lessonId);
     const note = this.notesRepo.getByLesson(lessonId);
     const isBookmarked = this.bookmarksRepo.isBookmarked(lessonId);
+    const exerciseRows = this.exercisesRepo.listByLesson(lessonId);
+
+    const completedExerciseIds = exerciseRows
+      .filter((r) => r.completed)
+      .map((r) => r.exerciseId);
+    const quizAnswers: Record<string, number> = {};
+    for (const row of exerciseRows) {
+      if (row.selectedOption !== null) {
+        quizAnswers[row.exerciseId] = row.selectedOption;
+      }
+    }
 
     return {
       track: {
@@ -230,12 +337,118 @@ export class StudyService {
         isBookmarked,
         note: note?.content ?? '',
         updatedAt: progress?.updatedAt ?? null,
+        completedExerciseIds,
+        quizAnswers,
       },
       navigation: {
         prev: found.prev,
         next: found.next,
       },
     };
+  }
+
+  public updateExerciseProgress(
+    exerciseId: string,
+    trackSlug: TrackSlug,
+    lessonId: string,
+    completed: boolean,
+    selectedOption?: number | null
+  ): ExerciseProgressRecord {
+    if (!this.content.hasExerciseInLesson(trackSlug, lessonId, exerciseId)) {
+      throw Errors.notFound('Exercício');
+    }
+    return this.exercisesRepo.upsert(
+      exerciseId,
+      lessonId,
+      trackSlug,
+      completed,
+      selectedOption
+    );
+  }
+
+  public listProjects(filters?: { trackSlug?: TrackSlug; difficulty?: Level; tech?: string }) {
+    const progressById = new Map(
+      this.projectsRepo.listAll().map((p) => [p.projectId, p])
+    );
+
+    const projects = this.content.listProjects(filters).map(({ track, project }) => {
+      const pp = progressById.get(project.id);
+      return {
+        id: project.id,
+        slug: project.slug,
+        trackSlug: track.slug,
+        trackName: track.name,
+        title: project.title,
+        tagline: project.tagline,
+        difficulty: project.difficulty,
+        estimatedHours: project.estimatedHours,
+        technologies: project.technologies,
+        stepsCount: project.steps.length,
+        completedStepsCount: pp?.completedStepIds.length ?? 0,
+        status: pp?.status ?? ('nao_iniciado' as const),
+        challengePassed: pp?.challengePassed ?? false,
+        updatedAt: pp?.updatedAt ?? null,
+      };
+    });
+
+    return { projects };
+  }
+
+  public getProjectDetail(slug: string, projectIdOrSlug: string) {
+    const found = this.content.getProject(slug, projectIdOrSlug);
+    if (!found) {
+      throw Errors.notFound('Projeto');
+    }
+    const pp = this.projectsRepo.getByProject(found.project.id);
+
+    return {
+      track: {
+        slug: found.track.slug,
+        name: found.track.name,
+        executionMode: found.track.executionMode,
+      },
+      project: found.project,
+      userState: {
+        status: pp?.status ?? ('nao_iniciado' as const),
+        completedStepIds: pp?.completedStepIds ?? [],
+        challengePassed: pp?.challengePassed ?? false,
+        updatedAt: pp?.updatedAt ?? null,
+      },
+    };
+  }
+
+  public updateProjectProgress(
+    projectId: string,
+    trackSlug: TrackSlug,
+    status: ProjectStatus,
+    completedStepIds?: string[],
+    challengePassed?: boolean
+  ): ProjectProgressRecord {
+    const found = this.content.getProject(trackSlug, projectId);
+    if (!found || found.project.id !== projectId) {
+      throw Errors.notFound('Projeto');
+    }
+
+    if (completedStepIds) {
+      const validStepIds = new Set(found.project.steps.map((s) => s.id));
+      const invalidSteps = completedStepIds.filter((s) => !validStepIds.has(s));
+      if (invalidSteps.length > 0) {
+        throw Errors.validation('Passos inválidos informados para o projeto.', [
+          {
+            field: 'completedStepIds',
+            message: `IDs de passo desconhecidos: ${invalidSteps.join(', ')}`,
+          },
+        ]);
+      }
+    }
+
+    return this.projectsRepo.upsert(
+      projectId,
+      trackSlug,
+      status,
+      completedStepIds,
+      challengePassed
+    );
   }
 
   public search(query: string, track?: TrackSlug): { query: string; results: SearchResultItem[] } {

@@ -1,4 +1,185 @@
-import { TrackData } from '../../src/schemas/trackSchema.js';
+import { LessonExercise, TrackData, TrackProject } from '../../src/schemas/trackSchema.js';
+
+function makeExercises(
+  slug: TrackData['slug'],
+  lessonId: string,
+  practiceMode: TrackData['modules'][0]['lessons'][0]['practice']['mode'],
+  isLocal: boolean
+): LessonExercise[] {
+  const starterCode =
+    practiceMode === 'local-php'
+      ? "<?php\ndeclare(strict_types=1);\n"
+      : practiceMode === 'web-html-css'
+        ? ''
+        : 'console.log("init");\n';
+
+  const solCode =
+    practiceMode === 'local-php'
+      ? "<?php\ndeclare(strict_types=1);\nfunction solveEx(): string { return 'ok'; }\necho solveEx();\n"
+      : practiceMode === 'web-html-css'
+        ? ''
+        : 'const solveEx = () => "ok";\nconsole.log(solveEx());\n';
+
+  const codeExercises: LessonExercise[] = [1, 2, 3].map((n) => ({
+    id: `${lessonId}-ex0${n}`,
+    number: n,
+    title: `Prática ${n} de ${slug}`,
+    difficulty: n === 1 ? 'iniciante' : n === 2 ? 'intermediario' : 'avancado',
+    kind: 'code',
+    prompt: `Resolva o exercício prático ${n} usando ${slug}.`,
+    hint: 'Revise a seção teórica da aula.',
+    starterFiles: {
+      ...(isLocal
+        ? {}
+        : {
+            html: '<section class="card"><p>Base</p></section>',
+            css: '.card { padding: 1rem; }',
+          }),
+      code: starterCode,
+    },
+    ...(practiceMode === 'web-html-css'
+      ? {
+          solutionHtml: '<section class="card"><h2>Resolvido</h2></section>',
+          solutionCss: '.card { display: grid; gap: 1rem; }',
+          solutionCode: '',
+        }
+      : {
+          solutionCode: solCode,
+        }),
+    checks: [
+      {
+        id: `ex-chk-${n}-1`,
+        description:
+          practiceMode === 'web-html-css'
+            ? 'Usa display: grid no CSS'
+            : 'Contém solveEx',
+        type: 'code-includes',
+        target: practiceMode === 'web-html-css' ? 'display: grid' : 'solveEx',
+      },
+    ],
+  }));
+
+  const quizExercises: LessonExercise[] = [4, 5, 6].map((n) => ({
+    id: `${lessonId}-ex0${n}`,
+    number: n,
+    title: `Quiz ${n} de ${slug}`,
+    difficulty: n === 4 ? 'iniciante' : n === 5 ? 'intermediario' : 'avancado',
+    kind: 'quiz',
+    prompt: `Pergunta conceitual ${n} sobre ${slug}?`,
+    hint: 'Considere as boas práticas oficiais.',
+    options: ['Opção A', 'Opção B (correta)', 'Opção C', 'Opção D'],
+    correctOptionIndex: 1,
+    explanation: `Explicação detalhada da questão ${n} em ${slug}.`,
+  }));
+
+  return [...codeExercises, ...quizExercises];
+}
+
+function makeProjects(
+  slug: TrackData['slug'],
+  name: string,
+  executionMode: TrackData['executionMode'],
+  practiceMode: TrackData['modules'][0]['lessons'][0]['practice']['mode']
+): TrackProject[] {
+  const isLocal = executionMode === 'local-lab';
+  const ext =
+    practiceMode === 'web-html-css'
+      ? 'index.html'
+      : practiceMode === 'web-js'
+        ? 'app.js'
+        : practiceMode === 'web-ts'
+          ? 'main.ts'
+          : practiceMode === 'local-node'
+            ? 'server.mjs'
+            : 'app.php';
+
+  const starterCode =
+    practiceMode === 'local-php'
+      ? "<?php\ndeclare(strict_types=1);\necho 'Projeto';\n"
+      : practiceMode === 'web-html-css'
+        ? ''
+        : 'console.log("Projeto");\n';
+
+  const solutionCode =
+    practiceMode === 'local-php'
+      ? "<?php\ndeclare(strict_types=1);\nfunction buildProject(): string { return 'Projeto ok'; }\necho buildProject();\n"
+      : practiceMode === 'web-html-css'
+        ? ''
+        : practiceMode === 'web-ts'
+          ? "const buildProject = (): string => 'Projeto ok';\nconsole.log(buildProject());\n"
+          : "const buildProject = () => 'Projeto ok';\nconsole.log(buildProject());\n";
+
+  return [1, 2, 3, 4].map((idx) => ({
+    id: `proj-${slug}-0${idx}`,
+    slug: `projeto-${slug}-0${idx}`,
+    title: `Projeto ${idx} — ${name} Aplicado`,
+    tagline: `Aplicação prática ${idx} com ${name}`,
+    difficulty: idx === 1 ? 'iniciante' : idx <= 3 ? 'intermediario' : 'avancado',
+    estimatedHours: idx + 1,
+    technologies:
+      practiceMode === 'web-html-css'
+        ? ['HTML5', 'CSS3', 'Grid']
+        : [name, 'HTML5', 'CSS3'],
+    overviewMarkdown: `# Projeto ${idx}\n\nConstrução completa integrando ${name} e arquitetura moderna.`,
+    learningOutcomes: [`Dominar projeto ${idx} em ${name}`],
+    steps: [1, 2, 3, 4].map((s) => ({
+      id: `step-${s}`,
+      title: `Passo ${s}`,
+      descriptionMarkdown: `Implementar etapa ${s} do projeto ${idx}.`,
+      deliverable: `Entrega da etapa ${s}`,
+    })),
+    practice: {
+      mode: practiceMode,
+      title: `Implementação do Projeto ${idx}`,
+      instructions: 'Complete todos os requisitos do projeto.',
+      files: {
+        filename: ext,
+        ...(isLocal
+          ? {}
+          : {
+              html: '<main class="project-root"></main>',
+              css: '.project-root { display: grid; }',
+            }),
+        code: starterCode,
+      },
+      ...(practiceMode === 'web-html-css'
+        ? {
+            solutionHtml: '<main class="project-root"><h1>Projeto Final</h1></main>',
+            solutionCss: '.project-root { display: grid; grid-template-columns: 1fr; }',
+          }
+        : {}),
+      solutionCode,
+      expectedConsoleOutput: practiceMode === 'web-html-css' ? [] : ['Projeto ok'],
+      checks: [
+        {
+          id: `proj-chk-${idx}-1`,
+          description:
+            practiceMode === 'web-html-css'
+              ? 'Contém grid-template-columns no CSS'
+              : 'Contém buildProject',
+          type: 'code-includes',
+          target: practiceMode === 'web-html-css' ? 'grid-template-columns' : 'buildProject',
+        },
+      ],
+      ...(isLocal
+        ? {
+            localLab: {
+              prerequisites: [`${name} instalado`],
+              quickCreatePowerShell: `Set-Content ${ext} "..."`,
+              quickCreateBash: `echo "..." > ${ext}`,
+              runCommand: slug === 'php' ? `php ${ext}` : `node ${ext}`,
+              howToVerifyLocally: ['Conferir saída Projeto ok'],
+              troubleshooting: ['Verificar versão instalada'],
+            },
+          }
+        : {}),
+    },
+    references: [
+      { title: `Documentação Oficial ${name}`, url: 'https://developer.mozilla.org/' },
+      { title: `Guia Prático ${name}`, url: 'https://web.dev/' },
+    ],
+  }));
+}
 
 function makeBaseTrack(
   slug: TrackData['slug'],
@@ -9,25 +190,33 @@ function makeBaseTrack(
 ): TrackData {
   const isLocal = executionMode === 'local-lab';
   const ext =
-    practiceMode === 'web-js'
-      ? 'app.js'
-      : practiceMode === 'web-ts'
-        ? 'main.ts'
-        : practiceMode === 'local-node'
-          ? 'index.mjs'
-          : 'index.php';
+    practiceMode === 'web-html-css'
+      ? 'index.html'
+      : practiceMode === 'web-js'
+        ? 'app.js'
+        : practiceMode === 'web-ts'
+          ? 'main.ts'
+          : practiceMode === 'local-node'
+            ? 'index.mjs'
+            : 'index.php';
 
   const sampleCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\necho 'Hello Hubschool';\n"
-      : "const msg = 'Hello Hubschool';\nconsole.log(msg);\n";
+      : practiceMode === 'web-html-css'
+        ? ''
+        : "const msg = 'Hello Hubschool';\nconsole.log(msg);\n";
 
   const solutionCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\nfunction greet(string $name): string { return 'Olá ' . $name; }\necho greet('Dev');\n"
-      : practiceMode === 'web-ts'
-        ? "const greet = (name: string): string => `Olá ${name}`;\nconsole.log(greet('Dev'));\n"
-        : "const greet = (name) => `Olá ${name}`;\nconsole.log(greet('Dev'));\n";
+      : practiceMode === 'web-html-css'
+        ? ''
+        : practiceMode === 'web-ts'
+          ? "const greet = (name: string): string => `Olá ${name}`;\nconsole.log(greet('Dev'));\n"
+          : "const greet = (name) => `Olá ${name}`;\nconsole.log(greet('Dev'));\n";
+
+  const lessonIds = [`${slug}-m1-01`, `${slug}-m1-02`];
 
   return {
     slug,
@@ -38,7 +227,7 @@ function makeBaseTrack(
     recommendedOrder,
     overview: {
       summary: `Resumo técnico de ${name}`,
-      howItWorks: `Como ${name} funciona internamente (Event Loop / Engine)`,
+      howItWorks: `Como ${name} funciona internamente (Event Loop / Render Tree / Engine)`,
       useCases: ['Aplicações modernas'],
       whenNotToUse: ['Casos inadequados'],
       prerequisites: ['Lógica básica'],
@@ -53,6 +242,12 @@ function makeBaseTrack(
           },
         ],
       },
+      officialReferences: [
+        { title: 'MDN Web Docs', url: 'https://developer.mozilla.org/' },
+        { title: 'web.dev', url: 'https://web.dev/' },
+        { title: 'W3C', url: 'https://www.w3.org/' },
+        { title: 'Node.js Docs', url: 'https://nodejs.org/' },
+      ],
     },
     roadmap: [
       {
@@ -105,115 +300,104 @@ function makeBaseTrack(
         title: `Módulo 1 de ${name}`,
         level: 'iniciante',
         description: 'Fundamentos',
-        lessons: [
-          {
-            id: `${slug}-m1-01`,
-            title: `Introdução a ${name}`,
-            level: 'iniciante',
-            estimatedMinutes: 15,
-            objectives: ['Entender fundamentos'],
-            contentMarkdown: `# Introdução a ${name}\n\nConceitos base e Event Loop.`,
-            keyTakeaways: ['Dominar sintaxe inicial'],
-            practice: {
-              mode: practiceMode,
-              title: `Prática 1 de ${name}`,
-              instructions: 'Implemente a função greet.',
-              files: {
-                filename: ext,
-                ...(isLocal ? {} : { html: '<div id="app"></div>', css: 'body { margin: 0; }' }),
-                code: sampleCode,
-              },
-              solutionCode,
-              expectedConsoleOutput: ['Olá Dev'],
-              checks: [
-                {
-                  id: 'chk-1',
-                  description: 'Define função greet',
-                  type: 'code-includes',
-                  target: 'greet',
-                },
-                {
-                  id: 'chk-2',
-                  description: 'Contém saudação Olá',
-                  type: 'code-regex',
-                  target: 'Olá',
-                },
-                ...(isLocal
-                  ? []
-                  : [
-                      {
-                        id: 'chk-3',
-                        description: 'Exibe Olá Dev no console',
-                        type: 'output-includes' as const,
-                        target: 'Olá Dev',
-                      },
-                    ]),
-              ],
+        lessons: lessonIds.map((lessonId, idx) => ({
+          id: lessonId,
+          title: idx === 0 ? `Introdução a ${name}` : `Prática Avançada em ${name}`,
+          level: idx === 0 ? 'iniciante' : 'intermediario',
+          estimatedMinutes: idx === 0 ? 15 : 20,
+          objectives: ['Entender fundamentos'],
+          contentMarkdown: `# ${lessonId}\n\nConceitos base e Event Loop em ${name}.`,
+          keyTakeaways: ['Dominar sintaxe inicial'],
+          references: [
+            { title: `Ref 1 ${name}`, url: 'https://developer.mozilla.org/' },
+            { title: `Ref 2 ${name}`, url: 'https://web.dev/' },
+          ],
+          practice: {
+            mode: practiceMode,
+            title: `Prática ${idx + 1} de ${name}`,
+            instructions: 'Implemente a solução.',
+            files: {
+              filename: ext,
               ...(isLocal
-                ? {
-                    localLab: {
-                      prerequisites: [`${name} instalado`],
-                      quickCreatePowerShell: `@'\n${sampleCode}'@ | Set-Content ${ext}`,
-                      quickCreateBash: `cat <<'EOF' > ${ext}\n${sampleCode}EOF`,
-                      runCommand: slug === 'php' ? `php ${ext}` : `node ${ext}`,
-                      howToVerifyLocally: ['Conferir saída Olá Dev'],
-                      troubleshooting: ['Verificar PATH'],
-                    },
-                  }
-                : {}),
+                ? {}
+                : { html: '<main id="app"></main>', css: 'body { margin: 0; }' }),
+              code: sampleCode,
             },
-          },
-          {
-            id: `${slug}-m1-02`,
-            title: `Prática Avançada em ${name}`,
-            level: 'intermediario',
-            estimatedMinutes: 20,
-            objectives: ['Praticar lógica'],
-            contentMarkdown: `# Prática 2\n\nConteúdo intermediário.`,
-            keyTakeaways: ['Boas práticas'],
-            practice: {
-              mode: practiceMode,
-              title: `Prática 2 de ${name}`,
-              instructions: 'Implemente greet.',
-              files: {
-                filename: ext,
-                code: sampleCode,
-              },
-              solutionCode,
-              expectedConsoleOutput: ['Olá Dev'],
-              checks: [
-                {
-                  id: 'chk-1',
-                  description: 'Define greet',
-                  type: 'code-includes',
-                  target: 'greet',
-                },
-              ],
-              ...(isLocal
-                ? {
-                    localLab: {
-                      prerequisites: [`${name} instalado`],
-                      quickCreatePowerShell: `Set-Content ${ext} "..."`,
-                      quickCreateBash: `echo "..." > ${ext}`,
-                      runCommand: slug === 'php' ? `php ${ext}` : `node ${ext}`,
-                      howToVerifyLocally: ['Verificar terminal'],
-                      troubleshooting: ['Verificar versão'],
+            ...(practiceMode === 'web-html-css'
+              ? {
+                  solutionHtml: '<main id="app"><h1>Olá</h1></main>',
+                  solutionCss: '#app { display: flex; }',
+                }
+              : {}),
+            solutionCode,
+            expectedConsoleOutput: practiceMode === 'web-html-css' ? [] : ['Olá Dev'],
+            checks:
+              practiceMode === 'web-html-css'
+                ? [
+                    {
+                      id: 'chk-1',
+                      description: 'Contém <main',
+                      type: 'code-includes',
+                      target: '<main',
                     },
-                  }
-                : {}),
-            },
+                    {
+                      id: 'chk-2',
+                      description: 'Usa display: flex',
+                      type: 'code-regex',
+                      target: 'display:\\s*flex',
+                    },
+                  ]
+                : [
+                    {
+                      id: 'chk-1',
+                      description: 'Define função greet',
+                      type: 'code-includes',
+                      target: 'greet',
+                    },
+                    {
+                      id: 'chk-2',
+                      description: 'Contém saudação Olá',
+                      type: 'code-regex',
+                      target: 'Olá',
+                    },
+                    ...(isLocal
+                      ? []
+                      : [
+                          {
+                            id: 'chk-3',
+                            description: 'Exibe Olá Dev no console',
+                            type: 'output-includes' as const,
+                            target: 'Olá Dev',
+                          },
+                        ]),
+                  ],
+            ...(isLocal
+              ? {
+                  localLab: {
+                    prerequisites: [`${name} instalado`],
+                    quickCreatePowerShell: `@'\n${sampleCode}'@ | Set-Content ${ext}`,
+                    quickCreateBash: `cat <<'EOF' > ${ext}\n${sampleCode}EOF`,
+                    runCommand: slug === 'php' ? `php ${ext}` : `node ${ext}`,
+                    howToVerifyLocally: ['Conferir saída Olá Dev'],
+                    troubleshooting: ['Verificar PATH'],
+                  },
+                }
+              : {}),
           },
-        ],
+          exercises: makeExercises(slug, lessonId, practiceMode, isLocal),
+        })),
       },
     ],
+    projects: makeProjects(slug, name, executionMode, practiceMode),
   };
 }
 
 export function createSampleTracks(): TrackData[] {
   return [
-    makeBaseTrack('javascript', 'JavaScript', 'web-playground', 1, 'web-js'),
-    makeBaseTrack('typescript', 'TypeScript', 'web-playground', 2, 'web-ts'),
-    makeBaseTrack('nodejs', 'Node.js', 'local-lab', 3, 'local-node'),
-    makeBaseTrack('php', 'PHP', 'local-lab', 4, 'local-php'),
+    makeBaseTrack('html-css', 'HTML5 & CSS3', 'web-playground', 1, 'web-html-css'),
+    makeBaseTrack('javascript', 'JavaScript', 'web-playground', 2, 'web-js'),
+    makeBaseTrack('typescript', 'TypeScript', 'web-playground', 3, 'web-ts'),
+    makeBaseTrack('nodejs', 'Node.js', 'local-lab', 4, 'local-node'),
+    makeBaseTrack('php', 'PHP', 'local-lab', 5, 'local-php'),
   ];
 }

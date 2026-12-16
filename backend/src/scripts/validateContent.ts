@@ -13,10 +13,17 @@ function main(): void {
         status: 'ok',
         tracksCount: totals.tracksCount,
         lessonsCount: totals.lessonsCount,
+        exercisesCount: totals.exercisesCount,
+        projectsCount: totals.projectsCount,
         tracks: store.getTracksSorted().map((t) => ({
           slug: t.slug,
           modulesCount: t.modules.length,
           lessonsCount: t.modules.reduce((acc, m) => acc + m.lessons.length, 0),
+          exercisesCount: t.modules.reduce(
+            (acc, m) => acc + m.lessons.reduce((lAcc, l) => lAcc + l.exercises.length, 0),
+            0
+          ),
+          projectsCount: t.projects.length,
         })),
       },
       null,

@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { DbClient } from '../src/db/connection.js';
 import { runMigrations } from '../src/db/migrations.js';
 
-describe('DbClient & SQLite pragmas/migrations', () => {
-  it('habilita foreign_keys e WAL em arquivo local e executa migrations de forma idempotente', () => {
+describe('DbClient & SQLite pragmas/migrations (v1 -> v2)', () => {
+  it('habilita foreign_keys e WAL em arquivo local e cria todas as tabelas v2', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hubschool-db-test-'));
     const dbFile = path.join(tmpDir, 'nested', 'test.db');
 
@@ -30,7 +30,108 @@ describe('DbClient & SQLite pragmas/migrations', () => {
       expect(names).toContain('study_notes');
       expect(names).toContain('bookmarks');
       expect(names).toContain('saved_snippets');
+      expect(names).toContain('exercise_progress');
+      expect(names).toContain('project_progress');
       expect(names).toContain('schema_migrations');
+    } finally {
+      client.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('migra automaticamente um banco v1 preservando dados e liberando html-css / web-html-css', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hubschool-v1-mig-'));
+    const dbFile = path.join(tmpDir, 'v1.db');
+    const client = new DbClient(dbFile);
+
+    try {
+      // Simula exatamente o schema v1 + dados existentes
+      client.db.exec(`
+        CREATE TABLE schema_migrations (
+          version TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          applied_at TEXT NOT NULL
+        );
+        INSERT INTO schema_migrations (version, name, applied_at)
+          VALUES ('001', 'initial_schema', '2026-12-15T18:00:00.000Z');
+
+        CREATE TABLE lesson_progress (
+          lesson_id TEXT PRIMARY KEY,
+          track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+          status TEXT NOT NULL DEFAULT 'nao_iniciado' CHECK (status IN ('nao_iniciado', 'em_andamento', 'concluido')),
+          challenge_passed INTEGER NOT NULL DEFAULT 0 CHECK (challenge_passed IN (0, 1)),
+          updated_at TEXT NOT NULL
+        );
+        INSERT INTO lesson_progress VALUES ('js-m1-01', 'javascript', 'concluido', 1, '2026-12-15T18:05:00.000Z');
+
+        CREATE TABLE study_notes (
+          lesson_id TEXT PRIMARY KEY,
+          track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+          content TEXT NOT NULL DEFAULT '',
+          updated_at TEXT NOT NULL
+        );
+        INSERT INTO study_notes VALUES ('js-m1-01', 'javascript', 'Minha nota v1', '2026-12-15T18:06:00.000Z');
+
+        CREATE TABLE bookmarks (
+          lesson_id TEXT PRIMARY KEY,
+          track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+          created_at TEXT NOT NULL
+        );
+        INSERT INTO bookmarks VALUES ('js-m1-01', 'javascript', '2026-12-15T18:07:00.000Z');
+
+        CREATE TABLE saved_snippets (
+          id TEXT PRIMARY KEY,
+          track_slug TEXT NOT NULL CHECK (track_slug IN ('javascript', 'typescript', 'nodejs', 'php')),
+          lesson_id TEXT NULL,
+          title TEXT NOT NULL,
+          mode TEXT NOT NULL CHECK (mode IN ('web-js', 'web-ts', 'local-node', 'local-php')),
+          html_code TEXT NOT NULL DEFAULT '',
+          css_code TEXT NOT NULL DEFAULT '',
+          main_code TEXT NOT NULL,
+          is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+        INSERT INTO saved_snippets VALUES ('snip-v1', 'javascript', 'js-m1-01', 'Snippet V1', 'web-js', '', '', 'console.log(1);', 1, '2026-12-15T18:08:00.000Z', '2026-12-15T18:08:00.000Z');
+      `);
+
+      // Executa migrations v2
+      runMigrations(client);
+
+      // Dados v1 preservados
+      const prog = client.db
+        .prepare("SELECT lesson_id, status, challenge_passed FROM lesson_progress WHERE lesson_id = 'js-m1-01'")
+        .get() as { lesson_id: string; status: string; challenge_passed: number };
+      expect(prog).toEqual({ lesson_id: 'js-m1-01', status: 'concluido', challenge_passed: 1 });
+
+      const note = client.db
+        .prepare("SELECT content FROM study_notes WHERE lesson_id = 'js-m1-01'")
+        .get() as { content: string };
+      expect(note.content).toBe('Minha nota v1');
+
+      const bm = client.db
+        .prepare("SELECT track_slug FROM bookmarks WHERE lesson_id = 'js-m1-01'")
+        .get() as { track_slug: string };
+      expect(bm.track_slug).toBe('javascript');
+
+      const snip = client.db
+        .prepare("SELECT title FROM saved_snippets WHERE id = 'snip-v1'")
+        .get() as { title: string };
+      expect(snip.title).toBe('Snippet V1');
+
+      // Novos valores html-css e web-html-css agora permitidos
+      client.db
+        .prepare("INSERT INTO lesson_progress VALUES ('htmlcss-m1-01', 'html-css', 'em_andamento', 0, '2026-12-16T10:00:00.000Z')")
+        .run();
+      client.db
+        .prepare("INSERT INTO saved_snippets VALUES ('snip-v2', 'html-css', NULL, 'Grid Card', 'web-html-css', '<div></div>', '.card{}', '', 0, '2026-12-16T10:00:00.000Z', '2026-12-16T10:00:00.000Z')")
+        .run();
+      client.db
+        .prepare("INSERT INTO exercise_progress VALUES ('htmlcss-m1-01-ex01', 'htmlcss-m1-01', 'html-css', 1, NULL, '2026-12-16T10:00:00.000Z')")
+        .run();
+      client.db
+        .prepare("INSERT INTO project_progress VALUES ('proj-html-css-01', 'html-css', 'em_andamento', '[\"step-1\"]', 0, '2026-12-16T10:00:00.000Z')")
+        .run();
     } finally {
       client.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });

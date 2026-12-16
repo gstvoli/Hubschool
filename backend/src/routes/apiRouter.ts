@@ -2,7 +2,9 @@ import { Router } from 'express';
 import { z } from 'zod';
 import {
   LessonStatusSchema,
+  LevelSchema,
   PracticeModeSchema,
+  ProjectStatusSchema,
   TrackSlugSchema,
 } from '../schemas/trackSchema.js';
 import { StudyService } from '../services/studyService.js';
@@ -15,6 +17,26 @@ const searchQuerySchema = z.object({
 const progressBodySchema = z.object({
   trackSlug: TrackSlugSchema,
   status: LessonStatusSchema,
+  challengePassed: z.boolean().optional(),
+});
+
+const exerciseProgressBodySchema = z.object({
+  trackSlug: TrackSlugSchema,
+  lessonId: z.string().min(1),
+  completed: z.boolean(),
+  selectedOption: z.number().int().min(0).max(3).nullable().optional(),
+});
+
+const projectsFilterQuerySchema = z.object({
+  trackSlug: TrackSlugSchema.optional(),
+  difficulty: LevelSchema.optional(),
+  tech: z.string().trim().min(1).optional(),
+});
+
+const projectProgressBodySchema = z.object({
+  trackSlug: TrackSlugSchema,
+  status: ProjectStatusSchema,
+  completedStepIds: z.array(z.string().min(1)).optional(),
   challengePassed: z.boolean().optional(),
 });
 
@@ -38,7 +60,7 @@ const createSnippetBodySchema = z.object({
   mode: PracticeModeSchema,
   htmlCode: z.string().max(50000).optional(),
   cssCode: z.string().max(50000).optional(),
-  mainCode: z.string().min(1).max(100000),
+  mainCode: z.string().max(100000),
   isFavorite: z.boolean().optional(),
 });
 
@@ -50,7 +72,7 @@ const updateSnippetBodySchema = z
     mode: PracticeModeSchema.optional(),
     htmlCode: z.string().max(50000).optional(),
     cssCode: z.string().max(50000).optional(),
-    mainCode: z.string().min(1).max(100000).optional(),
+    mainCode: z.string().max(100000).optional(),
     isFavorite: z.boolean().optional(),
   })
   .refine((obj) => Object.keys(obj).length > 0, {
@@ -86,6 +108,61 @@ export function createApiRouter(studyService: StudyService): Router {
       const slug = TrackSlugSchema.parse(req.params.slug);
       const lessonId = z.string().min(1).parse(req.params.lessonId);
       res.json(studyService.getLessonDetail(slug, lessonId));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/tracks/:slug/projects/:projectId', (req, res, next) => {
+    try {
+      const slug = TrackSlugSchema.parse(req.params.slug);
+      const projectId = z.string().min(1).parse(req.params.projectId);
+      res.json(studyService.getProjectDetail(slug, projectId));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/projects', (req, res, next) => {
+    try {
+      const filters = projectsFilterQuerySchema.parse(req.query);
+      res.json(studyService.listProjects(filters));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.put('/projects/:projectId/progress', (req, res, next) => {
+    try {
+      const projectId = z.string().min(1).parse(req.params.projectId);
+      const body = projectProgressBodySchema.parse(req.body);
+      res.json(
+        studyService.updateProjectProgress(
+          projectId,
+          body.trackSlug,
+          body.status,
+          body.completedStepIds,
+          body.challengePassed
+        )
+      );
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.put('/exercises/:exerciseId/progress', (req, res, next) => {
+    try {
+      const exerciseId = z.string().min(1).parse(req.params.exerciseId);
+      const body = exerciseProgressBodySchema.parse(req.body);
+      res.json(
+        studyService.updateExerciseProgress(
+          exerciseId,
+          body.trackSlug,
+          body.lessonId,
+          body.completed,
+          body.selectedOption
+        )
+      );
     } catch (err) {
       next(err);
     }
