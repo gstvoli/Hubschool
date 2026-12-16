@@ -54,9 +54,7 @@ export function Layout() {
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs xl:text-sm font-medium transition-colors whitespace-nowrap ${
-      isActive
-        ? 'bg-brand-50 text-brand-700'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+      isActive ? 'hs-nav-link-active' : 'hs-nav-link'
     }`;
 
   return (
@@ -170,9 +168,7 @@ export function Layout() {
                           setThemeMenuOpen(false);
                         }}
                         className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
-                          selected
-                            ? 'bg-brand-50 text-brand-700'
-                            : 'hover:bg-slate-100'
+                          selected ? 'hs-nav-link-active' : 'hs-nav-link'
                         }`}
                       >
                         <span className="flex items-center gap-2">

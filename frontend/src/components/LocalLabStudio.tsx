@@ -174,10 +174,10 @@ export function LocalLabStudio({
           role="tab"
           aria-selected={subTab === 'editor'}
           onClick={() => setSubTab('editor')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors border ${
             subTab === 'editor'
-              ? 'bg-brand-600 text-white'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              ? 'hs-nav-link-active border-transparent'
+              : 'hs-nav-link border-slate-200'
           }`}
         >
           <Code2 className="h-3.5 w-3.5" />
@@ -188,10 +188,10 @@ export function LocalLabStudio({
           role="tab"
           aria-selected={subTab === 'guide'}
           onClick={() => setSubTab('guide')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors border ${
             subTab === 'guide'
-              ? 'bg-emerald-600 text-white'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              ? 'hs-nav-link-active border-transparent'
+              : 'hs-nav-link border-slate-200'
           }`}
         >
           <Terminal className="h-3.5 w-3.5" />

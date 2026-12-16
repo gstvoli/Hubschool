@@ -16,6 +16,7 @@ import {
 import { api } from '../api/client';
 import type { DashboardResponse } from '../types/hubschool';
 import { ExecutionModeBadge, LessonStatusBadge } from '../components/StatusBadge';
+import { PageContentGate } from '../components/PageLoader';
 
 export function DashboardPage() {
   const [data, setData] = useState<DashboardResponse | null>(null);
@@ -44,20 +45,7 @@ export function DashboardPage() {
     };
   }, []);
 
-  if (loading) {
-    return (
-      <div className="space-y-6" aria-busy="true">
-        <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-28 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !data) {
+  if (!loading && (error || !data)) {
     return (
       <div className="card border-rose-200 bg-rose-50 p-6 text-rose-900">
         <h2 className="text-base font-bold">Erro ao carregar o Dashboard</h2>
@@ -66,10 +54,20 @@ export function DashboardPage() {
     );
   }
 
-  const { totals, tracks, recentProgress, bookmarkedLessons } = data;
+  const totals = data?.totals;
+  const tracks = data?.tracks ?? [];
+  const recentProgress = data?.recentProgress ?? [];
+  const bookmarkedLessons = data?.bookmarkedLessons ?? [];
 
   return (
-    <div className="space-y-8">
+    <PageContentGate
+      loading={loading}
+      routeKey="dashboard"
+      isDataMatchingRoute={Boolean(data)}
+      label="Carregando dashboard..."
+    >
+      {totals && (
+        <div className="space-y-8">
       {/* Hero */}
       <section className="card hs-hero overflow-hidden border-brand-200/80 bg-gradient-to-br from-white via-brand-50/40 to-emerald-50/40 p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -414,6 +412,8 @@ export function DashboardPage() {
           )}
         </div>
       </section>
-    </div>
+        </div>
+      )}
+    </PageContentGate>
   );
 }

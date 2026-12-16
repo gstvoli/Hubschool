@@ -4,6 +4,7 @@ import { Clock, FolderGit2, Trophy } from 'lucide-react';
 import { api } from '../api/client';
 import type { LessonLevel, TrackProjectSummary, TrackSlug } from '../types/hubschool';
 import { LessonStatusBadge, LevelBadge } from '../components/StatusBadge';
+import { PageContentGate } from '../components/PageLoader';
 
 export function ProjectsCatalogPage() {
   const [projects, setProjects] = useState<
@@ -63,7 +64,13 @@ export function ProjectsCatalogPage() {
   }, [projects, trackFilter, difficultyFilter, techFilter]);
 
   return (
-    <div className="space-y-6">
+    <PageContentGate
+      loading={loading}
+      routeKey="projects-catalog"
+      isDataMatchingRoute={!loading}
+      label="Carregando catálogo de projetos..."
+    >
+      <div className="space-y-6">
       <section className="card p-6 space-y-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
@@ -143,13 +150,7 @@ export function ProjectsCatalogPage() {
         </div>
       )}
 
-      {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-busy="true">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-44 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
-      ) : filteredProjects.length === 0 ? (
+      {filteredProjects.length === 0 ? (
         <div className="card p-6 text-center text-sm text-slate-500">
           Nenhum projeto corresponde aos filtros selecionados.
         </div>
@@ -207,6 +208,7 @@ export function ProjectsCatalogPage() {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </PageContentGate>
   );
 }

@@ -600,7 +600,8 @@ export function WebPlaygroundStudio({
             title="Preview Sandbox"
             sandbox="allow-scripts"
             srcDoc={srcDoc}
-            className="h-60 w-full bg-white"
+            className="hs-preview-iframe h-60 w-full"
+            style={{ backgroundColor: '#ffffff' }}
           />
         </div>
 

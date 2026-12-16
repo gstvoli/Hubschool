@@ -15,17 +15,20 @@ import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { LessonStatusBadge, LevelBadge } from '../components/StatusBadge';
 import { WebPlaygroundStudio } from '../components/WebPlaygroundStudio';
 import { LocalLabStudio } from '../components/LocalLabStudio';
+import { PageContentGate } from '../components/PageLoader';
 
 export function ProjectStudioPage() {
   const { slug, projectId } = useParams<{ slug: string; projectId: string }>();
   const [data, setData] = useState<ProjectDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [resolvedRouteKey, setResolvedRouteKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savingProgress, setSavingProgress] = useState(false);
 
   useEffect(() => {
     if (!slug || !projectId) return;
     let active = true;
+    const targetKey = `${slug}:${projectId}`;
     setLoading(true);
     api
       .getProject(slug, projectId)
@@ -33,10 +36,12 @@ export function ProjectStudioPage() {
         if (!active) return;
         setData(res);
         setError(null);
+        setResolvedRouteKey(targetKey);
       })
       .catch((err: unknown) => {
         if (!active) return;
         setError(err instanceof Error ? err.message : 'Projeto não encontrado.');
+        setResolvedRouteKey(targetKey);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -119,16 +124,13 @@ export function ProjectStudioPage() {
     });
   }
 
-  if (loading) {
-    return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
-        <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
-      </div>
-    );
-  }
+  const routeKey = `${slug ?? ''}:${projectId ?? ''}`;
+  const effectiveLoading = loading || resolvedRouteKey !== routeKey;
+  const isDataMatchingRoute = Boolean(
+    data && data.project.id === projectId && data.track.slug === slug
+  );
 
-  if (error || !data) {
+  if (!effectiveLoading && (error || !isDataMatchingRoute)) {
     return (
       <div className="card border-rose-200 bg-rose-50 p-6 text-rose-900 space-y-3">
         <h2 className="text-base font-bold">Erro ao carregar projeto</h2>
@@ -141,15 +143,24 @@ export function ProjectStudioPage() {
     );
   }
 
-  const { track, project, userState } = data;
-  const { practice } = project;
+  const track = data?.track;
+  const project = data?.project;
+  const userState = data?.userState;
+  const practice = project?.practice;
   const isWebMode =
-    practice.mode === 'web-html-css' ||
-    practice.mode === 'web-js' ||
-    practice.mode === 'web-ts';
+    practice?.mode === 'web-html-css' ||
+    practice?.mode === 'web-js' ||
+    practice?.mode === 'web-ts';
 
   return (
-    <div className="space-y-5">
+    <PageContentGate
+      loading={effectiveLoading}
+      routeKey={routeKey}
+      isDataMatchingRoute={isDataMatchingRoute}
+      label="Preparando estúdio do projeto..."
+    >
+      {track && project && userState && practice && (
+        <div className="space-y-5">
       <header className="card p-4">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div className="space-y-1.5">
@@ -347,6 +358,8 @@ export function ProjectStudioPage() {
           )}
         </section>
       </div>
-    </div>
+        </div>
+      )}
+    </PageContentGate>
   );
 }

@@ -23,6 +23,7 @@ import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { LessonStatusBadge, LevelBadge } from '../components/StatusBadge';
 import { WebPlaygroundStudio } from '../components/WebPlaygroundStudio';
 import { LocalLabStudio } from '../components/LocalLabStudio';
+import { PageContentGate } from '../components/PageLoader';
 
 type LeftTab = 'content' | 'exercises' | 'notes';
 
@@ -31,6 +32,7 @@ export function LessonStudioPage() {
   const [searchParams] = useSearchParams();
   const [data, setData] = useState<LessonDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [resolvedRouteKey, setResolvedRouteKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const initialTab = searchParams.get('tab') === 'exercises' ? 'exercises' : 'content';
@@ -57,6 +59,7 @@ export function LessonStudioPage() {
   useEffect(() => {
     if (!slug || !lessonId) return;
     let active = true;
+    const targetKey = `${slug}:${lessonId}`;
     setLoading(true);
     api
       .getLesson(slug, lessonId)
@@ -71,10 +74,12 @@ export function LessonStudioPage() {
         setQuizFeedback({});
         setLeftTab(searchParams.get('tab') === 'exercises' ? 'exercises' : 'content');
         setError(null);
+        setResolvedRouteKey(targetKey);
       })
       .catch((err: unknown) => {
         if (!active) return;
         setError(err instanceof Error ? err.message : 'Aula não encontrada.');
+        setResolvedRouteKey(targetKey);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -259,19 +264,13 @@ export function LessonStudioPage() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="h-20 animate-pulse rounded-xl bg-slate-200" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
-          <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
-        </div>
-      </div>
-    );
-  }
+  const routeKey = `${slug ?? ''}:${lessonId ?? ''}`;
+  const effectiveLoading = loading || resolvedRouteKey !== routeKey;
+  const isDataMatchingRoute = Boolean(
+    data && data.lesson.id === lessonId && data.track.slug === slug
+  );
 
-  if (error || !data) {
+  if (!effectiveLoading && (error || !isDataMatchingRoute)) {
     return (
       <div className="card border-rose-200 bg-rose-50 p-6 text-rose-900 space-y-3">
         <h2 className="text-base font-bold">Erro ao carregar aula</h2>
@@ -284,19 +283,30 @@ export function LessonStudioPage() {
     );
   }
 
-  const { track, module, lesson, userState, navigation } = data;
-  const { practice } = lesson;
-  const exercises = lesson.exercises ?? [];
-  const completedIds = userState.completedExerciseIds ?? [];
+  const track = data?.track;
+  const module = data?.module;
+  const lesson = data?.lesson;
+  const userState = data?.userState;
+  const navigation = data?.navigation;
+  const practice = lesson?.practice;
+  const exercises = lesson?.exercises ?? [];
+  const completedIds = userState?.completedExerciseIds ?? [];
   const completedCount = exercises.filter((ex) => completedIds.includes(ex.id)).length;
 
   const isWebMode =
-    practice.mode === 'web-html-css' ||
-    practice.mode === 'web-js' ||
-    practice.mode === 'web-ts';
+    practice?.mode === 'web-html-css' ||
+    practice?.mode === 'web-js' ||
+    practice?.mode === 'web-ts';
 
   return (
-    <div className="space-y-5">
+    <PageContentGate
+      loading={effectiveLoading}
+      routeKey={routeKey}
+      isDataMatchingRoute={isDataMatchingRoute}
+      label="Preparando estúdio da aula..."
+    >
+      {track && module && lesson && userState && navigation && practice && (
+        <div className="space-y-5">
       {/* Top Action Bar */}
       <header className="card p-4">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -767,6 +777,8 @@ export function LessonStudioPage() {
           )}
         </section>
       </div>
-    </div>
+        </div>
+      )}
+    </PageContentGate>
   );
 }

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import { api } from '../api/client';
 import type { SearchResultItem, TrackSlug } from '../types/hubschool';
+import { PageLoader } from '../components/PageLoader';
 
 const TYPE_META: Record<
   SearchResultItem['type'],
@@ -157,13 +158,7 @@ export function SearchPage() {
         </div>
       )}
 
-      {loading && (
-        <div className="space-y-3" aria-busy="true">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-20 animate-pulse rounded-xl bg-slate-200" />
-          ))}
-        </div>
-      )}
+      {loading && <PageLoader compact label="Buscando conteúdos..." />}
 
       {!loading && hasSearched && (
         <section aria-label="Resultados da busca" className="space-y-3">

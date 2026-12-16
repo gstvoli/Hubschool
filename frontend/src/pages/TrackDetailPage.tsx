@@ -25,6 +25,7 @@ import {
   LevelBadge,
 } from '../components/StatusBadge';
 import { CopyButton } from '../components/CopyButton';
+import { PageContentGate } from '../components/PageLoader';
 
 type TrackTab = 'modules' | 'projects' | 'overview' | 'setup' | 'pitfalls' | 'cheatsheet';
 
@@ -47,6 +48,7 @@ export function TrackDetailPage() {
 
   const [data, setData] = useState<TrackDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [resolvedSlug, setResolvedSlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [referenceFilter, setReferenceFilter] = useState('');
 
@@ -67,10 +69,12 @@ export function TrackDetailPage() {
         if (!active) return;
         setData(res);
         setError(null);
+        setResolvedSlug(slug);
       })
       .catch((err: unknown) => {
         if (!active) return;
         setError(err instanceof Error ? err.message : 'Trilha não encontrada.');
+        setResolvedSlug(slug);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -114,16 +118,10 @@ export function TrackDetailPage() {
     );
   }, [data, referenceFilter]);
 
-  if (loading) {
-    return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="h-32 animate-pulse rounded-xl bg-slate-200" />
-        <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
-      </div>
-    );
-  }
+  const effectiveLoading = loading || resolvedSlug !== (slug ?? null);
+  const isDataMatchingRoute = Boolean(data && data.track.slug === slug);
 
-  if (error || !data) {
+  if (!effectiveLoading && (error || !isDataMatchingRoute)) {
     return (
       <div className="card border-rose-200 bg-rose-50 p-6 text-rose-900 space-y-3">
         <h2 className="text-base font-bold">Erro ao carregar trilha</h2>
@@ -136,8 +134,9 @@ export function TrackDetailPage() {
     );
   }
 
-  const { track, stats } = data;
-  const projects = track.projects ?? [];
+  const track = data?.track;
+  const stats = data?.stats;
+  const projects = track?.projects ?? [];
 
   const tabs: { id: TrackTab; label: string }[] = [
     { id: 'modules', label: 'Módulos & Aulas' },
@@ -149,7 +148,14 @@ export function TrackDetailPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <PageContentGate
+      loading={effectiveLoading}
+      routeKey={slug ?? ''}
+      isDataMatchingRoute={isDataMatchingRoute}
+      label="Carregando trilha..."
+    >
+      {track && stats && (
+        <div className="space-y-6">
       <div>
         <Link
           to="/"
@@ -677,6 +683,8 @@ export function TrackDetailPage() {
           </div>
         </section>
       )}
-    </div>
+        </div>
+      )}
+    </PageContentGate>
   );
 }
