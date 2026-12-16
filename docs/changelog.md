@@ -4,6 +4,21 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.0.1] — 2026-12-16 — Correções de UX (PageLoader) e Hovers nos 6 Temas Escuros
+
+### Corrigido
+- **Loader em tela cheia e gate pós-commit (`frontend/src/components/PageLoader.tsx`):**
+  - Substituídos todos os skeletons `bg-slate-200` / `animate-pulse` em `DashboardPage.tsx`, `TrackDetailPage.tsx`, `LessonStudioPage.tsx`, `ProjectStudioPage.tsx`, `ProjectsCatalogPage.tsx` e `SearchPage.tsx` por `PageLoader` (`min-h-[calc(100vh-9rem)]`, variante `compact`, `role="status"`, spinner com `--hs-border`/`--hs-accent`) e `PageContentGate` (`requestAnimationFrame` + `setTimeout(..., 20)` + transição `opacity-0` -> `opacity-100`).
+  - Validação de `isDataMatchingRoute` antes de revelar o conteúdo ao alternar rotas pela navbar (ex.: `JS` <-> `TS`), evitando contração brusca de altura e flash de dados da rota anterior.
+- **Hovers, bordas e badges nos 6 temas escuros (`dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`):**
+  - Adicionado token `--hs-surface-hover` para todos os 7 temas em `frontend/src/index.css`, classes `.hs-nav-link` / `.hs-nav-link-active` em `Layout.tsx` e `LocalLabStudio.tsx`, e `.hs-preview-iframe` (`#ffffff`) no `<iframe>` de preview em `WebPlaygroundStudio.tsx` mantendo `sandbox="allow-scripts"` sem `allow-same-origin`.
+  - Adicionados overrides escuros de `:hover`, bordas e badges (`bg-sky-50`, `bg-purple-50`, `bg-slate-200`) em `frontend/src/index.css`.
+
+### Validado e Aprovado (`@revisor`)
+- `frontend/`: `npm.cmd run build` (`tsc --noEmit && vite build`) OK; `npm.cmd test` **10/10 arquivos, 21/21 testes** passando (incluindo `pageLoaderAndDarkHovers.test.tsx`).
+
+---
+
 ## [2.0.0] — 2026-12-16 — 5 Trilhas, 550 Exercícios, 20 Projetos e 7 Temas
 
 ### Adicionado
