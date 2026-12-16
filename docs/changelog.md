@@ -4,6 +4,29 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.1.0] — 2026-12-16 — Trilha Arquitetura de Software, Navbar por Categoria e Estúdio de Quizzes/ADR
+
+### Adicionado
+- **Nova seção e trilha #6 `arquitetura-software` (`Arquitetura de Software`, `category: "arquitetura"`):**
+  - `content/arquitetura-software.json` (`executionMode: "architecture-studio"`, `practice.mode: "arch-case"`, `recommendedOrder: 6`): **4 módulos**, **10 aulas** (C4/ADRs/ISO 25010/Conway, SOLID, Design Patterns GoF, Camadas/Hexagonal/Clean, DDD Estratégico e Tático, Monólito Modular vs Microsserviços, APIs REST/GraphQL/gRPC/BFF, EDA/Outbox/Sagas/CQRS, Dados/Cache/CAP/PACELC, Resiliência/OpenTelemetry/Zero Trust-STRIDE), **116 exercícios** (>= 10 quizzes por aula) e **4 projetos arquiteturais** (`proj-arch-01`..`04`).
+- **Backend:**
+  - `src/schemas/trackSchema.ts`: suporte a `arquitetura-software`, `TrackCategorySchema` (`'desenvolvimento' | 'arquitetura'`, default `'desenvolvimento'`), `architecture-studio` e `arch-case` com validação estática de checks sem exigir `localLab`.
+  - `src/db/migrations.ts`: `applyMigration003` (`v3_architecture_track`) migrando as 6 tabelas SQLite preservando dados e liberando `'arquitetura-software'` e `'arch-case'`.
+  - `category` exposto nos payloads de `GET /tracks`, `GET /dashboard`, `GET /tracks/:slug`, `GET /tracks/:slug/lessons/:lessonId`, `GET /tracks/:slug/projects/:projectId` e `GET /projects`.
+- **Frontend:**
+  - `Layout.tsx`: segunda faixa na barra de navegação (e grupos no menu mobile) separando **Desenvolvimento** (`HTML & CSS`, `JS`, `TS`, `Node.js`, `PHP`) e **Arquitetura** (`Arquitetura de Software`).
+  - `ArchitectureCaseStudio.tsx`: estúdio com Aba 1 padrão `Questões de Múltipla Escolha` (alternativas A–D, filtros, dica, explicação e persistência via `PUT /api/v1/exercises/:id/progress`) e Aba 2 `Estudo de Caso & ADR Prático` (validação estática `code-includes`/`code-regex`, restaurar modelo, solução recomendada, download Blob e salvar no Caderno), integrado em `LessonStudioPage.tsx` (incluindo exercícios `kind: 'code'`) e `ProjectStudioPage.tsx`.
+  - `DashboardPage.tsx`, `StatusBadge.tsx` (`Estudo de Caso & Quiz`), `ProjectsCatalogPage.tsx` e `PlaygroundPage.tsx` (`arch-case`) atualizados com tokens `--hs-*` dos 7 temas.
+- **Equipe `/swarm` ampliada para 13 membros:** adicionado `curriculo-arquitetura` (`content/arquitetura-software.json`).
+
+### Validado e Aprovado (`@revisor`)
+- `validate:content`: **6 trilhas, 24 módulos, 58 aulas, 666 exercícios, 24 projetos** OK (`html-css`: 8/92/4, `javascript`: 12/136/4, `typescript`: 12/138/4, `nodejs`: 8/92/4, `php`: 8/92/4, `arquitetura-software`: 10/116/4).
+- `backend/`: `build` OK; `npm.cmd test` **4/4 arquivos, 19/19 testes** OK (inclui migração `002 -> 003`).
+- `frontend/`: `build` (`tsc --noEmit && vite build`) OK; `npm.cmd test` **11/11 arquivos, 23/23 testes** OK (inclui `architectureSection.test.tsx`).
+- Segurança e E2E ao vivo em `127.0.0.1:3001`: zero RCE, iframe `sandbox="allow-scripts"` sem `allow-same-origin`, Markdown XSS-safe; `health`, `tracks`, `tracks/arquitetura-software`, `lessons`, `projects` (24), `PUT` de progresso de exercício/projeto e `POST /snippets` (`arch-case`) validados.
+
+---
+
 ## [2.0.1] — 2026-12-16 — Correções de UX (PageLoader) e Hovers nos 6 Temas Escuros
 
 ### Corrigido

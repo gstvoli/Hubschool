@@ -1,6 +1,6 @@
 # Próximos Passos — Checklist Rápido (Outro Computador)
 
-Checklist direto para instalar, validar, rodar e testar o **Hubschool v2.0** em outro computador 100% localmente.
+Checklist direto para instalar, validar, rodar e testar o **Hubschool v2.1** em outro computador 100% localmente.
 
 ---
 
@@ -47,8 +47,8 @@ cd Hubschool
   npm run dev
   ```
 
-- [ ] `validate:content` deve reportar **5 trilhas, 48 aulas, 550 exercícios e 20 projetos**.
-- [ ] Validar saúde da API em `http://127.0.0.1:3001/api/v1/health` (esperado: `status: "ok"`, `tracksCount: 5`, `projectsCount: 20`). O banco SQLite é criado/migrado automaticamente em `backend/data/hubschool.db` (migração v1 -> v2 preserva dados anteriores).
+- [ ] `validate:content` deve reportar **6 trilhas, 58 aulas, 666 exercícios e 24 projetos**.
+- [ ] Validar saúde da API em `http://127.0.0.1:3001/api/v1/health` (esperado: `status: "ok"`, `tracksCount: 6`, `lessonsCount: 58`, `exercisesCount: 666`, `projectsCount: 24`). O banco SQLite é criado/migrado automaticamente em `backend/data/hubschool.db` (migrations `001`..`003` preservam dados anteriores).
 
 ---
 
@@ -75,14 +75,13 @@ Abra um **segundo terminal** na raiz do repositório:
 
 ## 5. Roteiro Rápido de Teste no Portal
 
-- [ ] **Dashboard (`/`):** métricas (5 trilhas, 48 aulas, 550 exercícios, 20 projetos) e badges **Playground Web** vs **Laboratório Guiado PC**.
-- [ ] **Temas:** usar o alternador Claro/Escuro e o seletor com os 7 temas (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`); recarregar a página e confirmar persistência.
-- [ ] **Raio-X (`/trilhas/html-css` e demais):** navegar pelas abas (*Módulos & Aulas*, *Projetos Práticos*, *Como Funciona*, *Guia de Setup*, *Armadilhas*, *Cheatsheet & Glossário*).
-- [ ] **Estúdio Web (HTML/CSS, JS e TS):** abrir uma aula de cada, testar **Executar**, **Resetar Sandbox**, **Verificar Desafio**, **Ver Solução** e, em TS, `JS Transpilado` + diagnósticos.
-- [ ] **Exercícios:** abrir a aba **Exercícios**, responder um `quiz` e praticar um exercício `code` (Playground/Lab).
+- [ ] **Navbar por Categoria & Dashboard (`/`):** confirmar separação **Desenvolvimento** (`HTML & CSS`, `JS`, `TS`, `Node.js`, `PHP`) e **Arquitetura** (`Arquitetura de Software`), além das métricas (`6` trilhas, `58` aulas, `666` exercícios, `24` projetos).
+- [ ] **Temas & PageLoader:** alternar entre `JS` <-> `TS` observando `PageLoader` sem contração brusca; testar os 7 temas (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`).
+- [ ] **Estúdio Web (HTML/CSS, JS e TS):** testar **Executar**, **Resetar Sandbox**, **Verificar Desafio**, **Ver Solução** e `JS Transpilado` + diagnósticos em TS.
+- [ ] **Estúdio de Arquitetura (`Arquitetura de Software`):** abrir uma aula, responder questões na aba **Questões de Múltipla Escolha** e validar um ADR na aba **Estudo de Caso & ADR Prático**.
 - [ ] **Estúdio Lab PC (`Node.js` / `PHP`):** **Verificar Código do Desafio**, **Baixar Arquivo** e copiar o comando 1-clique para testar no terminal.
-- [ ] **Projetos (`/projetos`):** filtrar por trilha/dificuldade/tecnologia, abrir um projeto e marcar passos.
-- [ ] **Notas, Favoritos, Caderno (`/playground`) e Busca (`/busca`):** salvar anotação, favoritar, salvar snippet e buscar `event loop` ou `container queries`.
+- [ ] **Projetos (`/projetos`):** filtrar por trilha (incluindo `Arquitetura de Software`), dificuldade ou tecnologia e marcar passos.
+- [ ] **Notas, Favoritos, Caderno (`/playground`) e Busca (`/busca`):** salvar anotação, favoritar, salvar snippet (incluindo `arch-case`) e buscar `event loop` ou `outbox`.
 
 > Detalhes completos em [docs/guia-uso.md](guia-uso.md).
 
@@ -100,6 +99,6 @@ Abra um **segundo terminal** na raiz do repositório:
 - [ ] **Frontend:**
   ```powershell
   cd frontend
-  npm.cmd test        # macOS/Linux: npm test (esperado: 9 arquivos, 19/19 passando)
+  npm.cmd test        # macOS/Linux: npm test (esperado: 11 arquivos, 23/23 passando)
   npm.cmd run build   # macOS/Linux: npm run build (esperado: 0 erros)
   ```

@@ -1,6 +1,6 @@
-# Guia de Setup e Execução — Hubschool (v2.0)
+# Guia de Setup e Execução — Hubschool (v2.1)
 
-Guia completo de instalação, configuração de variáveis de ambiente, execução local, validação de currículo (`content/*.json` — 5 trilhas), migração SQLite automática v1 -> v2, testes automatizados e preparação opcional de runtimes locais (`Node.js` e `PHP`) para o **Laboratório Guiado para PC**.
+Guia completo de instalação, configuração de variáveis de ambiente, execução local, validação de currículo (`content/*.json` — 6 trilhas em 2 categorias), migração SQLite automática (`001`..`003`), testes automatizados e preparação opcional de runtimes locais (`Node.js` e `PHP`) para o **Laboratório Guiado para PC**.
 
 ---
 
@@ -14,7 +14,7 @@ O **Hubschool** foi projetado para rodar **100% localmente** em Windows (PowerSh
 - **Git** (para controle de versão e sincronização com repositório remoto).
 
 ### Opcionais para o Laboratório Guiado no PC (trilhas `Node.js` e `PHP`)
-- **HTML5 & CSS3 (`web-html-css`)**, **JavaScript (`web-js`)** e **TypeScript (`web-ts`)** executam integralmente no navegador (em `<iframe sandbox="allow-scripts">` com compilador `typescript` client-side).
+- **HTML5 & CSS3 (`web-html-css`)**, **JavaScript (`web-js`)**, **TypeScript (`web-ts`)** e **Arquitetura de Software (`arch-case`)** executam integralmente no navegador (em `<iframe sandbox="allow-scripts">` com compilador `typescript` client-side ou no `ArchitectureCaseStudio` com quizzes + validação estática de ADRs).
 - **Node.js**: já estará disponível no mesmo runtime `26.x` usado pelo backend (`node -v`).
 - **PHP `8.3–8.5`**: necessário apenas se você quiser rodar localmente no terminal os arquivos `.php` gerados pelo **Laboratório Guiado PC** (`php -v`). O portal web funciona normalmente mesmo sem PHP instalado no host.
 
@@ -36,7 +36,7 @@ Crie `backend/.env` a partir de `backend/.env.example` (opcional para uso padrã
 | `HOST` | Não | `127.0.0.1` | Endereço de bind do servidor Express |
 | `PORT` | Não | `3001` | Porta HTTP da API REST (`/api/v1/*`) |
 | `DB_PATH` | Não | `./data/hubschool.db` | Caminho do arquivo SQLite local (nos testes usa `:memory:`) |
-| `CONTENT_DIR` | Não | `../content` | Diretório dos currículos JSON (`html-css.json`, `javascript.json`, `typescript.json`, `nodejs.json`, `php.json`) |
+| `CONTENT_DIR` | Não | `../content` | Diretório dos currículos JSON (`html-css.json`, `javascript.json`, `typescript.json`, `nodejs.json`, `php.json`, `arquitetura-software.json`) |
 
 ### 2.2 Frontend (`frontend/`)
 
@@ -76,9 +76,9 @@ Verificação rápida de saúde da API:
 Invoke-RestMethod http://127.0.0.1:3001/api/v1/health
 ```
 
-Retorno esperado: `status: "ok"`, `tracksCount: 5`, `lessonsCount: 48`, `exercisesCount: 550` e `projectsCount: 20`.
+Retorno esperado: `status: "ok"`, `tracksCount: 6`, `lessonsCount: 58`, `exercisesCount: 666` e `projectsCount: 24`.
 
-Na primeira inicialização (ou ao atualizar de v1 para v2.0), o backend cria automaticamente `backend/data/hubschool.db` e executa as migrations SQLite (`PRAGMA journal_mode = WAL;` e `PRAGMA foreign_keys = ON;`), migrando com segurança os registros existentes e criando `exercise_progress` e `project_progress`.
+Na primeira inicialização (ou ao atualizar de v1/v2.0 para v2.1), o backend cria automaticamente `backend/data/hubschool.db` e executa as migrations SQLite `001`..`003` (`PRAGMA journal_mode = WAL;` e `PRAGMA foreign_keys = ON;`), migrando com segurança os registros existentes para suportar `arquitetura-software` e `arch-case`.
 
 ### 3.2 Frontend (`http://localhost:5173`)
 
@@ -98,7 +98,7 @@ npm install
 npm run dev
 ```
 
-Após subir ambos os serviços, acesse `http://localhost:5173` no navegador. Para instruções passo a passo de uso das telas (incluindo Exercícios, Projetos e os 7 Temas), consulte [docs/guia-uso.md](guia-uso.md).
+Após subir ambos os serviços, acesse `http://localhost:5173` no navegador. Para instruções passo a passo de uso das telas (incluindo as categorias **Desenvolvimento** e **Arquitetura**, `ArchitectureCaseStudio`, Exercícios, Projetos e os 7 Temas), consulte [docs/guia-uso.md](guia-uso.md).
 
 ---
 
@@ -108,7 +108,7 @@ Após subir ambos os serviços, acesse `http://localhost:5173` no navegador. Par
 
 | Comando (PowerShell) | Descrição |
 |---|---|
-| `npm.cmd run validate:content` | Valida os 5 arquivos `content/*.json` contra schema `TrackData` v2.0 (Zod), unicidade global de `lesson.id` / `exercise.id` / `project.id` e aprovação de checks contra soluções |
+| `npm.cmd run validate:content` | Valida os 6 arquivos `content/*.json` contra schema `TrackData` v2.1 (Zod), unicidade global de IDs e aprovação de checks contra soluções |
 | `npm.cmd run dev` | Inicia a API Express em `127.0.0.1:3001` (`tsx watch src/index.ts`) |
 | `npm.cmd run typecheck` | Verificação de tipos TypeScript (`tsc --noEmit`) |
 | `npm.cmd run build` | Compila TypeScript para `backend/dist/` (`tsc -p tsconfig.json`) |
@@ -129,7 +129,7 @@ Após subir ambos os serviços, acesse `http://localhost:5173` no navegador. Par
 
 ## 5. Modos de Prática e Segurança Local
 
-> **Resultados validados (QA v2.0):** `validate:content` OK (5 trilhas, 48 aulas, 550 exercícios, 20 projetos); backend `build` OK e **19/19 testes** (4 arquivos); frontend `build` OK e **19/19 testes** (9 arquivos).
+> **Resultados validados (QA v2.1):** `validate:content` OK (6 trilhas, 24 módulos, 58 aulas, 666 exercícios, 24 projetos); backend `build` OK e **19/19 testes** (4 arquivos); frontend `build` OK e **23/23 testes** (11 arquivos).
 
 1. **Playground Web Ao Vivo (`HTML5 & CSS3`, `JavaScript` e `TypeScript`):**
    - Executa em `<iframe sandbox="allow-scripts">` **sem** `allow-same-origin` e sem acesso à origem do portal (`localhost:5173`).
@@ -138,3 +138,5 @@ Após subir ambos os serviços, acesse `http://localhost:5173` no navegador. Par
 2. **Laboratório Guiado para PC (`Node.js` e `PHP`):**
    - Por segurança (**Zero RCE**), o backend nunca executa código do usuário (`child_process`, `vm`, `eval` e `Function` proibidos em `backend/src/`).
    - O portal avalia critérios estáticos no cliente, permite baixar o arquivo (`.mjs` / `.php`) e gera comandos 1-clique em **PowerShell** e **Bash** com o código atual do editor para execução manual no seu terminal local.
+3. **Estúdio de Arquitetura (`Arquitetura de Software` — `arch-case`):**
+   - Focado em **Questões de Múltipla Escolha** (alternativas A–D, filtros, dica e explicação detalhada de trade-offs) e **Estudo de Caso & ADR Prático** com validação estática de decisões arquiteturais e download do ADR em Markdown.
