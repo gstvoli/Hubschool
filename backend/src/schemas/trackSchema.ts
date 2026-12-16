@@ -1,13 +1,27 @@
 import { z } from 'zod';
 
-export const TRACK_SLUGS = ['html-css', 'javascript', 'typescript', 'nodejs', 'php'] as const;
+export const TRACK_SLUGS = [
+  'html-css',
+  'javascript',
+  'typescript',
+  'nodejs',
+  'php',
+  'arquitetura-software',
+] as const;
 export const TrackSlugSchema = z.enum(TRACK_SLUGS);
 export type TrackSlug = z.infer<typeof TrackSlugSchema>;
+
+export const TrackCategorySchema = z.enum(['desenvolvimento', 'arquitetura']);
+export type TrackCategory = z.infer<typeof TrackCategorySchema>;
 
 export const LevelSchema = z.enum(['iniciante', 'intermediario', 'avancado']);
 export type Level = z.infer<typeof LevelSchema>;
 
-export const ExecutionModeSchema = z.enum(['web-playground', 'local-lab']);
+export const ExecutionModeSchema = z.enum([
+  'web-playground',
+  'local-lab',
+  'architecture-studio',
+]);
 export type ExecutionMode = z.infer<typeof ExecutionModeSchema>;
 
 export const PracticeModeSchema = z.enum([
@@ -16,6 +30,7 @@ export const PracticeModeSchema = z.enum([
   'web-ts',
   'local-node',
   'local-php',
+  'arch-case',
 ]);
 export type PracticeMode = z.infer<typeof PracticeModeSchema>;
 
@@ -147,6 +162,7 @@ export type TrackProject = z.infer<typeof TrackProjectSchema>;
 export const TrackDataSchema = z.object({
   slug: TrackSlugSchema,
   name: z.string().min(1),
+  category: TrackCategorySchema.default('desenvolvimento'),
   tagline: z.string().min(1),
   versionFocus: z.string().min(1),
   executionMode: ExecutionModeSchema,
@@ -258,7 +274,7 @@ function validateChecks(
   context: string,
   checks: PracticeCheck[],
   combinedSolution: string,
-  isLocalLab: boolean,
+  isStaticOnly: boolean,
   errors: string[]
 ): void {
   const seenCheckIds = new Set<string>();
@@ -268,9 +284,9 @@ function validateChecks(
     }
     seenCheckIds.add(check.id);
 
-    if (isLocalLab && check.type !== 'code-includes' && check.type !== 'code-regex') {
+    if (isStaticOnly && check.type !== 'code-includes' && check.type !== 'code-regex') {
       errors.push(
-        `${context} Check ${check.id} em local-lab deve ser code-includes ou code-regex (recebido ${check.type})`
+        `${context} Check ${check.id} em modo estático (local-lab/architecture-studio) deve ser code-includes ou code-regex (recebido ${check.type})`
       );
     }
 
@@ -305,6 +321,8 @@ function validatePracticeBlock(
   errors: string[]
 ): void {
   const isLocalLab = track.executionMode === 'local-lab';
+  const isArchStudio = track.executionMode === 'architecture-studio';
+  const isStaticOnly = isLocalLab || isArchStudio;
 
   if (track.executionMode === 'web-playground') {
     const expectedLessonMode =
@@ -347,6 +365,12 @@ function validatePracticeBlock(
     }
   }
 
+  if (isArchStudio && practice.mode !== 'arch-case') {
+    errors.push(
+      `${context} Trilha architecture-studio exige practice.mode arch-case (recebido ${practice.mode})`
+    );
+  }
+
   const combinedSolution = combineSolutionParts(
     practice.solutionHtml ?? practice.files.html,
     practice.solutionCss ?? practice.files.css,
@@ -357,7 +381,7 @@ function validatePracticeBlock(
     errors.push(`${context} Solução não pode ser totalmente vazia`);
   }
 
-  validateChecks(context, practice.checks, combinedSolution, isLocalLab, errors);
+  validateChecks(context, practice.checks, combinedSolution, isStaticOnly, errors);
 }
 
 export function validateTrackSemantics(tracks: TrackData[]): ContentValidationResult {
@@ -376,7 +400,8 @@ export function validateTrackSemantics(tracks: TrackData[]): ContentValidationRe
     }
     seenSlugs.add(track.slug);
 
-    const isLocalLab = track.executionMode === 'local-lab';
+    const isStaticOnly =
+      track.executionMode === 'local-lab' || track.executionMode === 'architecture-studio';
     const seenModuleIds = new Set<string>();
 
     for (const mod of track.modules) {
@@ -424,7 +449,7 @@ export function validateTrackSemantics(tracks: TrackData[]): ContentValidationRe
               if (combinedExSolution.trim().length === 0) {
                 errors.push(`${exCtx} Exercício kind="code" exige solução não vazia`);
               } else {
-                validateChecks(exCtx, exercise.checks, combinedExSolution, isLocalLab, errors);
+                validateChecks(exCtx, exercise.checks, combinedExSolution, isStaticOnly, errors);
               }
             }
           } else {

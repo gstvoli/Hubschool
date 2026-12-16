@@ -15,6 +15,7 @@ import {
   LessonStatus,
   Level,
   ProjectStatus,
+  TrackCategory,
   TrackData,
   TrackSlug,
 } from '../schemas/trackSchema.js';
@@ -22,6 +23,7 @@ import {
 export interface TrackSummary {
   slug: TrackSlug;
   name: string;
+  category: TrackCategory;
   tagline: string;
   versionFocus: string;
   executionMode: TrackData['executionMode'];
@@ -108,6 +110,7 @@ export class StudyService {
       return {
         slug: track.slug,
         name: track.name,
+        category: track.category,
         tagline: track.tagline,
         versionFocus: track.versionFocus,
         executionMode: track.executionMode,
@@ -273,6 +276,7 @@ export class StudyService {
       track: {
         slug: track.slug,
         name: track.name,
+        category: track.category,
         tagline: track.tagline,
         versionFocus: track.versionFocus,
         executionMode: track.executionMode,
@@ -324,6 +328,7 @@ export class StudyService {
       track: {
         slug: found.track.slug,
         name: found.track.name,
+        category: found.track.category,
         executionMode: found.track.executionMode,
       },
       module: {
@@ -378,6 +383,7 @@ export class StudyService {
         slug: project.slug,
         trackSlug: track.slug,
         trackName: track.name,
+        category: track.category,
         title: project.title,
         tagline: project.tagline,
         difficulty: project.difficulty,
@@ -405,6 +411,7 @@ export class StudyService {
       track: {
         slug: found.track.slug,
         name: found.track.name,
+        category: found.track.category,
         executionMode: found.track.executionMode,
       },
       project: found.project,

@@ -4,21 +4,25 @@ function makeExercises(
   slug: TrackData['slug'],
   lessonId: string,
   practiceMode: TrackData['modules'][0]['lessons'][0]['practice']['mode'],
-  isLocal: boolean
+  isStaticOnly: boolean
 ): LessonExercise[] {
   const starterCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\n"
       : practiceMode === 'web-html-css'
         ? ''
-        : 'console.log("init");\n';
+        : practiceMode === 'arch-case'
+          ? '# ADR\n## Contexto\n'
+          : 'console.log("init");\n';
 
   const solCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\nfunction solveEx(): string { return 'ok'; }\necho solveEx();\n"
       : practiceMode === 'web-html-css'
         ? ''
-        : 'const solveEx = () => "ok";\nconsole.log(solveEx());\n';
+        : practiceMode === 'arch-case'
+          ? '# ADR 01\n## Decisão\nsolveEx: Adotar Ports & Adapters.\n## Consequências\nTrade-off documentado.\n'
+          : 'const solveEx = () => "ok";\nconsole.log(solveEx());\n';
 
   const codeExercises: LessonExercise[] = [1, 2, 3].map((n) => ({
     id: `${lessonId}-ex0${n}`,
@@ -29,7 +33,7 @@ function makeExercises(
     prompt: `Resolva o exercício prático ${n} usando ${slug}.`,
     hint: 'Revise a seção teórica da aula.',
     starterFiles: {
-      ...(isLocal
+      ...(isStaticOnly
         ? {}
         : {
             html: '<section class="card"><p>Base</p></section>',
@@ -82,6 +86,7 @@ function makeProjects(
   practiceMode: TrackData['modules'][0]['lessons'][0]['practice']['mode']
 ): TrackProject[] {
   const isLocal = executionMode === 'local-lab';
+  const isStaticOnly = isLocal || executionMode === 'architecture-studio';
   const ext =
     practiceMode === 'web-html-css'
       ? 'index.html'
@@ -91,14 +96,18 @@ function makeProjects(
           ? 'main.ts'
           : practiceMode === 'local-node'
             ? 'server.mjs'
-            : 'app.php';
+            : practiceMode === 'arch-case'
+              ? 'adr-projeto.md'
+              : 'app.php';
 
   const starterCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\necho 'Projeto';\n"
       : practiceMode === 'web-html-css'
         ? ''
-        : 'console.log("Projeto");\n';
+        : practiceMode === 'arch-case'
+          ? '# Projeto Arquitetural\n'
+          : 'console.log("Projeto");\n';
 
   const solutionCode =
     practiceMode === 'local-php'
@@ -107,7 +116,9 @@ function makeProjects(
         ? ''
         : practiceMode === 'web-ts'
           ? "const buildProject = (): string => 'Projeto ok';\nconsole.log(buildProject());\n"
-          : "const buildProject = () => 'Projeto ok';\nconsole.log(buildProject());\n";
+          : practiceMode === 'arch-case'
+            ? '# Projeto Arquitetural\n## Decisão buildProject\nC4 + Outbox + Circuit Breaker.\n'
+            : "const buildProject = () => 'Projeto ok';\nconsole.log(buildProject());\n";
 
   return [1, 2, 3, 4].map((idx) => ({
     id: `proj-${slug}-0${idx}`,
@@ -119,7 +130,9 @@ function makeProjects(
     technologies:
       practiceMode === 'web-html-css'
         ? ['HTML5', 'CSS3', 'Grid']
-        : [name, 'HTML5', 'CSS3'],
+        : practiceMode === 'arch-case'
+          ? ['C4 Model', 'ADR', 'OpenTelemetry']
+          : [name, 'HTML5', 'CSS3'],
     overviewMarkdown: `# Projeto ${idx}\n\nConstrução completa integrando ${name} e arquitetura moderna.`,
     learningOutcomes: [`Dominar projeto ${idx} em ${name}`],
     steps: [1, 2, 3, 4].map((s) => ({
@@ -134,7 +147,7 @@ function makeProjects(
       instructions: 'Complete todos os requisitos do projeto.',
       files: {
         filename: ext,
-        ...(isLocal
+        ...(isStaticOnly
           ? {}
           : {
               html: '<main class="project-root"></main>',
@@ -149,7 +162,8 @@ function makeProjects(
           }
         : {}),
       solutionCode,
-      expectedConsoleOutput: practiceMode === 'web-html-css' ? [] : ['Projeto ok'],
+      expectedConsoleOutput:
+        practiceMode === 'web-html-css' || practiceMode === 'arch-case' ? [] : ['Projeto ok'],
       checks: [
         {
           id: `proj-chk-${idx}-1`,
@@ -184,11 +198,13 @@ function makeProjects(
 function makeBaseTrack(
   slug: TrackData['slug'],
   name: string,
+  category: TrackData['category'],
   executionMode: TrackData['executionMode'],
   recommendedOrder: number,
   practiceMode: TrackData['modules'][0]['lessons'][0]['practice']['mode']
 ): TrackData {
   const isLocal = executionMode === 'local-lab';
+  const isStaticOnly = isLocal || executionMode === 'architecture-studio';
   const ext =
     practiceMode === 'web-html-css'
       ? 'index.html'
@@ -198,14 +214,18 @@ function makeBaseTrack(
           ? 'main.ts'
           : practiceMode === 'local-node'
             ? 'index.mjs'
-            : 'index.php';
+            : practiceMode === 'arch-case'
+              ? 'adr-estudo-caso.md'
+              : 'index.php';
 
   const sampleCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\necho 'Hello Hubschool';\n"
       : practiceMode === 'web-html-css'
         ? ''
-        : "const msg = 'Hello Hubschool';\nconsole.log(msg);\n";
+        : practiceMode === 'arch-case'
+          ? '# ADR Estudo de Caso\n## Contexto\n'
+          : "const msg = 'Hello Hubschool';\nconsole.log(msg);\n";
 
   const solutionCode =
     practiceMode === 'local-php'
@@ -214,25 +234,28 @@ function makeBaseTrack(
         ? ''
         : practiceMode === 'web-ts'
           ? "const greet = (name: string): string => `Olá ${name}`;\nconsole.log(greet('Dev'));\n"
-          : "const greet = (name) => `Olá ${name}`;\nconsole.log(greet('Dev'));\n";
+          : practiceMode === 'arch-case'
+            ? '# ADR Estudo de Caso\n## Decisão greet\nAplicar Olá Arquitetura Limpa.\n'
+            : "const greet = (name) => `Olá ${name}`;\nconsole.log(greet('Dev'));\n";
 
   const lessonIds = [`${slug}-m1-01`, `${slug}-m1-02`];
 
   return {
     slug,
     name,
+    category,
     tagline: `Trilha de ${name}`,
     versionFocus: '2026',
     executionMode,
     recommendedOrder,
     overview: {
       summary: `Resumo técnico de ${name}`,
-      howItWorks: `Como ${name} funciona internamente (Event Loop / Render Tree / Engine)`,
+      howItWorks: `Como ${name} funciona internamente (Event Loop / Render Tree / Trade-offs)`,
       useCases: ['Aplicações modernas'],
       whenNotToUse: ['Casos inadequados'],
       prerequisites: ['Lógica básica'],
       ecosystem: {
-        packageManager: slug === 'php' ? 'Composer' : 'npm',
+        packageManager: slug === 'php' ? 'Composer' : slug === 'arquitetura-software' ? 'ADR / C4' : 'npm',
         officialDocsUrl: 'https://developer.mozilla.org/',
         keyTools: [
           {
@@ -246,14 +269,14 @@ function makeBaseTrack(
         { title: 'MDN Web Docs', url: 'https://developer.mozilla.org/' },
         { title: 'web.dev', url: 'https://web.dev/' },
         { title: 'W3C', url: 'https://www.w3.org/' },
-        { title: 'Node.js Docs', url: 'https://nodejs.org/' },
+        { title: 'Martin Fowler', url: 'https://martinfowler.com/' },
       ],
     },
     roadmap: [
       {
         level: 'iniciante',
         title: 'Base',
-        milestones: ['Sintaxe essencial'],
+        milestones: ['Sintaxe e fundamentos essenciais'],
       },
     ],
     localSetupGuide: {
@@ -318,7 +341,7 @@ function makeBaseTrack(
             instructions: 'Implemente a solução.',
             files: {
               filename: ext,
-              ...(isLocal
+              ...(isStaticOnly
                 ? {}
                 : { html: '<main id="app"></main>', css: 'body { margin: 0; }' }),
               code: sampleCode,
@@ -330,7 +353,8 @@ function makeBaseTrack(
                 }
               : {}),
             solutionCode,
-            expectedConsoleOutput: practiceMode === 'web-html-css' ? [] : ['Olá Dev'],
+            expectedConsoleOutput:
+              practiceMode === 'web-html-css' || practiceMode === 'arch-case' ? [] : ['Olá Dev'],
             checks:
               practiceMode === 'web-html-css'
                 ? [
@@ -350,7 +374,7 @@ function makeBaseTrack(
                 : [
                     {
                       id: 'chk-1',
-                      description: 'Define função greet',
+                      description: 'Define função/decisão greet',
                       type: 'code-includes',
                       target: 'greet',
                     },
@@ -360,7 +384,7 @@ function makeBaseTrack(
                       type: 'code-regex',
                       target: 'Olá',
                     },
-                    ...(isLocal
+                    ...(isStaticOnly
                       ? []
                       : [
                           {
@@ -384,7 +408,7 @@ function makeBaseTrack(
                 }
               : {}),
           },
-          exercises: makeExercises(slug, lessonId, practiceMode, isLocal),
+          exercises: makeExercises(slug, lessonId, practiceMode, isStaticOnly),
         })),
       },
     ],
@@ -394,10 +418,18 @@ function makeBaseTrack(
 
 export function createSampleTracks(): TrackData[] {
   return [
-    makeBaseTrack('html-css', 'HTML5 & CSS3', 'web-playground', 1, 'web-html-css'),
-    makeBaseTrack('javascript', 'JavaScript', 'web-playground', 2, 'web-js'),
-    makeBaseTrack('typescript', 'TypeScript', 'web-playground', 3, 'web-ts'),
-    makeBaseTrack('nodejs', 'Node.js', 'local-lab', 4, 'local-node'),
-    makeBaseTrack('php', 'PHP', 'local-lab', 5, 'local-php'),
+    makeBaseTrack('html-css', 'HTML5 & CSS3', 'desenvolvimento', 'web-playground', 1, 'web-html-css'),
+    makeBaseTrack('javascript', 'JavaScript', 'desenvolvimento', 'web-playground', 2, 'web-js'),
+    makeBaseTrack('typescript', 'TypeScript', 'desenvolvimento', 'web-playground', 3, 'web-ts'),
+    makeBaseTrack('nodejs', 'Node.js', 'desenvolvimento', 'local-lab', 4, 'local-node'),
+    makeBaseTrack('php', 'PHP', 'desenvolvimento', 'local-lab', 5, 'local-php'),
+    makeBaseTrack(
+      'arquitetura-software',
+      'Arquitetura de Software',
+      'arquitetura',
+      'architecture-studio',
+      6,
+      'arch-case'
+    ),
   ];
 }

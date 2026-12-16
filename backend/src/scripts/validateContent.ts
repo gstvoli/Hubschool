@@ -17,6 +17,7 @@ function main(): void {
         projectsCount: totals.projectsCount,
         tracks: store.getTracksSorted().map((t) => ({
           slug: t.slug,
+          category: t.category,
           modulesCount: t.modules.length,
           lessonsCount: t.modules.reduce((acc, m) => acc + m.lessons.length, 0),
           exercisesCount: t.modules.reduce(

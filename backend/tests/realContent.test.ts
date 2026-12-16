@@ -12,26 +12,15 @@ const requiredFiles = [
   'typescript.json',
   'nodejs.json',
   'php.json',
+  'arquitetura-software.json',
 ];
 
-function isV2ContentReady(): boolean {
-  if (!requiredFiles.every((file) => fs.existsSync(path.join(contentDir, file)))) {
-    return false;
-  }
-  try {
-    return requiredFiles.every((file) => {
-      const raw = JSON.parse(fs.readFileSync(path.join(contentDir, file), 'utf8')) as {
-        projects?: unknown[];
-      };
-      return Array.isArray(raw.projects) && raw.projects.length === 4;
-    });
-  } catch {
-    return false;
-  }
+function isV21ContentReady(): boolean {
+  return requiredFiles.every((file) => fs.existsSync(path.join(contentDir, file)));
 }
 
-describe.skipIf(!isV2ContentReady())('Integração com content/*.json real v2.0', () => {
-  it('carrega as 5 trilhas reais v2.0 e responde /health, /tracks, /projects e /search', async () => {
+describe.skipIf(!isV21ContentReady())('Integração com content/*.json real v2.1', () => {
+  it('carrega as 6 trilhas reais v2.1 e responde /health, /tracks, /projects e /search', async () => {
     const config = loadConfig({
       NODE_ENV: 'test',
       DB_PATH: ':memory:',
@@ -42,10 +31,10 @@ describe.skipIf(!isV2ContentReady())('Integração com content/*.json real v2.0'
     try {
       const health = await request(instance.app).get('/api/v1/health').expect(200);
       expect(health.body.status).toBe('ok');
-      expect(health.body.tracksCount).toBe(5);
-      expect(health.body.lessonsCount).toBeGreaterThanOrEqual(48);
-      expect(health.body.projectsCount).toBe(20);
-      expect(health.body.exercisesCount).toBeGreaterThanOrEqual(288);
+      expect(health.body.tracksCount).toBe(6);
+      expect(health.body.lessonsCount).toBeGreaterThanOrEqual(58);
+      expect(health.body.projectsCount).toBe(24);
+      expect(health.body.exercisesCount).toBeGreaterThanOrEqual(650);
 
       const tracks = await request(instance.app).get('/api/v1/tracks').expect(200);
       expect(tracks.body.tracks.map((t: { slug: string }) => t.slug)).toEqual([
@@ -54,12 +43,14 @@ describe.skipIf(!isV2ContentReady())('Integração com content/*.json real v2.0'
         'typescript',
         'nodejs',
         'php',
+        'arquitetura-software',
       ]);
+      expect(tracks.body.tracks[5].category).toBe('arquitetura');
 
       const projects = await request(instance.app).get('/api/v1/projects').expect(200);
-      expect(projects.body.projects).toHaveLength(20);
+      expect(projects.body.projects).toHaveLength(24);
 
-      const search = await request(instance.app).get('/api/v1/search?q=event').expect(200);
+      const search = await request(instance.app).get('/api/v1/search?q=SOLID').expect(200);
       expect(search.body.results.length).toBeGreaterThan(0);
     } finally {
       instance.close();
