@@ -1,9 +1,13 @@
 import type {
   DashboardResponse,
+  ExerciseProgressResponse,
   LessonDetailResponse,
   LessonStatus,
   PracticeMode,
   ProgressResponse,
+  ProjectDetailResponse,
+  ProjectProgressResponse,
+  ProjectsCatalogResponse,
   SavedSnippet,
   SearchResponse,
   StudyNote,
@@ -90,6 +94,61 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
+  },
+
+  updateExerciseProgress(
+    exerciseId: string,
+    payload: {
+      trackSlug: TrackSlug;
+      lessonId: string;
+      completed: boolean;
+      selectedOption?: number;
+    }
+  ): Promise<ExerciseProgressResponse> {
+    return request<ExerciseProgressResponse>(
+      `/exercises/${encodeURIComponent(exerciseId)}/progress`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  getProjects(filters?: {
+    trackSlug?: string;
+    difficulty?: string;
+    tech?: string;
+  }): Promise<ProjectsCatalogResponse> {
+    const params = new URLSearchParams();
+    if (filters?.trackSlug) params.set('trackSlug', filters.trackSlug);
+    if (filters?.difficulty) params.set('difficulty', filters.difficulty);
+    if (filters?.tech) params.set('tech', filters.tech);
+    const qs = params.toString();
+    return request<ProjectsCatalogResponse>(`/projects${qs ? `?${qs}` : ''}`);
+  },
+
+  getProject(slug: string, projectId: string): Promise<ProjectDetailResponse> {
+    return request<ProjectDetailResponse>(
+      `/tracks/${encodeURIComponent(slug)}/projects/${encodeURIComponent(projectId)}`
+    );
+  },
+
+  updateProjectProgress(
+    projectId: string,
+    payload: {
+      trackSlug: TrackSlug;
+      status: LessonStatus;
+      completedStepIds?: string[];
+      challengePassed?: boolean;
+    }
+  ): Promise<ProjectProgressResponse> {
+    return request<ProjectProgressResponse>(
+      `/projects/${encodeURIComponent(projectId)}/progress`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }
+    );
   },
 
   getNotes(trackSlug?: TrackSlug): Promise<{ notes: StudyNote[] }> {

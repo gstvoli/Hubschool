@@ -1,36 +1,58 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   CheckCircle2,
   Clock,
+  Code2,
+  ExternalLink,
+  HelpCircle,
   Lightbulb,
+  ListChecks,
   NotebookPen,
   Save,
   Target,
   Trophy,
+  XCircle,
 } from 'lucide-react';
 import { api } from '../api/client';
-import type { LessonDetailResponse, LessonStatus } from '../types/hubschool';
+import type { LessonDetailResponse, LessonExercise, LessonStatus } from '../types/hubschool';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
 import { LessonStatusBadge, LevelBadge } from '../components/StatusBadge';
 import { WebPlaygroundStudio } from '../components/WebPlaygroundStudio';
 import { LocalLabStudio } from '../components/LocalLabStudio';
 
+type LeftTab = 'content' | 'exercises' | 'notes';
+
 export function LessonStudioPage() {
   const { slug, lessonId } = useParams<{ slug: string; lessonId: string }>();
+  const [searchParams] = useSearchParams();
   const [data, setData] = useState<LessonDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [leftTab, setLeftTab] = useState<'content' | 'notes'>('content');
+  const initialTab = searchParams.get('tab') === 'exercises' ? 'exercises' : 'content';
+  const [leftTab, setLeftTab] = useState<LeftTab>(initialTab);
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
   const [noteFeedback, setNoteFeedback] = useState<string | null>(null);
   const [updatingProgress, setUpdatingProgress] = useState(false);
   const [togglingBookmark, setTogglingBookmark] = useState(false);
+
+  const [activeExercise, setActiveExercise] = useState<LessonExercise | null>(null);
+  const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
+  const [draftQuizSelections, setDraftQuizSelections] = useState<Record<string, number>>({});
+  const [quizFeedback, setQuizFeedback] = useState<
+    Record<string, { correct: boolean; message: string }>
+  >({});
+
+  useEffect(() => {
+    if (searchParams.get('tab') === 'exercises') {
+      setLeftTab('exercises');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!slug || !lessonId) return;
@@ -43,7 +65,11 @@ export function LessonStudioPage() {
         setData(res);
         setNoteText(res.userState.note ?? '');
         setNoteFeedback(null);
-        setLeftTab('content');
+        setActiveExercise(null);
+        setOpenHints({});
+        setDraftQuizSelections(res.userState.quizAnswers ?? {});
+        setQuizFeedback({});
+        setLeftTab(searchParams.get('tab') === 'exercises' ? 'exercises' : 'content');
         setError(null);
       })
       .catch((err: unknown) => {
@@ -56,6 +82,7 @@ export function LessonStudioPage() {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, lessonId]);
 
   async function handleToggleComplete() {
@@ -109,6 +136,75 @@ export function LessonStudioPage() {
           }
         : prev
     );
+  }
+
+  async function handleExercisePassed(exerciseId: string) {
+    if (!data) return;
+    await api.updateExerciseProgress(exerciseId, {
+      trackSlug: data.track.slug,
+      lessonId: data.lesson.id,
+      completed: true,
+    });
+    setData((prev) => {
+      if (!prev) return prev;
+      const existing = prev.userState.completedExerciseIds ?? [];
+      if (existing.includes(exerciseId)) return prev;
+      return {
+        ...prev,
+        userState: {
+          ...prev.userState,
+          completedExerciseIds: [...existing, exerciseId],
+        },
+      };
+    });
+  }
+
+  async function handleQuizSubmit(exercise: LessonExercise) {
+    if (!data) return;
+    const selected = draftQuizSelections[exercise.id];
+    if (typeof selected !== 'number') return;
+
+    const isCorrect = selected === exercise.correctOptionIndex;
+    setQuizFeedback((prev) => ({
+      ...prev,
+      [exercise.id]: {
+        correct: isCorrect,
+        message: isCorrect
+          ? exercise.explanation || 'Resposta correta!'
+          : `Ainda não. ${exercise.explanation || 'Revise o conteúdo da aula e tente novamente.'}`,
+      },
+    }));
+
+    try {
+      await api.updateExerciseProgress(exercise.id, {
+        trackSlug: data.track.slug,
+        lessonId: data.lesson.id,
+        completed: isCorrect,
+        selectedOption: selected,
+      });
+      setData((prev) => {
+        if (!prev) return prev;
+        const existing = prev.userState.completedExerciseIds ?? [];
+        const nextCompleted = isCorrect
+          ? existing.includes(exercise.id)
+            ? existing
+            : [...existing, exercise.id]
+          : existing;
+        return {
+          ...prev,
+          userState: {
+            ...prev.userState,
+            completedExerciseIds: nextCompleted,
+            quizAnswers: {
+              ...(prev.userState.quizAnswers ?? {}),
+              [exercise.id]: selected,
+            },
+          },
+        };
+      });
+    } catch {
+      // keep local feedback visible
+    }
   }
 
   async function handleToggleBookmark() {
@@ -190,6 +286,14 @@ export function LessonStudioPage() {
 
   const { track, module, lesson, userState, navigation } = data;
   const { practice } = lesson;
+  const exercises = lesson.exercises ?? [];
+  const completedIds = userState.completedExerciseIds ?? [];
+  const completedCount = exercises.filter((ex) => completedIds.includes(ex.id)).length;
+
+  const isWebMode =
+    practice.mode === 'web-html-css' ||
+    practice.mode === 'web-js' ||
+    practice.mode === 'web-ts';
 
   return (
     <div className="space-y-5">
@@ -281,8 +385,11 @@ export function LessonStudioPage() {
 
       {/* Split-Pane Studio */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Pane: Theory & Notes */}
-        <section className="lg:col-span-5 space-y-4" aria-label="Conteúdo teórico e anotações">
+        {/* Left Pane: Theory, Exercises & Notes */}
+        <section
+          className="lg:col-span-5 space-y-4"
+          aria-label="Conteúdo teórico, exercícios e anotações"
+        >
           <div className="card overflow-hidden">
             <div className="flex border-b border-slate-200 bg-slate-50" role="tablist">
               <button
@@ -290,7 +397,7 @@ export function LessonStudioPage() {
                 role="tab"
                 aria-selected={leftTab === 'content'}
                 onClick={() => setLeftTab('content')}
-                className={`flex-1 px-4 py-2.5 text-xs font-semibold transition-colors ${
+                className={`flex-1 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   leftTab === 'content'
                     ? 'border-b-2 border-brand-600 bg-white text-brand-700'
                     : 'text-slate-600 hover:text-slate-900'
@@ -301,9 +408,23 @@ export function LessonStudioPage() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={leftTab === 'exercises'}
+                onClick={() => setLeftTab('exercises')}
+                className={`flex-1 inline-flex items-center justify-center gap-1 px-3 py-2.5 text-xs font-semibold transition-colors ${
+                  leftTab === 'exercises'
+                    ? 'border-b-2 border-brand-600 bg-white text-brand-700'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <ListChecks className="h-3.5 w-3.5" />
+                Exercícios ({completedCount}/{exercises.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={leftTab === 'notes'}
                 onClick={() => setLeftTab('notes')}
-                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold transition-colors ${
+                className={`flex-1 inline-flex items-center justify-center gap-1 px-3 py-2.5 text-xs font-semibold transition-colors ${
                   leftTab === 'notes'
                     ? 'border-b-2 border-brand-600 bg-white text-brand-700'
                     : 'text-slate-600 hover:text-slate-900'
@@ -314,7 +435,7 @@ export function LessonStudioPage() {
               </button>
             </div>
 
-            {leftTab === 'content' ? (
+            {leftTab === 'content' && (
               <div className="p-5 space-y-6">
                 {lesson.objectives.length > 0 && (
                   <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-4">
@@ -345,8 +466,200 @@ export function LessonStudioPage() {
                     </ul>
                   </div>
                 )}
+
+                {lesson.references && lesson.references.length > 0 && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                      Referências & Especificações
+                    </h3>
+                    <ul className="space-y-1.5">
+                      {lesson.references.map((ref, idx) => (
+                        <li key={idx}>
+                          <a
+                            href={ref.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            {ref.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
-            ) : (
+            )}
+
+            {leftTab === 'exercises' && (
+              <div className="p-4 space-y-4">
+                {exercises.length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    Nenhum exercício cadastrado para esta aula ainda.
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-700">
+                        Progresso nos Exercícios
+                      </span>
+                      <span className="font-bold text-brand-700">
+                        {completedCount}/{exercises.length} concluídos
+                      </span>
+                    </div>
+
+                    <ul className="space-y-3">
+                      {exercises.map((ex) => {
+                        const isDone = completedIds.includes(ex.id);
+                        const isPracticing = activeExercise?.id === ex.id;
+                        const hintOpen = Boolean(openHints[ex.id]);
+                        const selectedOpt = draftQuizSelections[ex.id];
+                        const feedback = quizFeedback[ex.id];
+
+                        return (
+                          <li
+                            key={ex.id}
+                            className={`rounded-xl border p-4 space-y-3 ${
+                              isDone
+                                ? 'border-emerald-200 bg-emerald-50/40'
+                                : 'border-slate-200 bg-white'
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                                  #{ex.number}
+                                </span>
+                                <span className="rounded bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                                  {ex.kind === 'quiz' ? 'Quiz' : 'Código'}
+                                </span>
+                                <LevelBadge level={ex.difficulty} />
+                              </div>
+
+                              {isDone && (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  Concluído
+                                </span>
+                              )}
+                            </div>
+
+                            <div>
+                              <h3 className="text-sm font-bold text-slate-900">{ex.title}</h3>
+                              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                                {ex.prompt}
+                              </p>
+                            </div>
+
+                            {ex.hint && (
+                              <div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setOpenHints((prev) => ({
+                                      ...prev,
+                                      [ex.id]: !prev[ex.id],
+                                    }))
+                                  }
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
+                                >
+                                  <HelpCircle className="h-3.5 w-3.5" />
+                                  {hintOpen ? 'Ocultar dica' : 'Ver dica'}
+                                </button>
+                                {hintOpen && (
+                                  <p className="mt-1.5 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
+                                    {ex.hint}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+
+                            {ex.kind === 'quiz' && ex.options && (
+                              <div className="space-y-2">
+                                <div className="space-y-1.5" role="radiogroup" aria-label={ex.title}>
+                                  {ex.options.map((opt, optIdx) => (
+                                    <label
+                                      key={optIdx}
+                                      className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-xs transition-colors ${
+                                        selectedOpt === optIdx
+                                          ? 'border-brand-500 bg-brand-50/50'
+                                          : 'border-slate-200 hover:bg-slate-50'
+                                      }`}
+                                    >
+                                      <input
+                                        type="radio"
+                                        name={`quiz-${ex.id}`}
+                                        checked={selectedOpt === optIdx}
+                                        onChange={() =>
+                                          setDraftQuizSelections((prev) => ({
+                                            ...prev,
+                                            [ex.id]: optIdx,
+                                          }))
+                                        }
+                                        className="mt-0.5"
+                                      />
+                                      <span>{opt}</span>
+                                    </label>
+                                  ))}
+                                </div>
+
+                                <button
+                                  type="button"
+                                  disabled={typeof selectedOpt !== 'number'}
+                                  onClick={() => void handleQuizSubmit(ex)}
+                                  className="btn btn-primary btn-sm"
+                                >
+                                  Responder Quiz
+                                </button>
+
+                                {feedback && (
+                                  <div
+                                    className={`flex items-start gap-2 rounded-lg p-2.5 text-xs ${
+                                      feedback.correct
+                                        ? 'bg-emerald-50 text-emerald-900'
+                                        : 'bg-rose-50 text-rose-900'
+                                    }`}
+                                  >
+                                    {feedback.correct ? (
+                                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                                    ) : (
+                                      <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                                    )}
+                                    <span>{feedback.message}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {ex.kind === 'code' && (
+                              <div className="flex items-center justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveExercise(ex)}
+                                  className={`btn btn-sm ${
+                                    isPracticing ? 'btn-emerald' : 'btn-primary'
+                                  }`}
+                                >
+                                  <Code2 className="h-3.5 w-3.5" />
+                                  {isPracticing
+                                    ? 'Ativo no Editor ao Lado'
+                                    : isWebMode
+                                      ? 'Praticar no Playground'
+                                      : 'Praticar no Lab'}
+                                </button>
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+
+            {leftTab === 'notes' && (
               <form onSubmit={handleSaveNote} className="p-5 space-y-3">
                 <label htmlFor="lesson-notes-textarea" className="label">
                   Suas anotações pessoais desta aula
@@ -373,23 +686,49 @@ export function LessonStudioPage() {
           </div>
         </section>
 
-        {/* Right Pane: Practice Studio */}
-        <section className="lg:col-span-7" aria-label="Estúdio de prática">
-          {practice.mode === 'web-js' || practice.mode === 'web-ts' ? (
+        {/* Right Pane: Practice Studio (Lesson Practice or Selected Exercise) */}
+        <section className="lg:col-span-7 space-y-3" aria-label="Estúdio de prática">
+          {activeExercise && (
+            <div className="card flex flex-wrap items-center justify-between gap-2 border-brand-300 bg-brand-50 px-4 py-3">
+              <div className="text-xs">
+                <span className="font-bold text-brand-800">
+                  Praticando Exercício #{activeExercise.number}: {activeExercise.title}
+                </span>
+                <p className="text-slate-600">{activeExercise.prompt}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveExercise(null)}
+                className="btn btn-secondary btn-sm shrink-0"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Voltar para Prática da Aula
+              </button>
+            </div>
+          )}
+
+          {isWebMode ? (
             <WebPlaygroundStudio
-              mode={practice.mode}
+              key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
+              mode={practice.mode as 'web-html-css' | 'web-js' | 'web-ts'}
               trackSlug={track.slug}
               lessonId={lesson.id}
-              title={practice.title}
-              instructions={practice.instructions}
-              filename={practice.files.filename}
-              initialCode={practice.files.code}
-              initialHtml={practice.files.html ?? ''}
-              initialCss={practice.files.css ?? ''}
-              solutionCode={practice.solutionCode}
-              expectedConsoleOutput={practice.expectedConsoleOutput}
-              checks={practice.checks}
-              onChallengePassed={handleChallengePassed}
+              title={activeExercise ? `Exercício #${activeExercise.number}: ${activeExercise.title}` : practice.title}
+              instructions={activeExercise ? activeExercise.prompt : practice.instructions}
+              filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
+              initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
+              initialHtml={activeExercise?.starterFiles?.html ?? practice.files.html ?? ''}
+              initialCss={activeExercise?.starterFiles?.css ?? practice.files.css ?? ''}
+              solutionHtml={activeExercise ? activeExercise.solutionHtml : practice.solutionHtml}
+              solutionCss={activeExercise ? activeExercise.solutionCss : practice.solutionCss}
+              solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
+              expectedConsoleOutput={activeExercise ? [] : practice.expectedConsoleOutput}
+              checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
+              onChallengePassed={
+                activeExercise
+                  ? () => handleExercisePassed(activeExercise.id)
+                  : handleChallengePassed
+              }
               onSaveSnippet={async (payload) => {
                 await api.createSnippet({
                   trackSlug: track.slug,
@@ -400,18 +739,23 @@ export function LessonStudioPage() {
             />
           ) : (
             <LocalLabStudio
-              mode={practice.mode}
+              key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
+              mode={practice.mode as 'local-node' | 'local-php'}
               trackSlug={track.slug}
               lessonId={lesson.id}
-              title={practice.title}
-              instructions={practice.instructions}
-              filename={practice.files.filename}
-              initialCode={practice.files.code}
-              solutionCode={practice.solutionCode}
-              expectedConsoleOutput={practice.expectedConsoleOutput}
-              checks={practice.checks}
+              title={activeExercise ? `Exercício #${activeExercise.number}: ${activeExercise.title}` : practice.title}
+              instructions={activeExercise ? activeExercise.prompt : practice.instructions}
+              filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
+              initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
+              solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
+              expectedConsoleOutput={activeExercise ? [] : practice.expectedConsoleOutput}
+              checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
               localLab={practice.localLab}
-              onChallengePassed={handleChallengePassed}
+              onChallengePassed={
+                activeExercise
+                  ? () => handleExercisePassed(activeExercise.id)
+                  : handleChallengePassed
+              }
               onSaveSnippet={async (payload) => {
                 await api.createSnippet({
                   trackSlug: track.slug,

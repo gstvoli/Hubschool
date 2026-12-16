@@ -13,26 +13,47 @@ vi.mock('../api/client', () => ({
 
 const mockDashboard: DashboardResponse = {
   totals: {
-    tracks: 4,
-    lessons: 32,
+    tracks: 5,
+    lessons: 48,
     completedLessons: 5,
     challengesPassed: 4,
     savedSnippets: 2,
     bookmarks: 1,
+    exercises: 480,
+    completedExercises: 12,
+    projects: 20,
+    completedProjects: 1,
   },
   tracks: [
+    {
+      slug: 'html-css',
+      name: 'HTML5 & CSS3',
+      tagline: 'Estrutura semântica e layout moderno',
+      versionFocus: 'HTML5 Semântico & CSS3 Moderno',
+      executionMode: 'web-playground',
+      recommendedOrder: 1,
+      modulesCount: 4,
+      lessonsCount: 8,
+      completedLessons: 2,
+      challengesPassed: 1,
+      progressPercent: 25,
+      exercises: 80,
+      completedExercises: 5,
+      projects: 4,
+      completedProjects: 1,
+    },
     {
       slug: 'javascript',
       name: 'JavaScript',
       tagline: 'A linguagem da Web',
       versionFocus: 'ES2024+ & Web APIs',
       executionMode: 'web-playground',
-      recommendedOrder: 1,
+      recommendedOrder: 2,
       modulesCount: 4,
-      lessonsCount: 8,
+      lessonsCount: 12,
       completedLessons: 3,
       challengesPassed: 2,
-      progressPercent: 38,
+      progressPercent: 25,
     },
     {
       slug: 'typescript',
@@ -40,12 +61,12 @@ const mockDashboard: DashboardResponse = {
       tagline: 'Tipagem estrutural',
       versionFocus: 'TypeScript 5.x',
       executionMode: 'web-playground',
-      recommendedOrder: 2,
+      recommendedOrder: 3,
       modulesCount: 4,
-      lessonsCount: 8,
+      lessonsCount: 12,
       completedLessons: 1,
       challengesPassed: 1,
-      progressPercent: 13,
+      progressPercent: 8,
     },
     {
       slug: 'nodejs',
@@ -53,7 +74,7 @@ const mockDashboard: DashboardResponse = {
       tagline: 'Runtime JS no servidor',
       versionFocus: 'Node.js 22–26',
       executionMode: 'local-lab',
-      recommendedOrder: 3,
+      recommendedOrder: 4,
       modulesCount: 4,
       lessonsCount: 8,
       completedLessons: 1,
@@ -66,7 +87,7 @@ const mockDashboard: DashboardResponse = {
       tagline: 'PHP moderno no backend',
       versionFocus: 'PHP 8.3–8.5',
       executionMode: 'local-lab',
-      recommendedOrder: 4,
+      recommendedOrder: 5,
       modulesCount: 4,
       lessonsCount: 8,
       completedLessons: 0,
@@ -101,7 +122,7 @@ describe('DashboardPage', () => {
     vi.clearAllMocks();
   });
 
-  it('exibe métricas, 4 trilhas com badges de execução, rota de pré-requisitos e favoritos', async () => {
+  it('exibe métricas v2.0, 5 trilhas com badges de execução, rota de pré-requisitos e favoritos', async () => {
     vi.mocked(api.getDashboard).mockResolvedValueOnce(mockDashboard);
 
     render(
@@ -114,16 +135,17 @@ describe('DashboardPage', () => {
       await screen.findByText('Hubschool — Trilhas de Desenvolvimento Web & Backend')
     ).toBeInTheDocument();
 
+    expect(screen.getByRole('heading', { name: 'HTML5 & CSS3' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'JavaScript' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'TypeScript' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Node.js' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'PHP' })).toBeInTheDocument();
 
-    expect(screen.getAllByText('Playground Web Ao Vivo')).toHaveLength(2);
+    expect(screen.getAllByText('Playground Web Ao Vivo')).toHaveLength(3);
     expect(screen.getAllByText('Laboratório Guiado PC')).toHaveLength(2);
 
     expect(screen.getByText('Variáveis e Coerção')).toBeInTheDocument();
     expect(screen.getByText('Tipos Base e Narrowing')).toBeInTheDocument();
-    expect(screen.getByText('Base Web (HTML, CSS & HTTP)')).toBeInTheDocument();
+    expect(screen.getByText('Base Web (HTML5, CSS3 & HTTP)')).toBeInTheDocument();
   });
 });

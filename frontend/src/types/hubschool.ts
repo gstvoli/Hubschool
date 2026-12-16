@@ -1,9 +1,19 @@
-export type TrackSlug = 'javascript' | 'typescript' | 'nodejs' | 'php';
+export type TrackSlug = 'html-css' | 'javascript' | 'typescript' | 'nodejs' | 'php';
 export type ExecutionMode = 'web-playground' | 'local-lab';
-export type PracticeMode = 'web-js' | 'web-ts' | 'local-node' | 'local-php';
+export type PracticeMode =
+  | 'web-html-css'
+  | 'web-js'
+  | 'web-ts'
+  | 'local-node'
+  | 'local-php';
 export type LessonLevel = 'iniciante' | 'intermediario' | 'avancado';
 export type LessonStatus = 'nao_iniciado' | 'em_andamento' | 'concluido';
 export type CheckType = 'output-includes' | 'code-includes' | 'code-regex' | 'dom-selector';
+
+export interface ReferenceLink {
+  title: string;
+  url: string;
+}
 
 export interface TrackSummary {
   slug: TrackSlug;
@@ -17,6 +27,14 @@ export interface TrackSummary {
   completedLessons: number;
   challengesPassed: number;
   progressPercent: number;
+  exercises?: number;
+  completedExercises?: number;
+  exercisesCount?: number;
+  completedExercisesCount?: number;
+  projects?: number;
+  completedProjects?: number;
+  projectsCount?: number;
+  completedProjectsCount?: number;
 }
 
 export interface RecentProgressItem {
@@ -45,6 +63,10 @@ export interface DashboardResponse {
     challengesPassed: number;
     savedSnippets: number;
     bookmarks: number;
+    exercises?: number;
+    completedExercises?: number;
+    projects?: number;
+    completedProjects?: number;
   };
   tracks: TrackSummary[];
   recentProgress: RecentProgressItem[];
@@ -65,6 +87,8 @@ export interface TrackLessonMeta {
   status: LessonStatus;
   challengePassed: boolean;
   isBookmarked: boolean;
+  exercisesCount?: number;
+  completedExercisesCount?: number;
 }
 
 export interface TrackModuleMeta {
@@ -73,6 +97,82 @@ export interface TrackModuleMeta {
   level: LessonLevel;
   description: string;
   lessons: TrackLessonMeta[];
+}
+
+export interface ProjectStep {
+  id: string;
+  title: string;
+  descriptionMarkdown: string;
+  deliverable: string;
+}
+
+export interface PracticeCheck {
+  id: string;
+  description: string;
+  type: CheckType;
+  target: string;
+}
+
+export interface LocalLabInfo {
+  prerequisites: string[];
+  quickCreatePowerShell: string;
+  quickCreateBash: string;
+  runCommand: string;
+  howToVerifyLocally: string[];
+  troubleshooting: string[];
+}
+
+export interface LessonPractice {
+  mode: PracticeMode;
+  title: string;
+  instructions: string;
+  files: {
+    filename: string;
+    html?: string;
+    css?: string;
+    code: string;
+  };
+  solutionHtml?: string;
+  solutionCss?: string;
+  solutionCode: string;
+  expectedConsoleOutput: string[];
+  checks: PracticeCheck[];
+  localLab?: LocalLabInfo;
+}
+
+export interface TrackProjectSummary {
+  id: string;
+  slug: string;
+  trackSlug?: TrackSlug;
+  trackName?: string;
+  title: string;
+  tagline: string;
+  difficulty: LessonLevel;
+  estimatedHours: number;
+  technologies: string[];
+  stepsCount?: number;
+  completedStepsCount?: number;
+  status?: LessonStatus;
+  challengePassed?: boolean;
+  completedStepIds?: string[];
+}
+
+export interface TrackProjectDetail {
+  id: string;
+  slug: string;
+  title: string;
+  tagline: string;
+  difficulty: LessonLevel;
+  estimatedHours: number;
+  technologies: string[];
+  overviewMarkdown: string;
+  learningOutcomes: string[];
+  steps: ProjectStep[];
+  practice: LessonPractice;
+  references: ReferenceLink[];
+  status?: LessonStatus;
+  completedStepIds?: string[];
+  challengePassed?: boolean;
 }
 
 export interface TrackDetail {
@@ -88,6 +188,7 @@ export interface TrackDetail {
     useCases: string[];
     whenNotToUse: string[];
     prerequisites: string[];
+    officialReferences?: ReferenceLink[];
     ecosystem: {
       packageManager: string;
       officialDocsUrl: string;
@@ -132,6 +233,7 @@ export interface TrackDetail {
     definition: string;
   }[];
   modules: TrackModuleMeta[];
+  projects?: TrackProjectSummary[];
 }
 
 export interface TrackDetailResponse {
@@ -141,39 +243,36 @@ export interface TrackDetailResponse {
     completedLessons: number;
     challengesPassed: number;
     progressPercent: number;
+    exercisesCount?: number;
+    completedExercises?: number;
+    completedExercisesCount?: number;
+    projectsCount?: number;
+    completedProjects?: number;
+    completedProjectsCount?: number;
   };
 }
 
-export interface PracticeCheck {
+export interface LessonExercise {
   id: string;
-  description: string;
-  type: CheckType;
-  target: string;
-}
-
-export interface LocalLabInfo {
-  prerequisites: string[];
-  quickCreatePowerShell: string;
-  quickCreateBash: string;
-  runCommand: string;
-  howToVerifyLocally: string[];
-  troubleshooting: string[];
-}
-
-export interface LessonPractice {
-  mode: PracticeMode;
+  number: number;
   title: string;
-  instructions: string;
-  files: {
-    filename: string;
+  difficulty: LessonLevel;
+  kind: 'code' | 'quiz';
+  prompt: string;
+  hint?: string;
+  starterFiles?: {
+    filename?: string;
     html?: string;
     css?: string;
     code: string;
   };
-  solutionCode: string;
-  expectedConsoleOutput: string[];
-  checks: PracticeCheck[];
-  localLab?: LocalLabInfo;
+  solutionHtml?: string;
+  solutionCss?: string;
+  solutionCode?: string;
+  checks?: PracticeCheck[];
+  options?: string[];
+  correctOptionIndex?: number;
+  explanation?: string;
 }
 
 export interface LessonDetail {
@@ -184,6 +283,8 @@ export interface LessonDetail {
   objectives: string[];
   contentMarkdown: string;
   keyTakeaways: string[];
+  references?: ReferenceLink[];
+  exercises?: LessonExercise[];
   practice: LessonPractice;
 }
 
@@ -209,6 +310,8 @@ export interface LessonDetailResponse {
     isBookmarked: boolean;
     note: string;
     updatedAt: string | null;
+    completedExerciseIds?: string[];
+    quizAnswers?: Record<string, number>;
   };
   navigation: {
     prev: LessonNavRef | null;
@@ -216,13 +319,54 @@ export interface LessonDetailResponse {
   };
 }
 
+export interface ProjectsCatalogResponse {
+  projects: (TrackProjectSummary & {
+    trackSlug: TrackSlug;
+    trackName: string;
+  })[];
+}
+
+export interface ProjectDetailResponse {
+  track: {
+    slug: TrackSlug;
+    name: string;
+    executionMode: ExecutionMode;
+  };
+  project: TrackProjectDetail;
+  userState: {
+    status: LessonStatus;
+    completedStepIds: string[];
+    challengePassed: boolean;
+    updatedAt: string | null;
+  };
+}
+
+export interface ExerciseProgressResponse {
+  exerciseId: string;
+  lessonId: string;
+  trackSlug: TrackSlug;
+  completed: boolean;
+  selectedOption: number | null;
+  updatedAt: string;
+}
+
+export interface ProjectProgressResponse {
+  projectId: string;
+  trackSlug: TrackSlug;
+  status: LessonStatus;
+  completedStepIds: string[];
+  challengePassed: boolean;
+  updatedAt: string;
+}
+
 export interface SearchResultItem {
-  type: 'lesson' | 'cheatsheet' | 'pitfall' | 'glossary';
+  type: 'lesson' | 'cheatsheet' | 'pitfall' | 'glossary' | 'exercise' | 'project';
   trackSlug: TrackSlug;
   trackName: string;
   title: string;
   excerpt: string;
   lessonId?: string;
+  projectId?: string;
 }
 
 export interface SearchResponse {

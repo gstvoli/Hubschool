@@ -24,7 +24,7 @@ import {
 } from '../utils/practiceChecks';
 
 interface WebPlaygroundStudioProps {
-  mode: 'web-js' | 'web-ts';
+  mode: 'web-html-css' | 'web-js' | 'web-ts';
   trackSlug: TrackSlug;
   lessonId?: string;
   title?: string;
@@ -33,6 +33,8 @@ interface WebPlaygroundStudioProps {
   initialCode: string;
   initialHtml?: string;
   initialCss?: string;
+  solutionHtml?: string;
+  solutionCss?: string;
   solutionCode?: string;
   expectedConsoleOutput?: string[];
   checks?: PracticeCheck[];
@@ -56,13 +58,16 @@ export function WebPlaygroundStudio({
   initialCode,
   initialHtml = '',
   initialCss = '',
+  solutionHtml,
+  solutionCss,
   solutionCode,
   expectedConsoleOutput = [],
   checks = [],
   onChallengePassed,
   onSaveSnippet,
 }: WebPlaygroundStudioProps) {
-  const [activeTab, setActiveTab] = useState<EditorTab>('main');
+  const defaultTab: EditorTab = mode === 'web-html-css' ? 'html' : 'main';
+  const [activeTab, setActiveTab] = useState<EditorTab>(defaultTab);
   const [code, setCode] = useState(initialCode);
   const [htmlCode, setHtmlCode] = useState(initialHtml);
   const [cssCode, setCssCode] = useState(initialCss);
@@ -121,7 +126,6 @@ export function WebPlaygroundStudio({
     setSrcDoc(nextDoc);
   }
 
-  // Sync when lesson/snippet props change
   useEffect(() => {
     setCode(initialCode);
     setHtmlCode(initialHtml);
@@ -130,7 +134,7 @@ export function WebPlaygroundStudio({
     setEvaluation(null);
     setChallengeSavedMsg(null);
     setSaveFeedback(null);
-    setActiveTab('main');
+    setActiveTab(mode === 'web-html-css' ? 'html' : 'main');
     executeCode(initialCode, initialHtml, initialCss);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCode, initialHtml, initialCss, filename, mode, title]);
@@ -196,10 +200,15 @@ export function WebPlaygroundStudio({
     executeCode(code, htmlCode, cssCode);
   }
 
-  async function finalizeVerification(targetCode: string) {
+  async function finalizeVerification(
+    targetCode: string,
+    targetHtml: string,
+    targetCss: string
+  ) {
+    const combinedCode = [targetHtml, targetCss, targetCode].join('\n');
     const summary = evaluatePracticeChecks({
       checks,
-      code: targetCode,
+      code: combinedCode,
       consoleLines: consoleLinesRef.current,
       domResults: domResultsRef.current,
     });
@@ -220,10 +229,12 @@ export function WebPlaygroundStudio({
   function handleVerifyChallenge() {
     if (verifyTimerRef.current) clearTimeout(verifyTimerRef.current);
     setChallengeSavedMsg(null);
-    executeCode(code, htmlCode, cssCode);
-    // Allow iframe srcDoc execution + postMessage microtasks to settle
+    const snapshotCode = code;
+    const snapshotHtml = htmlCode;
+    const snapshotCss = cssCode;
+    executeCode(snapshotCode, snapshotHtml, snapshotCss);
     verifyTimerRef.current = setTimeout(() => {
-      void finalizeVerification(code);
+      void finalizeVerification(snapshotCode, snapshotHtml, snapshotCss);
     }, 220);
   }
 
@@ -236,13 +247,20 @@ export function WebPlaygroundStudio({
     executeCode(initialCode, initialHtml, initialCss);
   }
 
+  const hasSolution = Boolean(solutionHtml || solutionCss || solutionCode);
+
   function handleShowSolution() {
-    if (!solutionCode) return;
-    setCode(solutionCode);
-    setActiveTab('main');
+    if (!hasSolution) return;
+    const nextHtml = solutionHtml ?? htmlCode;
+    const nextCss = solutionCss ?? cssCode;
+    const nextCode = solutionCode ?? code;
+    setHtmlCode(nextHtml);
+    setCssCode(nextCss);
+    setCode(nextCode);
+    setActiveTab(mode === 'web-html-css' ? 'html' : 'main');
     setEvaluation(null);
     setChallengeSavedMsg(null);
-    executeCode(solutionCode, htmlCode, cssCode);
+    executeCode(nextCode, nextHtml, nextCss);
   }
 
   async function handleSaveSnippetSubmit(e: React.FormEvent) {
@@ -274,12 +292,21 @@ export function WebPlaygroundStudio({
     error: 'text-rose-400',
   };
 
+  const mainTabLabel =
+    mode === 'web-ts'
+      ? `TypeScript (${filename})`
+      : mode === 'web-html-css'
+        ? 'JS (Opcional)'
+        : `JavaScript (${filename})`;
+
   return (
     <div className="flex flex-col gap-4">
       {(title || instructions) && (
         <div className="card p-4 bg-slate-50/70">
           {title && <h3 className="text-sm font-bold text-slate-900">{title}</h3>}
-          {instructions && <p className="mt-1 text-xs leading-relaxed text-slate-600">{instructions}</p>}
+          {instructions && (
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">{instructions}</p>
+          )}
         </div>
       )}
 
@@ -287,59 +314,105 @@ export function WebPlaygroundStudio({
       <div className="card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
           <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Arquivos do editor">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'main'}
-              onClick={() => setActiveTab('main')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                activeTab === 'main'
-                  ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {mode === 'web-ts' ? `TypeScript (${filename})` : `JavaScript (${filename})`}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'html'}
-              onClick={() => setActiveTab('html')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                activeTab === 'html'
-                  ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              HTML
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'css'}
-              onClick={() => setActiveTab('css')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                activeTab === 'css'
-                  ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              CSS
-            </button>
-            {mode === 'web-ts' && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'transpiled'}
-                onClick={() => setActiveTab('transpiled')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  activeTab === 'transpiled'
-                    ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                JS Transpilado
-              </button>
+            {mode === 'web-html-css' ? (
+              <>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'html'}
+                  onClick={() => setActiveTab('html')}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    activeTab === 'html'
+                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  HTML ({filename})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'css'}
+                  onClick={() => setActiveTab('css')}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    activeTab === 'css'
+                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  CSS
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'main'}
+                  onClick={() => setActiveTab('main')}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    activeTab === 'main'
+                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {mainTabLabel}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'main'}
+                  onClick={() => setActiveTab('main')}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    activeTab === 'main'
+                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {mainTabLabel}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'html'}
+                  onClick={() => setActiveTab('html')}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    activeTab === 'html'
+                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  HTML
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'css'}
+                  onClick={() => setActiveTab('css')}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    activeTab === 'css'
+                      ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  CSS
+                </button>
+                {mode === 'web-ts' && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'transpiled'}
+                    onClick={() => setActiveTab('transpiled')}
+                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                      activeTab === 'transpiled'
+                        ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    JS Transpilado
+                  </button>
+                )}
+              </>
             )}
           </div>
 
@@ -375,7 +448,7 @@ export function WebPlaygroundStudio({
         </div>
 
         {/* Code Area */}
-        <div className="bg-slate-950 p-3">
+        <div className="hs-editor-shell bg-slate-950 p-3">
           {activeTab === 'main' && (
             <textarea
               aria-label={mode === 'web-ts' ? 'Editor TypeScript' : 'Editor JavaScript'}
@@ -383,7 +456,7 @@ export function WebPlaygroundStudio({
               onChange={(e) => setCode(e.target.value)}
               spellCheck={false}
               rows={12}
-              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed text-slate-100 focus:outline-none"
+              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed focus:outline-none"
             />
           )}
           {activeTab === 'html' && (
@@ -393,7 +466,7 @@ export function WebPlaygroundStudio({
               onChange={(e) => setHtmlCode(e.target.value)}
               spellCheck={false}
               rows={12}
-              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed text-slate-100 focus:outline-none"
+              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed focus:outline-none"
             />
           )}
           {activeTab === 'css' && (
@@ -403,7 +476,7 @@ export function WebPlaygroundStudio({
               onChange={(e) => setCssCode(e.target.value)}
               spellCheck={false}
               rows={12}
-              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed text-slate-100 focus:outline-none"
+              className="w-full resize-y bg-transparent font-mono text-xs leading-relaxed focus:outline-none"
             />
           )}
           {activeTab === 'transpiled' && mode === 'web-ts' && (
@@ -426,7 +499,7 @@ export function WebPlaygroundStudio({
             >
               Restaurar Exemplo
             </button>
-            {solutionCode && (
+            {hasSolution && (
               <button
                 type="button"
                 onClick={handleShowSolution}

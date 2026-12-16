@@ -10,6 +10,8 @@ import {
   Clock,
   Cpu,
   ExternalLink,
+  FolderGit2,
+  ListChecks,
   Search,
   Terminal,
   Trophy,
@@ -24,9 +26,16 @@ import {
 } from '../components/StatusBadge';
 import { CopyButton } from '../components/CopyButton';
 
-type TrackTab = 'modules' | 'overview' | 'setup' | 'pitfalls' | 'cheatsheet';
+type TrackTab = 'modules' | 'projects' | 'overview' | 'setup' | 'pitfalls' | 'cheatsheet';
 
-const VALID_TABS: TrackTab[] = ['modules', 'overview', 'setup', 'pitfalls', 'cheatsheet'];
+const VALID_TABS: TrackTab[] = [
+  'modules',
+  'projects',
+  'overview',
+  'setup',
+  'pitfalls',
+  'cheatsheet',
+];
 
 export function TrackDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -128,9 +137,11 @@ export function TrackDetailPage() {
   }
 
   const { track, stats } = data;
+  const projects = track.projects ?? [];
 
   const tabs: { id: TrackTab; label: string }[] = [
     { id: 'modules', label: 'Módulos & Aulas' },
+    { id: 'projects', label: `Projetos Práticos (${projects.length})` },
     { id: 'overview', label: 'Como Funciona & Ecossistema' },
     { id: 'setup', label: 'Guia de Setup no PC' },
     { id: 'pitfalls', label: 'Armadilhas Comuns' },
@@ -177,6 +188,17 @@ export function TrackDetailPage() {
                 {stats.challengesPassed} aprovados
               </span>
             </div>
+            {typeof stats.exercisesCount === 'number' && (
+              <>
+                <div className="h-8 w-px bg-slate-200" />
+                <div>
+                  <span className="block text-slate-500">Exercícios</span>
+                  <span className="text-base font-bold text-brand-700">
+                    {stats.completedExercises ?? stats.completedExercisesCount ?? 0}/{stats.exercisesCount}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -258,6 +280,12 @@ export function TrackDetailPage() {
                           {lesson.estimatedMinutes} min
                         </span>
                         <LessonStatusBadge status={lesson.status} />
+                        {typeof lesson.exercisesCount === 'number' && lesson.exercisesCount > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                            <ListChecks className="h-3 w-3" />
+                            {lesson.completedExercisesCount ?? 0}/{lesson.exercisesCount} exercícios
+                          </span>
+                        )}
                         {lesson.challengePassed && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
                             <Trophy className="h-3 w-3" />
@@ -280,6 +308,66 @@ export function TrackDetailPage() {
               </ul>
             </div>
           ))}
+        </section>
+      )}
+
+      {activeTab === 'projects' && (
+        <section className="space-y-4" aria-label="Projetos práticos da trilha">
+          {projects.length === 0 ? (
+            <div className="card p-6 text-sm text-slate-500">
+              Nenhum projeto cadastrado para esta trilha ainda.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {projects.map((proj) => (
+                <article
+                  key={proj.id}
+                  className="card flex flex-col justify-between p-5 space-y-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <LevelBadge level={proj.difficulty} />
+                      <LessonStatusBadge status={proj.status ?? 'nao_iniciado'} />
+                    </div>
+                    <h2 className="text-base font-bold text-slate-900">{proj.title}</h2>
+                    <p className="text-xs leading-relaxed text-slate-600">{proj.tagline}</p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {proj.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                    <div className="flex items-center gap-3 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" />
+                        {proj.estimatedHours}h
+                      </span>
+                      {typeof proj.stepsCount === 'number' && (
+                        <span>
+                          {proj.completedStepsCount ?? 0}/{proj.stepsCount} passos
+                        </span>
+                      )}
+                    </div>
+                    <Link
+                      to={`/trilhas/${track.slug}/projetos/${proj.id}`}
+                      className="btn btn-primary btn-sm"
+                    >
+                      <FolderGit2 className="h-3.5 w-3.5" />
+                      Abrir Estúdio
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -368,6 +456,30 @@ export function TrackDetailPage() {
                 </div>
               ))}
             </div>
+
+            {track.overview.officialReferences &&
+              track.overview.officialReferences.length > 0 && (
+                <div className="border-t border-slate-100 pt-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    Referências Oficiais Verificadas
+                  </h3>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {track.overview.officialReferences.map((ref, idx) => (
+                      <li key={idx}>
+                        <a
+                          href={ref.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:underline"
+                        >
+                          {ref.title}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
           </div>
 
           {track.roadmap.length > 0 && (
@@ -515,7 +627,9 @@ export function TrackDetailPage() {
           <div className="space-y-5">
             <h2 className="text-lg font-bold text-slate-900">Cheatsheet Rápido</h2>
             {filteredCheatsheet.length === 0 ? (
-              <p className="text-sm text-slate-500">Nenhum item de cheatsheet encontrado para o filtro.</p>
+              <p className="text-sm text-slate-500">
+                Nenhum item de cheatsheet encontrado para o filtro.
+              </p>
             ) : (
               filteredCheatsheet.map((cat, idx) => (
                 <div key={idx} className="card p-5 space-y-3">

@@ -17,6 +17,15 @@ interface ModeTemplate {
 }
 
 const MODE_TEMPLATES: Record<PracticeMode, ModeTemplate> = {
+  'web-html-css': {
+    mode: 'web-html-css',
+    label: 'HTML5 & CSS3 (Web)',
+    trackSlug: 'html-css',
+    filename: 'index.html',
+    html: `<main class="card-demo">\n  <h1>HTML5 Semântico & CSS Grid</h1>\n  <p>Edite o HTML e o CSS ao lado para testar layouts modernos.</p>\n</main>`,
+    css: `.card-demo {\n  display: grid;\n  gap: 8px;\n  padding: 16px;\n  border-radius: 12px;\n  background: linear-gradient(135deg, #eef2ff, #ecfeff);\n  color: #1e293b;\n}`,
+    code: '',
+  },
   'web-js': {
     mode: 'web-js',
     label: 'JavaScript (Web)',
@@ -58,7 +67,7 @@ const MODE_TEMPLATES: Record<PracticeMode, ModeTemplate> = {
 };
 
 export function PlaygroundPage() {
-  const [selectedMode, setSelectedMode] = useState<PracticeMode>('web-js');
+  const [selectedMode, setSelectedMode] = useState<PracticeMode>('web-html-css');
   const [activeSnippet, setActiveSnippet] = useState<SavedSnippet | null>(null);
   const [snippets, setSnippets] = useState<SavedSnippet[]>([]);
   const [filterTrack, setFilterTrack] = useState<TrackSlug | ''>('');
@@ -145,6 +154,11 @@ export function PlaygroundPage() {
     await loadSnippets();
   }
 
+  const isWebMode =
+    selectedMode === 'web-html-css' ||
+    selectedMode === 'web-js' ||
+    selectedMode === 'web-ts';
+
   return (
     <div className="space-y-6">
       <section className="card p-5">
@@ -157,7 +171,7 @@ export function PlaygroundPage() {
               </h1>
             </div>
             <p className="mt-1 text-xs text-slate-600">
-              Experimente códigos em JS/TS no navegador ou gere scripts locais para Node.js e PHP, salvando seus favoritos no SQLite.
+              Experimente códigos em HTML/CSS/JS/TS no navegador ou gere scripts locais para Node.js e PHP, salvando seus favoritos no SQLite.
             </p>
           </div>
 
@@ -207,6 +221,7 @@ export function PlaygroundPage() {
                 className="input text-xs"
               >
                 <option value="">Todas as trilhas</option>
+                <option value="html-css">HTML5 & CSS3</option>
                 <option value="javascript">JavaScript</option>
                 <option value="typescript">TypeScript</option>
                 <option value="nodejs">Node.js</option>
@@ -284,10 +299,10 @@ export function PlaygroundPage() {
 
         {/* Active Studio */}
         <section className="lg:col-span-8">
-          {selectedMode === 'web-js' || selectedMode === 'web-ts' ? (
+          {isWebMode ? (
             <WebPlaygroundStudio
               key={`${selectedMode}-${activeSnippet?.id ?? 'template'}`}
-              mode={selectedMode}
+              mode={selectedMode as 'web-html-css' | 'web-js' | 'web-ts'}
               trackSlug={template.trackSlug}
               title={currentTitle}
               filename={template.filename}
@@ -299,7 +314,7 @@ export function PlaygroundPage() {
           ) : (
             <LocalLabStudio
               key={`${selectedMode}-${activeSnippet?.id ?? 'template'}`}
-              mode={selectedMode}
+              mode={selectedMode as 'local-node' | 'local-php'}
               trackSlug={template.trackSlug}
               title={currentTitle}
               filename={template.filename}

@@ -12,6 +12,14 @@ const TYPE_META: Record<
     label: 'Aula',
     badgeClass: 'bg-brand-100 text-brand-800',
   },
+  exercise: {
+    label: 'Exercício',
+    badgeClass: 'bg-purple-100 text-purple-800',
+  },
+  project: {
+    label: 'Projeto',
+    badgeClass: 'bg-sky-100 text-sky-800',
+  },
   cheatsheet: {
     label: 'Cheatsheet',
     badgeClass: 'bg-indigo-100 text-indigo-800',
@@ -88,6 +96,12 @@ export function SearchPage() {
     if (item.type === 'lesson' && item.lessonId) {
       return `/trilhas/${item.trackSlug}/aulas/${item.lessonId}`;
     }
+    if (item.type === 'exercise' && item.lessonId) {
+      return `/trilhas/${item.trackSlug}/aulas/${item.lessonId}?tab=exercises`;
+    }
+    if (item.type === 'project' && item.projectId) {
+      return `/trilhas/${item.trackSlug}/projetos/${item.projectId}`;
+    }
     const tab = TYPE_META[item.type].tab;
     return tab ? `/trilhas/${item.trackSlug}?tab=${tab}` : `/trilhas/${item.trackSlug}`;
   }
@@ -98,7 +112,7 @@ export function SearchPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">Busca Global no Hubschool</h1>
           <p className="mt-1 text-xs text-slate-600">
-            Pesquise por aulas, cheatsheets, armadilhas comuns e termos do glossário em todas as trilhas.
+            Pesquise por aulas, exercícios, projetos, cheatsheets, armadilhas comuns e termos do glossário em todas as trilhas.
           </p>
         </div>
 
@@ -109,7 +123,7 @@ export function SearchPage() {
               type="search"
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
-              placeholder="Ex.: event loop, strict_types, generics, pdo..."
+              placeholder="Ex.: grid, event loop, strict_types, generics, pdo..."
               aria-label="Termo de busca"
               className="input pl-9"
               required
@@ -123,6 +137,7 @@ export function SearchPage() {
             className="input sm:w-48"
           >
             <option value="">Todas as trilhas</option>
+            <option value="html-css">HTML5 & CSS3</option>
             <option value="javascript">JavaScript</option>
             <option value="typescript">TypeScript</option>
             <option value="nodejs">Node.js</option>
@@ -163,7 +178,7 @@ export function SearchPage() {
           ) : (
             <ul className="space-y-3">
               {results.map((item, idx) => {
-                const meta = TYPE_META[item.type];
+                const meta = TYPE_META[item.type] ?? TYPE_META.lesson;
                 return (
                   <li key={`${item.trackSlug}-${item.type}-${idx}`} className="card p-4">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
