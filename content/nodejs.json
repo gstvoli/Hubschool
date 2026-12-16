@@ -4,7 +4,7 @@
   "tagline": "Runtime JavaScript multiplataforma com V8, libuv, I/O não-bloqueante e APIs nativas modernas para backend e CLI.",
   "versionFocus": "Node.js 22–26",
   "executionMode": "local-lab",
-  "recommendedOrder": 3,
+  "recommendedOrder": 4,
   "overview": {
     "summary": "Node.js é um runtime JavaScript open-source e multiplataforma que executa código JS fora do navegador. Projetado em torno de I/O assíncrono orientado a eventos, destaca-se na construção de APIs REST/GraphQL, serviços em tempo real, ferramentas de linha de comando (CLI) e automações locais com alto throughput e baixo consumo de memória por conexão.",
     "howItWorks": "Por baixo dos panos, o Node.js une dois pilares em C/C++: o motor **V8** (do Chromium), que compila JavaScript diretamente para código de máquina via interpretador Ignition e compiladores JIT (Maglev/TurboFan), e a biblioteca **libuv**, responsável pelo **Event Loop**, abstração assíncrona de rede do sistema operacional (epoll no Linux, kqueue no macOS, IOCP no Windows) e por um **Thread Pool** padrão de 4 threads (`UV_THREADPOOL_SIZE`) usado para operações sem suporte assíncrono uniforme no kernel, como sistema de arquivos (`fs`), `dns.lookup`, `crypto` e `zlib`.\n\nA cada volta do **Event Loop**, a `libuv` percorre fases bem definidas: **timers** (`setTimeout`/`setInterval` vencidos), **pending callbacks** (callbacks adiados de sistema), **idle/prepare** (uso interno), **poll** (aguarda e despacha eventos de I/O de rede/disco), **check** (`setImmediate`) e **close callbacks** (`socket.on(\"close\")`). Entre callbacks e transições de fase, o Node drena primeiro a fila de `process.nextTick` e em seguida a fila de **Microtasks** (`Promise.then/catch/finally` e `queueMicrotask`).\n\nEsse modelo de **I/O não-bloqueante em thread única** permite atender milhares de requisições concorrentes sem criar uma thread por cliente; porém, tarefas pesadas de CPU (processamento de imagem, criptografia intensa ou loops gigantes) bloqueiam a thread principal e exigem isolamento em **Worker Threads** (`node:worker_threads`). No sistema de módulos, o Node suporta o legado **CommonJS** (`require`/`module.exports`, carregamento síncrono) e o padrão moderno **ECMAScript Modules (ESM)** (`import`/`export` em arquivos `.mjs` ou com `\"type\": \"module\"` no `package.json`, suportando top-level `await` e `import.meta.dirname`).\n\nNas versões **Node.js 22–26**, o runtime incorporou nativamente recursos que antes exigiam pacotes externos: cliente HTTP **`fetch`** (baseado no Undici), hot-reload com **`node --watch`**, carregamento nativo de variáveis via **`node --env-file=.env`**, executor de testes **`node:test`** com **`node:assert/strict`**, banco relacional embutido **`node:sqlite`** (`DatabaseSync`) e suporte experimental/nativo de remoção de tipos TypeScript. O gerenciamento de pacotes é feito pelo **npm** (com `package.json` e `package-lock.json`), seguindo **SemVer** (`MAJOR.MINOR.PATCH`, com faixas `^` para minor e `~` para patch).",
@@ -61,7 +61,29 @@
           "description": "Empacotamento determinístico em contêineres e gerenciamento de processos em produção."
         }
       ]
-    }
+    },
+    "officialReferences": [
+      {
+        "title": "Node.js Latest API Reference",
+        "url": "https://nodejs.org/docs/latest/api/"
+      },
+      {
+        "title": "Node.js Learn — Event Loop, Timers & nextTick",
+        "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+      },
+      {
+        "title": "libuv Design Overview",
+        "url": "https://docs.libuv.org/en/v1.x/design.html"
+      },
+      {
+        "title": "OWASP Node.js Security Cheat Sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html"
+      },
+      {
+        "title": "Node.js API — SQLite (node:sqlite)",
+        "url": "https://nodejs.org/docs/latest/api/sqlite.html"
+      }
+    ]
   },
   "roadmap": [
     {
@@ -344,7 +366,7 @@
             "Inspecionar versão do runtime, plataforma, argumentos CLI (process.argv) e variáveis de ambiente",
             "Aplicar valores padrão seguros e definir process.exitCode sem interromper I/O pendente"
           ],
-          "contentMarkdown": "## O que acontece quando você executa `node arquivo.mjs`\n\nAo iniciar um script no Node.js, o binário inicializa o **motor V8**, a **libuv** e os bindings nativos da API padrão. A extensão **`.mjs`** instrui o runtime a tratar o arquivo estritamente como **ECMAScript Module (ESM)**, independentemente da configuração do `package.json`.\n\n### Prefixo `node:` para módulos internos\n\nDesde o Node 16+, a prática recomendada é sempre usar o prefixo **`node:`** ao importar APIs embutidas (`node:process`, `node:fs/promises`, `node:path`). Isso evita colisão caso algum pacote malicioso no npm tente publicar um pacote chamado `fs` ou `process`, além de deixar explícita a origem nativa:\n\n```js\nimport { argv, env, version, platform } from 'node:process';\n```\n\n### Lendo argumentos CLI e variáveis de ambiente\n\n| Propriedade | Conteúdo | Exemplo prático |\n| :--- | :--- | :--- |\n| `process.argv` | Array com `[binárioNode, caminhoScript, ...args]` | `process.argv.slice(2)` pega só os argumentos do usuário |\n| `process.env` | Objeto com variáveis de ambiente do processo | `process.env.APP_ENV ?? 'development'` |\n| `process.version` | Versão exata do Node.js | `v24.x.x` |\n| `process.exitCode` | Código de saída ao encerrar naturalmente (`0` = sucesso) | `process.exitCode = 1` |\n\n> **Dica de boas práticas:** Prefira `process.exitCode = 1` em vez de `process.exit(1)` sempre que houver logs ou streams sendo gravados, pois `process.exit()` encerra imediatamente antes do flush de buffers.",
+          "contentMarkdown": "## O que acontece quando você executa `node arquivo.mjs`\n\nAo iniciar um script no Node.js, o binário inicializa o **motor V8** (compilação Ignition + Maglev/TurboFan), o **event loop da `libuv`** e os bindings C++ nativos. A extensão **`.mjs`** instrui o carregador ESM (*ECMAScript Modules*) a tratar o arquivo estritamente como módulo ES, independentemente do campo `\"type\"` no `package.json`.\n\n### ESM vs CommonJS: diferenças críticas em produção\n\n| Característica | ES Modules (`.mjs` / `\"type\": \"module\"`) | CommonJS (`.cjs` / padrão legado) |\n| :--- | :--- | :--- |\n| Sintaxe | `import` / `export` (estático + `import()` dinâmico) | `require()` / `module.exports` (síncrono) |\n| Top-level `await` | Suportado nativamente | Não suportado |\n| Metadados de caminho | `import.meta.dirname`, `import.meta.filename`, `import.meta.url` | `__dirname`, `__filename` |\n| Extensão em imports relativos | Obrigatória (`./utils.mjs`) | Opcional (`./utils`) |\n\n### Prefixo `node:` para módulos internos\n\nA especificação oficial do Node.js recomenda sempre usar o prefixo **`node:`** ao importar APIs embutidas (`node:process`, `node:fs/promises`, `node:path`). Isso previne sequestro de nome caso um pacote externo malicioso seja instalado em `node_modules` e acelera a resolução do loader.\n\n```js\nimport { argv, env, version, platform, exitCode } from 'node:process';\n```\n\n### Lendo argumentos CLI, ambiente e `process.exitCode`\n\n- `process.argv`: índice `0` é o executável `node`, índice `1` é o caminho do script, e **`process.argv.slice(2)`** retorna os argumentos reais passados pelo usuário.\n- `process.env`: todas as chaves são **strings ou `undefined`**. Cuidado: `PORT=0` ou `DEBUG=false` chegam como strings não-vazias (`\"0\"`, `\"false\"`), que são *truthy* em `if (env.DEBUG)`! Sempre valide explicitamente.\n- `process.exitCode = 1`: sinaliza erro ao sistema operacional permitindo que streams (`stdout`/`stderr`) terminem o flush naturalmente, evitando perda de logs causada por `process.exit(1)` abrupto.",
           "keyTakeaways": [
             "Arquivos .mjs habilitam ESM nativamente sem precisar alterar o package.json.",
             "Sempre utilize o prefixo node: ao importar módulos nativos como node:process.",
@@ -414,7 +436,271 @@
                 "Se `node` não for encontrado, reabra o terminal após instalar o Node.js para atualizar o PATH."
               ]
             }
-          }
+          },
+          "references": [
+            {
+              "title": "Node.js API — ECMAScript Modules (ESM)",
+              "url": "https://nodejs.org/docs/latest/api/esm.html"
+            },
+            {
+              "title": "Node.js API — Process",
+              "url": "https://nodejs.org/docs/latest/api/process.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m1-01-ex01",
+              "number": 1,
+              "title": "Importar módulos nativos com prefixo node:",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Importe `version` e `platform` de `node:process` usando sintaxe ESM e imprima ambos no console.",
+              "hint": "Use `import { version, platform } from 'node:process';`.",
+              "starterFiles": {
+                "code": "// TODO: importar version e platform de node:process\nconsole.log('TODO');\n"
+              },
+              "solutionCode": "import { version, platform } from 'node:process';\nconsole.log(version, platform);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa prefixo node:process",
+                  "type": "code-includes",
+                  "target": "node:process"
+                },
+                {
+                  "id": "c2",
+                  "description": "Importa version e platform",
+                  "type": "code-regex",
+                  "target": "import\\s*\\{[^}]*version[^}]*platform[^}]*\\}"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-01-ex02",
+              "number": 2,
+              "title": "Extrair argumentos reais do CLI",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie uma função `getUserFlags(argvList)` que receba um array no formato de `process.argv` e retorne apenas os argumentos do usuário.",
+              "hint": "Os dois primeiros elementos são o executável e o caminho do arquivo.",
+              "starterFiles": {
+                "code": "export function getUserFlags(argvList) {\n  return [];\n}\nconsole.log(getUserFlags(['node', 'app.mjs', '--port=3001']));\n"
+              },
+              "solutionCode": "export function getUserFlags(argvList) {\n  return argvList.slice(2);\n}\nconsole.log(getUserFlags(['node', 'app.mjs', '--port=3001']));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa .slice(2) sobre argvList",
+                  "type": "code-includes",
+                  "target": ".slice(2)"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-01-ex03",
+              "number": 3,
+              "title": "Valor padrão seguro para variáveis de ambiente",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Leia `env.HOST` com fallback para `'127.0.0.1'` usando nullish coalescing (`??`) e valide `env.PORT` convertendo para número com fallback `3001`.",
+              "hint": "Use `Number(env.PORT ?? 3001)`.",
+              "starterFiles": {
+                "code": "import { env } from 'node:process';\nconst host = 'TODO';\nconst port = 0;\nconsole.log({ host, port });\n"
+              },
+              "solutionCode": "import { env } from 'node:process';\nconst host = env.HOST ?? '127.0.0.1';\nconst port = Number(env.PORT ?? 3001);\nconsole.log({ host, port });\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa env.HOST ??",
+                  "type": "code-regex",
+                  "target": "env\\.HOST\\s*\\?\\?"
+                },
+                {
+                  "id": "c2",
+                  "description": "Converte porta com Number(",
+                  "type": "code-includes",
+                  "target": "Number(env.PORT"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-01-ex04",
+              "number": 4,
+              "title": "Parsear booleano de variável de ambiente",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Implemente `isDebugEnabled(rawValue)` que retorne `true` apenas quando `rawValue` for exatamente `'true'` ou `'1'` (ignorando `\"false\"`).",
+              "hint": "Compare explicitamente com === 'true' || === '1'.",
+              "starterFiles": {
+                "code": "export function isDebugEnabled(rawValue) {\n  return Boolean(rawValue);\n}\nconsole.log(isDebugEnabled('false'), isDebugEnabled('true'));\n"
+              },
+              "solutionCode": "export function isDebugEnabled(rawValue) {\n  return rawValue === 'true' || rawValue === '1';\n}\nconsole.log(isDebugEnabled('false'), isDebugEnabled('true'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Compara estritamente com \"true\"",
+                  "type": "code-regex",
+                  "target": "===\\s*['\"]true['\"]"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-01-ex05",
+              "number": 5,
+              "title": "Sinalizar falha via process.exitCode",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Verifique se `args.length === 0`; caso verdadeiro, imprima erro em `console.error` e defina `process.exitCode = 1` (sem chamar `process.exit`).",
+              "hint": "Importe `process` de `node:process` e atribua `process.exitCode = 1`.",
+              "starterFiles": {
+                "code": "import process from 'node:process';\nconst args = [];\n// TODO: se vazio, registrar erro e definir exitCode = 1\n"
+              },
+              "solutionCode": "import process from 'node:process';\nconst args = [];\nif (args.length === 0) {\n  console.error('Uso: node cli.mjs <comando>');\n  process.exitCode = 1;\n}\nprocess.exitCode = 0;\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define process.exitCode = 1",
+                  "type": "code-includes",
+                  "target": "process.exitCode = 1"
+                },
+                {
+                  "id": "c2",
+                  "description": "Usa console.error para stderr",
+                  "type": "code-includes",
+                  "target": "console.error("
+                }
+              ]
+            },
+            {
+              "id": "node-m1-01-ex06",
+              "number": 6,
+              "title": "Resolver caminho relativo ao arquivo ESM atual",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Use `import.meta.dirname` e `join` de `node:path` para montar o caminho do arquivo `config.json` na mesma pasta do módulo.",
+              "hint": "Em Node 20.11+, `import.meta.dirname` substitui `__dirname`.",
+              "starterFiles": {
+                "code": "import { join } from 'node:path';\nconst configPath = 'TODO';\nconsole.log(configPath);\n"
+              },
+              "solutionCode": "import { join } from 'node:path';\nconst configPath = join(import.meta.dirname, 'config.json');\nconsole.log(configPath);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa import.meta.dirname",
+                  "type": "code-includes",
+                  "target": "import.meta.dirname"
+                },
+                {
+                  "id": "c2",
+                  "description": "Combina com join(..., \"config.json\")",
+                  "type": "code-regex",
+                  "target": "join\\(\\s*import\\.meta\\.dirname"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-01-ex07",
+              "number": 7,
+              "title": "Por que usar o prefixo node: nos imports?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual a principal vantagem de segurança e resolução ao escrever `import fs from 'node:fs/promises'` em vez de `'fs/promises'`?",
+              "hint": "Pense em pacotes npm com o mesmo nome de módulos internos.",
+              "options": [
+                "Força o carregador a resolver exclusivamente o módulo embutido do runtime, evitando colisão com node_modules",
+                "Habilita execução paralela automática em todas as CPUs",
+                "Converte automaticamente código CommonJS em TypeScript",
+                "Desativa a verificação de permissões do sistema operacional"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "O esquema `node:` garante que o loader ignore `node_modules` e carregue diretamente o módulo built-in do Node.js."
+            },
+            {
+              "id": "node-m1-01-ex08",
+              "number": 8,
+              "title": "Conteúdo dos primeiros índices de process.argv",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Ao rodar `node app.mjs --env=prod`, o que contém `process.argv[0]` e `process.argv[1]`?",
+              "hint": "Os argumentos do usuário começam apenas no índice 2.",
+              "options": [
+                "O caminho do binário node e o caminho absoluto do script app.mjs",
+                "A string \"--env=prod\" e undefined",
+                "O nome do pacote no package.json e a versão do Node",
+                "O diretório atual (cwd) e o sistema operacional"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Sempre `argv[0]` aponta para o executável Node e `argv[1]` para o arquivo JS principal executado."
+            },
+            {
+              "id": "node-m1-01-ex09",
+              "number": 9,
+              "title": "Armadilha de booleanos em process.env",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Se um arquivo `.env` definir `ENABLE_CACHE=false`, qual será o resultado de `Boolean(process.env.ENABLE_CACHE)` em JavaScript?",
+              "hint": "Qual o tipo de todos os valores em process.env?",
+              "options": [
+                "true, pois \"false\" é uma string não-vazia em JavaScript",
+                "false, porque o Node converte automaticamente strings booleanas",
+                "undefined, pois false não é serializado no ambiente",
+                "Lança TypeError em modo strict"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Todas as variáveis de ambiente chegam como strings; qualquer string não-vazia (incluindo \"false\" ou \"0\") é truthy."
+            },
+            {
+              "id": "node-m1-01-ex10",
+              "number": 10,
+              "title": "process.exitCode vs process.exit()",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que `process.exitCode = 1` é preferível a `process.exit(1)` em scripts CLI que gravam logs ou arquivos?",
+              "hint": "Considere o que acontece com buffers de saída ainda não drenados.",
+              "options": [
+                "Permite que o Event Loop termine o flush de stdout/stderr e feche handles antes de encerrar com código 1",
+                "Reinicia o processo automaticamente como --watch",
+                "Ignora exceções não tratadas para o programa não falhar",
+                "Grava o stack trace automaticamente em um arquivo .log"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Chamar `process.exit()` encerra o processo imediatamente e pode truncar buffers assíncronos de saída."
+            },
+            {
+              "id": "node-m1-01-ex11",
+              "number": 11,
+              "title": "Disponibilidade de __dirname em ESM",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Em um arquivo `.mjs` moderno (Node 22+), o que acontece ao acessar diretamente a variável global `__dirname`?",
+              "hint": "__dirname e __filename são injetados pelo wrapper do CommonJS.",
+              "options": [
+                "ReferenceError: __dirname is not defined; deve-se usar import.meta.dirname",
+                "Retorna a pasta raiz do sistema operacional",
+                "Retorna exatamente o mesmo valor sem precisar de import.meta",
+                "Retorna uma Promise com o caminho do diretório"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "ESM não usa o wrapper de função do CommonJS; o equivalente nativo moderno é `import.meta.dirname`."
+            },
+            {
+              "id": "node-m1-01-ex12",
+              "number": 12,
+              "title": "Extensões explícitas em imports ESM relativos",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Ao importar um arquivo local em ESM nativo do Node.js, qual forma é válida sem flags extras?",
+              "hint": "O algoritmo de resolução ESM exige o nome completo do arquivo.",
+              "options": [
+                "import { sum } from './math.mjs'",
+                "import { sum } from './math'",
+                "require('./math.mjs') sem configurar CJS",
+                "import { sum } from 'math.mjs' sem ./"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Imports relativos em ESM nativo no Node.js exigem extensão explícita (`.mjs` ou `.js`)."
+            }
+          ]
         },
         {
           "id": "node-m1-02-env-watch-event-loop",
@@ -426,7 +712,7 @@
             "Evitar loops síncronos que travam a fase de poll do Event Loop",
             "Utilizar --env-file e --watch no fluxo de desenvolvimento local"
           ],
-          "contentMarkdown": "## Como o Event Loop decide o que executa primeiro\n\nUm erro comum de quem vem de linguagens multi-thread é assumir que `setTimeout(fn, 0)` roda \"imediatamente\". Na realidade, o Node.js segue uma hierarquia rígida de filas:\n\n1. **Código síncrono atual** (Call Stack até esvaziar).\n2. **Fila `process.nextTick`** (drenada antes de qualquer microtask ou fase da libuv — cuidado: recursão em `nextTick` causa *starvation* de I/O!).\n3. **Microtasks** (`Promise.then`, `queueMicrotask`).\n4. **Fases da `libuv`**: **Timers** (`setTimeout`/`setInterval`), **Poll** (I/O) e **Check** (`setImmediate`).\n\n### `setTimeout(..., 0)` vs `setImmediate(...)`\n\nNo escopo principal (*top-level*), a ordem entre `setTimeout(fn, 0)` e `setImmediate(fn)` pode variar conforme o tempo de inicialização do timer pelo sistema operacional. Porém, **dentro de um callback de I/O** (fase *poll*), o próximo passo imediato do loop é sempre a fase *check*, garantindo que **`setImmediate` execute antes de `setTimeout(..., 0)`**.\n\n```js\nimport { readFile } from 'node:fs/promises';\n// Após um evento de I/O, setImmediate precede timers 0ms.\n```\n\n### Flags modernas de produtividade\n\n- `node --env-file=.env app.mjs`: injeta variáveis de um arquivo `.env` sem instalar `dotenv`.\n- `node --watch app.mjs`: reinicia automaticamente ao salvar qualquer arquivo importado.",
+          "contentMarkdown": "## Como o Event Loop da `libuv` orquestra a concorrência\n\nSegundo a documentação oficial da **`libuv`** e do **Node.js**, cada iteração (*tick*) do Event Loop percorre 6 fases em sequência determinística:\n\n1. **`timers`**: executa callbacks de `setTimeout` e `setInterval` cujo tempo mínimo já venceu.\n2. **`pending callbacks`**: executa callbacks de I/O adiados do ciclo anterior (ex.: certos erros TCP).\n3. **`idle, prepare`**: preparação interna da `libuv`.\n4. **`poll`**: busca novos eventos de I/O no kernel (`epoll`/`kqueue`/`IOCP`) e executa seus callbacks; pode bloquear aguardando I/O se não houver timers ou `setImmediate` pendentes.\n5. **`check`**: executa callbacks agendados com **`setImmediate()`** logo após o fim da fase `poll`.\n6. **`close callbacks`**: executa eventos de encerramento como `socket.on('close', ...)`.\n\n### `process.nextTick` vs Microtasks (`Promise.then`) vs `setImmediate`\n\nNem `process.nextTick` nem `Promise.then` fazem parte das fases da `libuv`. Ambos formam filas especiais drenadas **imediatamente após a operação síncrona atual**, antes do loop avançar para a próxima fase:\n\n- **1º:** Fila **`nextTickQueue`** (`process.nextTick`). Atenção: recursão infinita em `process.nextTick` causa **I/O starvation** (o loop nunca chega na fase `poll`!).\n- **2º:** Fila de **Microtasks** (`Promise.then`, `await`, `queueMicrotask`).\n- **3º:** Próxima fase do Event Loop (`check` -> `setImmediate` após I/O, ou `timers` -> `setTimeout`).\n\n> **Detalhe sutil de ESM:** O módulo ESM principal roda dentro de uma reação de Promise do carregador V8; portanto, dentro de um callback da fase `poll` (como `fs.readFile`), a transição de C++ para JS drena `nextTick` estritamente antes das microtasks de `Promise`.\n\n### Thread Pool (`UV_THREADPOOL_SIZE`) e Flags Produtivas\n\nOperações sem I/O não-bloqueante uniforme no SO (`fs`, `dns.lookup`, `crypto.pbkdf2`, `zlib`) usam o Thread Pool global (padrão 4 threads, ajustável até 1024 via `UV_THREADPOOL_SIZE`). Para desenvolvimento local, use `node --env-file=.env --watch app.mjs`.",
           "keyTakeaways": [
             "Código síncrono sempre termina antes de qualquer callback assíncrono.",
             "process.nextTick tem prioridade sobre Promise.resolve().then().",
@@ -486,7 +772,253 @@
                 "Em Node < 20.11, `import.meta.filename` é undefined; use `new URL(import.meta.url)` como alternativa."
               ]
             }
-          }
+          },
+          "references": [
+            {
+              "title": "Node.js Learn — Event Loop, Timers, and process.nextTick()",
+              "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+            },
+            {
+              "title": "libuv Design Overview — Event Loop & Thread Pool",
+              "url": "https://docs.libuv.org/en/v1.x/design.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m1-02-ex01",
+              "number": 1,
+              "title": "Agendar microtask com queueMicrotask",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Registre `sync` antes e depois de agendar `micro` com `queueMicrotask`, imprimindo o array `steps`.",
+              "hint": "queueMicrotask(() => ...) roda depois que o código síncrono termina.",
+              "starterFiles": {
+                "code": "const steps = [];\n// TODO: agendar microtask\nsteps.push('sync-1');\nsteps.push('sync-2');\nsetTimeout(() => console.log(steps), 0);\n"
+              },
+              "solutionCode": "const steps = [];\nqueueMicrotask(() => steps.push('micro'));\nsteps.push('sync-1');\nsteps.push('sync-2');\nsetTimeout(() => console.log(steps), 0);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa queueMicrotask nativo",
+                  "type": "code-includes",
+                  "target": "queueMicrotask("
+                }
+              ]
+            },
+            {
+              "id": "node-m1-02-ex02",
+              "number": 2,
+              "title": "Garantir setImmediate antes de setTimeout(0) em I/O",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Dentro do callback de `readFile(import.meta.filename, ...)`, agende `setTimeout(..., 0)` e `setImmediate(...)` para observar `check` antes de `timers`.",
+              "hint": "Importe `readFile` de `node:fs` (API baseada em callback).",
+              "starterFiles": {
+                "code": "import { readFile } from 'node:fs';\nreadFile(import.meta.filename, () => {\n  // TODO: agendar setTimeout e setImmediate\n});\n"
+              },
+              "solutionCode": "import { readFile } from 'node:fs';\nreadFile(import.meta.filename, () => {\n  setTimeout(() => console.log('timer'), 0);\n  setImmediate(() => console.log('immediate'));\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa setImmediate",
+                  "type": "code-includes",
+                  "target": "setImmediate("
+                },
+                {
+                  "id": "c2",
+                  "description": "Usa setTimeout(..., 0)",
+                  "type": "code-regex",
+                  "target": "setTimeout\\([\\s\\S]*?,\\s*0\\)"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-02-ex03",
+              "number": 3,
+              "title": "Evitar bloqueio de CPU cedendo turno com setImmediate",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Implemente `yieldToEventLoop()` retornando uma `Promise` resolvida dentro de `setImmediate`, permitindo que o Event Loop processe I/O entre lotes pesados.",
+              "hint": "new Promise((resolve) => setImmediate(resolve)).",
+              "starterFiles": {
+                "code": "export function yieldToEventLoop() {\n  return Promise.resolve();\n}\nawait yieldToEventLoop();\nconsole.log('turno cedido');\n"
+              },
+              "solutionCode": "export function yieldToEventLoop() {\n  return new Promise((resolve) => setImmediate(resolve));\n}\nawait yieldToEventLoop();\nconsole.log('turno cedido');\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Envolve setImmediate em Promise",
+                  "type": "code-regex",
+                  "target": "new\\s+Promise\\([\\s\\S]*?setImmediate"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-02-ex04",
+              "number": 4,
+              "title": "Cancelar timer pendente com clearTimeout e AbortSignal",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Agende um `setTimeout` de 5000 ms que não deve rodar e cancele-o com `clearTimeout` para o processo Node encerrar imediatamente.",
+              "hint": "Guarde o retorno de setTimeout em `const timer = ...` e passe para `clearTimeout(timer)`.",
+              "starterFiles": {
+                "code": "const timer = setTimeout(() => console.log('nunca'), 5000);\n// TODO: cancelar timer\nconsole.log('encerrando limpo');\n"
+              },
+              "solutionCode": "const timer = setTimeout(() => console.log('nunca'), 5000);\nclearTimeout(timer);\nconsole.log('encerrando limpo');\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Cancela timer com clearTimeout",
+                  "type": "code-includes",
+                  "target": "clearTimeout("
+                }
+              ]
+            },
+            {
+              "id": "node-m1-02-ex05",
+              "number": 5,
+              "title": "Executar Promises em paralelo com Promise.all",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Use `Promise.all` para aguardar duas tarefas assíncronas simuladas simultaneamente e somar seus resultados.",
+              "hint": "const [a, b] = await Promise.all([...]).",
+              "starterFiles": {
+                "code": "const task = (v) => Promise.resolve(v);\n// TODO: aguardar task(10) e task(25) com Promise.all\nconsole.log(0);\n"
+              },
+              "solutionCode": "const task = (v) => Promise.resolve(v);\nconst [a, b] = await Promise.all([task(10), task(25)]);\nconsole.log(a + b);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa Promise.all com await",
+                  "type": "code-regex",
+                  "target": "await\\s+Promise\\.all\\s*\\("
+                }
+              ]
+            },
+            {
+              "id": "node-m1-02-ex06",
+              "number": 6,
+              "title": "Desreferenciar timer periódico com timer.unref()",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie um `setInterval` de heartbeat e chame `.unref()` para que ele não impeça o processo Node de encerrar quando não houver mais trabalho.",
+              "hint": "O método .unref() do Timeout permite saída natural do Event Loop.",
+              "starterFiles": {
+                "code": "const heartbeat = setInterval(() => {}, 10000);\n// TODO: chamar unref() no heartbeat\nconsole.log('processo livre para sair');\n"
+              },
+              "solutionCode": "const heartbeat = setInterval(() => {}, 10000);\nheartbeat.unref();\nconsole.log('processo livre para sair');\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Chama .unref() no timer",
+                  "type": "code-includes",
+                  "target": ".unref()"
+                }
+              ]
+            },
+            {
+              "id": "node-m1-02-ex07",
+              "number": 7,
+              "title": "Risco de recursão infinita com process.nextTick",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "O que acontece se uma função chamar a si mesma recursivamente usando `process.nextTick` sem condição de parada?",
+              "hint": "Quando a nextTickQueue é drenada em relação à fase poll?",
+              "options": [
+                "Causa I/O starvation: o Event Loop nunca avança para as fases poll/timers e conexões ficam travadas",
+                "O Node move automaticamente a função para um Worker Thread",
+                "Executa em paralelo com setImmediate sem afetar I/O",
+                "Gera apenas um aviso e continua normalmente na fase check"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "A `nextTickQueue` precisa esvaziar completamente antes do Event Loop avançar para qualquer fase de I/O ou timer."
+            },
+            {
+              "id": "node-m1-02-ex08",
+              "number": 8,
+              "title": "Quais operações usam o Thread Pool da libuv?",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Segundo a arquitetura da `libuv`, qual conjunto de operações é enviado para o Thread Pool (`UV_THREADPOOL_SIZE`)?",
+              "hint": "I/O de rede usa epoll/kqueue/IOCP diretamente no kernel.",
+              "options": [
+                "Operações de arquivo (fs), dns.lookup, crypto intensivo e compressão zlib",
+                "Requisições TCP e servidores node:http exclusivamente",
+                "Apenas timers setTimeout e setInterval",
+                "Parsing de JSON com JSON.parse"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Rede TCP/HTTP usa polling assíncrono direto do SO; operações bloqueantes como `fs` e `dns.lookup` vão para o Thread Pool."
+            },
+            {
+              "id": "node-m1-02-ex09",
+              "number": 9,
+              "title": "Fase responsável por setImmediate()",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Em qual fase do Event Loop da `libuv` os callbacks registrados com `setImmediate()` são executados?",
+              "hint": "Ocorre imediatamente após a fase poll.",
+              "options": [
+                "Fase check",
+                "Fase timers",
+                "Fila nextTickQueue",
+                "Fase close callbacks"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "A fase `check` existe especificamente para executar callbacks de `setImmediate()` após o retorno da fase `poll`."
+            },
+            {
+              "id": "node-m1-02-ex10",
+              "number": 10,
+              "title": "Ordem top-level entre setTimeout(0) e setImmediate",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Quando `setTimeout(fn, 0)` e `setImmediate(fn)` são agendados no escopo principal (fora de um callback de I/O), qual executa primeiro?",
+              "hint": "Depende do tempo de inicialização do timer pelo sistema operacional.",
+              "options": [
+                "É não-determinístico: depende da performance/resolução do timer do SO no momento da inicialização",
+                "setImmediate sempre executa antes no escopo principal",
+                "setTimeout(0) sempre executa antes de código síncrono",
+                "Ambos rodam dentro da fila de Microtasks"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Fora de um ciclo de I/O, a ordem entre `setTimeout(0)` e `setImmediate` varia conforme a latência inicial do timer do processo."
+            },
+            {
+              "id": "node-m1-02-ex11",
+              "number": 11,
+              "title": "Finalidade da flag --env-file",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Para que serve executar `node --env-file=.env server.mjs` no Node.js moderno?",
+              "hint": "Substitui a dependência externa mais comum para leitura de .env.",
+              "options": [
+                "Carrega pares chave=valor do arquivo .env diretamente para process.env antes de iniciar o script",
+                "Criptografa o arquivo .env em disco automaticamente",
+                "Compila TypeScript antes de rodar o código",
+                "Reinicia o servidor quando arquivos mudam"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "O suporte nativo a `--env-file` elimina a necessidade de instalar pacotes externos como `dotenv` para casos padrão."
+            },
+            {
+              "id": "node-m1-02-ex12",
+              "number": 12,
+              "title": "Isolamento de tarefas CPU-bound",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual API nativa do Node.js deve ser usada para executar compressão pesada ou cálculos de CPU intensivos sem travar o Event Loop das requisições HTTP?",
+              "hint": "Permite threads JS isoladas trocando mensagens.",
+              "options": [
+                "node:worker_threads",
+                "process.nextTick",
+                "queueMicrotask",
+                "setImmediate em loop síncrono"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`node:worker_threads` cria threads JS paralelas com seus próprios Event Loops para desafogar a thread principal em tarefas CPU-bound."
+            }
+          ]
         }
       ]
     },
@@ -506,7 +1038,7 @@
             "Resolver caminhos portáveis entre Windows e POSIX usando node:path",
             "Implementar validação estrita contra Path Traversal (../) antes de acessar o disco"
           ],
-          "contentMarkdown": "## Acesso a Disco Assíncrono e Portável\n\nO módulo **`node:fs/promises`** delega operações de disco ao Thread Pool da `libuv` e retorna `Promises`, permitindo que outras conexões HTTP continuem fluindo enquanto o disco responde.\n\nPara evitar problemas entre barras invertidas (`\\` no Windows) e barras normais (`/` no Linux/macOS), nunca concatene caminhos com `+ \"/\" +`. Utilize **`path.join`**, **`path.resolve`** e **`path.sep`**.\n\n### A vulnerabilidade de Path Traversal\n\nImagine uma rota `/download?arquivo=relatorio.txt`. Se um atacante enviar `../../.env` ou `..\\..\\segredo.txt`, um simples `path.join(pastaPublica, nomeArquivo)` permitirá ler arquivos fora da pasta autorizada!\n\n```js\nimport path from 'node:path';\n\nfunction resolveSafePath(baseDir, userInput) {\n  const root = path.resolve(baseDir);\n  const candidate = path.resolve(root, userInput);\n  if (candidate !== root && !candidate.startsWith(root + path.sep)) {\n    throw new Error('Caminho fora do diretório permitido (Path Traversal)');\n  }\n  return candidate;\n}\n```\n\nObserve o detalhe crucial de segurança: concatenar `root + path.sep` impede o falso positivo em diretórios com prefixo parecido, como `/srv/files` versus `/srv/files-secretos`.",
+          "contentMarkdown": "## Acesso a Disco Assíncrono e Prevenção de Path Traversal (OWASP)\n\nO módulo **`node:fs/promises`** expõe operações assíncronas (`readFile`, `writeFile`, `mkdir`, `readdir`, `stat`, `rm`) que delegam I/O de disco ao Thread Pool da `libuv`, evitando congelar outras conexões do servidor.\n\n### Caminhos Portáveis e o Ataque de Path Traversal\n\nSegundo o guia **OWASP Path Traversal Prevention**, concatenar entrada não confiável diretamente em `fs.readFile` permite que um atacante use sequências como `../../.env` ou `%2e%2e/` para escapar do diretório público e ler segredos do servidor.\n\n```js\nimport path from 'node:path';\n\nexport function resolveSafePath(baseDir, userInput) {\n  if (userInput.includes('\\0')) throw new Error('Null byte inválido');\n  const root = path.resolve(baseDir);\n  const target = path.resolve(root, userInput);\n  if (target !== root && !target.startsWith(root + path.sep)) {\n    throw new Error('Path traversal bloqueado');\n  }\n  return target;\n}\n```\n\n### Edge cases importantes em produção\n\n- **Prefixo parcial:** Verificar apenas `target.startsWith(root)` sem `+ path.sep` falharia se existissem pastas `/app/files` e `/app/files-private`!\n- **Null bytes (`\\0`):** Sempre rejeite null bytes antes de tocar no sistema de arquivos.\n- **Links simbólicos (symlinks):** Em ambientes multiusuário com upload de arquivos compactados, valide também `await fs.realpath(target)` se houver risco de symlinks apontando para fora de `root`.",
           "keyTakeaways": [
             "Prefira sempre node:fs/promises em vez de métodos síncronos (*Sync) em servidores.",
             "Use path.resolve e path.sep para normalizar caminhos entre Windows, Linux e macOS.",
@@ -565,7 +1097,271 @@
                 "A pasta temporária usada é `os.tmpdir()`, garantindo permissão de escrita sem poluir o repositório."
               ]
             }
-          }
+          },
+          "references": [
+            {
+              "title": "Node.js API — File System (fs/promises)",
+              "url": "https://nodejs.org/docs/latest/api/fs.html"
+            },
+            {
+              "title": "OWASP — Path Traversal Prevention Cheat Sheet",
+              "url": "https://cheatsheetseries.owasp.org/cheatsheets/Path_Traversal_Prevention_Cheat_Sheet.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m2-01-ex01",
+              "number": 1,
+              "title": "Bloquear Null Byte e Path Traversal",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Implemente `safeJoin(rootDir, relativeInput)` rejeitando `\\0` e qualquer caminho que escape de `path.resolve(rootDir) + path.sep`.",
+              "hint": "Use `path.resolve` e `path.sep`.",
+              "starterFiles": {
+                "code": "import path from 'node:path';\nexport function safeJoin(rootDir, relativeInput) {\n  return path.join(rootDir, relativeInput);\n}\nconsole.log(safeJoin('/tmp/app', 'a.txt'));\n"
+              },
+              "solutionCode": "import path from 'node:path';\nexport function safeJoin(rootDir, relativeInput) {\n  if (relativeInput.includes('\\0')) throw new Error('Null byte');\n  const root = path.resolve(rootDir);\n  const target = path.resolve(root, relativeInput);\n  if (!target.startsWith(root + path.sep)) throw new Error('Traversal bloqueado');\n  return target;\n}\nconsole.log(safeJoin('/tmp/app', 'a.txt'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Rejeita null byte",
+                  "type": "code-includes",
+                  "target": "\\0"
+                },
+                {
+                  "id": "c2",
+                  "description": "Valida startsWith(root + path.sep)",
+                  "type": "code-regex",
+                  "target": "startsWith\\(\\s*root\\s*\\+\\s*path\\.sep\\s*\\)"
+                }
+              ]
+            },
+            {
+              "id": "node-m2-01-ex02",
+              "number": 2,
+              "title": "Gravar e ler JSON formatado em pasta temporária",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Use `mkdir`, `writeFile`, `readFile` e `rm` de `node:fs/promises` com `os.tmpdir()` para persistir e ler um objeto JSON.",
+              "hint": "Passe `{ recursive: true }` para `mkdir` e `rm`.",
+              "starterFiles": {
+                "code": "import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\nconst dir = path.join(os.tmpdir(), 'ex-json-lab');\n// TODO: criar dir, gravar state.json, ler e parsear, depois limpar dir\n"
+              },
+              "solutionCode": "import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\nconst dir = path.join(os.tmpdir(), 'ex-json-lab');\nawait mkdir(dir, { recursive: true });\nconst file = path.join(dir, 'state.json');\nawait writeFile(file, JSON.stringify({ ok: true }), 'utf8');\nconst parsed = JSON.parse(await readFile(file, 'utf8'));\nconsole.log(parsed);\nawait rm(dir, { recursive: true, force: true });\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Cria pasta com recursive: true",
+                  "type": "code-includes",
+                  "target": "recursive: true"
+                },
+                {
+                  "id": "c2",
+                  "description": "Grava e lê arquivo UTF-8",
+                  "type": "code-regex",
+                  "target": "writeFile\\([\\s\\S]*readFile\\("
+                }
+              ]
+            },
+            {
+              "id": "node-m2-01-ex03",
+              "number": 3,
+              "title": "Listar apenas arquivos .mjs com readdir({ withFileTypes: true })",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Liste o diretório `import.meta.dirname` usando `readdir(..., { withFileTypes: true })` filtrando apenas entradas onde `dirent.isFile()` e `dirent.name.endsWith('.mjs')`.",
+              "hint": "`withFileTypes: true` retorna objetos `Dirent` evitando chamadas `stat` extras.",
+              "starterFiles": {
+                "code": "import { readdir } from 'node:fs/promises';\n// TODO: listar arquivos .mjs em import.meta.dirname\n"
+              },
+              "solutionCode": "import { readdir } from 'node:fs/promises';\nconst entries = await readdir(import.meta.dirname, { withFileTypes: true });\nconst mjsFiles = entries.filter((e) => e.isFile() && e.name.endsWith('.mjs')).map((e) => e.name);\nconsole.log(mjsFiles.length >= 0);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Passa withFileTypes: true em readdir",
+                  "type": "code-includes",
+                  "target": "withFileTypes: true"
+                },
+                {
+                  "id": "c2",
+                  "description": "Filtra usando isFile()",
+                  "type": "code-includes",
+                  "target": ".isFile()"
+                }
+              ]
+            },
+            {
+              "id": "node-m2-01-ex04",
+              "number": 4,
+              "title": "Escrita atômica simples com arquivo temporário e rename",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Escreva primeiro em `destino.tmp` e mova com `rename` para `destino.txt` dentro de `os.tmpdir()`, evitando arquivo corrompido em caso de queda no meio da gravação.",
+              "hint": "Importe `rename` de `node:fs/promises`.",
+              "starterFiles": {
+                "code": "import { mkdir, rename, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\nconst dir = path.join(os.tmpdir(), 'ex-atomic');\nawait mkdir(dir, { recursive: true });\n// TODO: gravar tmp e renomear para destino.txt\nawait rm(dir, { recursive: true, force: true });\n"
+              },
+              "solutionCode": "import { mkdir, rename, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\nconst dir = path.join(os.tmpdir(), 'ex-atomic');\nawait mkdir(dir, { recursive: true });\nconst tmp = path.join(dir, 'destino.tmp');\nconst dest = path.join(dir, 'destino.txt');\nawait writeFile(tmp, 'dados consistentes', 'utf8');\nawait rename(tmp, dest);\nconsole.log('rename ok');\nawait rm(dir, { recursive: true, force: true });\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa rename de node:fs/promises",
+                  "type": "code-includes",
+                  "target": "await rename("
+                }
+              ]
+            },
+            {
+              "id": "node-m2-01-ex05",
+              "number": 5,
+              "title": "Tratar erro ENOENT ao ler arquivo opcional",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Implemente `readOptional(filePath)` que retorne `null` quando `err.code === 'ENOENT'` e relance qualquer outro erro inesperado.",
+              "hint": "Use try/catch e cheque `err?.code === 'ENOENT'`.",
+              "starterFiles": {
+                "code": "import { readFile } from 'node:fs/promises';\nexport async function readOptional(filePath) {\n  return await readFile(filePath, 'utf8');\n}\nconsole.log(await readOptional('nao-existe-12345.txt').catch(() => 'falhou'));\n"
+              },
+              "solutionCode": "import { readFile } from 'node:fs/promises';\nexport async function readOptional(filePath) {\n  try {\n    return await readFile(filePath, 'utf8');\n  } catch (err) {\n    if (err?.code === 'ENOENT') return null;\n    throw err;\n  }\n}\nconsole.log(await readOptional('nao-existe-12345.txt'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Verifica código ENOENT especificamente",
+                  "type": "code-includes",
+                  "target": "ENOENT"
+                },
+                {
+                  "id": "c2",
+                  "description": "Relança erros desconhecidos",
+                  "type": "code-includes",
+                  "target": "throw err"
+                }
+              ]
+            },
+            {
+              "id": "node-m2-01-ex06",
+              "number": 6,
+              "title": "Extrair extensão e nome base com node:path",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Dado `'/var/log/hubschool/app.mjs'`, extraia a extensão (`.mjs`) e o nome sem extensão (`app`) usando `path.extname` e `path.basename`.",
+              "hint": "Passe a extensão como segundo argumento de `path.basename(p, ext)`.",
+              "starterFiles": {
+                "code": "import path from 'node:path';\nconst p = '/var/log/hubschool/app.mjs';\n// TODO: extrair ext e baseName\nconsole.log({ ext: '', baseName: '' });\n"
+              },
+              "solutionCode": "import path from 'node:path';\nconst p = '/var/log/hubschool/app.mjs';\nconst ext = path.extname(p);\nconst baseName = path.basename(p, ext);\nconsole.log({ ext, baseName });\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa path.extname e path.basename",
+                  "type": "code-regex",
+                  "target": "path\\.extname\\([\\s\\S]*path\\.basename\\("
+                }
+              ]
+            },
+            {
+              "id": "node-m2-01-ex07",
+              "number": 7,
+              "title": "Por que root + path.sep é obrigatório na checagem de Path Traversal?",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual vulnerabilidade acontece se você validar apenas `target.startsWith(root)` sem `+ path.sep`?",
+              "hint": "Compare os nomes `/srv/uploads` e `/srv/uploads-secret`.",
+              "options": [
+                "Um diretório irmão cujo nome começa com o mesmo prefixo (ex.: /srv/uploads-secret) passaria na verificação",
+                "O Node lança SyntaxError no Windows",
+                "O arquivo é apagado automaticamente pelo sistema operacional",
+                "Impede leitura de arquivos dentro de subpastas válidas"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Sem o separador de diretório final, `/srv/uploads-secret/key.txt` começa com `/srv/uploads`, driblando a barreira."
+            },
+            {
+              "id": "node-m2-01-ex08",
+              "number": 8,
+              "title": "Por que evitar readFileSync em rotas HTTP?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual o impacto de chamar `fs.readFileSync()` dentro de um handler de servidor HTTP com muitos acessos simultâneos?",
+              "hint": "Lembre que o código JS roda em uma única thread.",
+              "options": [
+                "Bloqueia o Event Loop inteiro até o disco responder, congelando todas as outras requisições",
+                "Cria um processo filho separado para cada requisição",
+                "Converte automaticamente para Promise em segundo plano",
+                "Acelera a resposta porque evita o Thread Pool"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Chamadas `*Sync` travam a thread JS principal; use `node:fs/promises` dentro de rotas."
+            },
+            {
+              "id": "node-m2-01-ex09",
+              "number": 9,
+              "title": "Diferença entre path.join e path.resolve",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual a diferença prática entre `path.join('/a', '/b')` e `path.resolve('/a', '/b')`?",
+              "hint": "Como `path.resolve` trata um segmento iniciado por `/`?",
+              "options": [
+                "path.join concatena para /a/b, enquanto path.resolve trata /b como nova raiz e retorna /b",
+                "path.join sempre acessa o disco e path.resolve não",
+                "Ambos retornam exatamente a mesma string em qualquer caso",
+                "path.resolve funciona apenas no Linux"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`path.resolve` processa segmentos da direita para a esquerda simulando `cd`; um segmento absoluto reinicia a raiz."
+            },
+            {
+              "id": "node-m2-01-ex10",
+              "number": 10,
+              "title": "Significado do código de erro ENOENT",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Quando `await readFile(caminho)` rejeita com `err.code === 'ENOENT'`, o que ocorreu?",
+              "hint": "Vem de \"Error NO ENTry\".",
+              "options": [
+                "O arquivo ou diretório informado não existe",
+                "O disco está sem espaço disponível",
+                "Faltou permissão de administrador para abrir a porta TCP",
+                "O conteúdo do arquivo não é UTF-8 válido"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`ENOENT` indica arquivo ou caminho inexistente; permissão negada gera `EACCES`/`EPERM`."
+            },
+            {
+              "id": "node-m2-01-ex11",
+              "number": 11,
+              "title": "Vantagem de readdir({ withFileTypes: true })",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que passar `{ withFileTypes: true }` em `readdir` melhora a performance ao filtrar arquivos vs diretórios?",
+              "hint": "Pense em quantas chamadas de sistema seriam feitas sem essa opção.",
+              "options": [
+                "Retorna objetos Dirent já com isFile()/isDirectory(), evitando chamadas extras de stat() para cada entrada",
+                "Lê o conteúdo de todos os arquivos em memória automaticamente",
+                "Ordena os arquivos por tamanho decrescente",
+                "Ignora permissões do sistema de arquivos"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Sem `withFileTypes`, descobrir se cada item é pasta exigiria um `await stat()` adicional por item."
+            },
+            {
+              "id": "node-m2-01-ex12",
+              "number": 12,
+              "title": "Proteção contra symlinks em diretórios de upload",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Além de `path.resolve`, qual função de `node:fs/promises` verifica o caminho físico real caso um arquivo seja um link simbólico (symlink)?",
+              "hint": "Resolve links simbólicos no sistema de arquivos.",
+              "options": [
+                "realpath()",
+                "extname()",
+                "basename()",
+                "chmod()"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`realpath()` segue todos os links simbólicos no disco para revelar o caminho real antes da checagem de prefixo."
+            }
+          ]
         },
         {
           "id": "node-m2-02-buffers-streams",
@@ -577,7 +1373,7 @@
             "Transformar fluxos de dados em memória constante usando Readable, Transform e Writable",
             "Orquestrar cadeias de streams de forma segura com pipeline() de node:stream/promises"
           ],
-          "contentMarkdown": "## Por que Streams importam em backends reais\n\nQuando você lê um arquivo CSV de 500 MB com `await readFile(...)`, o Node precisa alocar 500 MB inteiros em um único **`Buffer`** antes de processar a primeira linha. Se 10 usuários fizerem isso ao mesmo tempo, o processo cai por falta de memória.\n\nCom **Streams**, o dado flui em pequenos **chunks** (ex.: 64 KB por padrão) por um encanamento composto por:\n\n- **`Readable`**: fonte de dados (`fs.createReadStream`, `Readable.from`, corpo `req` de HTTP).\n- **`Transform`**: etapa intermediária que modifica chunks em trânsito (compressão `zlib`, normalização de texto).\n- **`Writable`**: destino final (`fs.createWriteStream`, `res` HTTP, gravação em lote).\n\n### `pipeline()` e Backpressure\n\nSe o destino (`Writable`) for mais lento que a origem (`Readable`), a memória acumularia chunks sem controle. O mecanismo de **backpressure** sinaliza para a fonte pausar até o destino drenar o buffer interno. Usar **`pipeline` de `node:stream/promises`** garante tratamento automático de backpressure, propagação de erros via `await` e destruição limpa de todos os streams envolvidos.",
+          "contentMarkdown": "## Buffers, Streams, Backpressure e `pipeline()`\n\nUm **`Buffer`** em Node.js é uma subclasse de `Uint8Array` otimizada para manipular bytes binários diretamente na memória externa ao heap JS (útil para arquivos, sockets TCP, hashes criptográficos e parsing de protocolos).\n\n### Os 4 tipos de Streams em `node:stream`\n\n1. **`Readable`**: fonte que produz dados em *chunks* (`fs.createReadStream`, `Readable.from`, `IncomingMessage`).\n2. **`Writable`**: destino que consome dados (`fs.createWriteStream`, `process.stdout`, `ServerResponse`).\n3. **`Duplex`**: implementa leitura e escrita independentes (ex.: `net.Socket`).\n4. **`Transform`**: `Duplex` onde a saída é computada a partir da entrada (ex.: `zlib.createGzip()`, normalizadores de linha).\n\n### Por que `pipeline()` supera `.pipe()`\n\nO antigo `src.pipe(dest)` **não propaga erros** nem destrói automaticamente a origem se o destino falhar, causando vazamento de descritores de arquivo (*file descriptor leaks*). Já **`await pipeline(src, transform, dest)`** de `node:stream/promises` trata **backpressure**, propaga erros via `Promise` e limpa todos os streams em caso de falha ou `AbortSignal`.",
           "keyTakeaways": [
             "Buffer representa bytes brutos (subclasse de Uint8Array) usados em rede, criptografia e arquivos.",
             "Streams mantêm o uso de memória constante independente do tamanho total da entrada.",
@@ -636,7 +1432,233 @@
                 "Esquecer de chamar `callback()` dentro de `transform` ou `write` trava o pipeline esperando conclusão."
               ]
             }
-          }
+          },
+          "references": [
+            {
+              "title": "Node.js API — Stream",
+              "url": "https://nodejs.org/docs/latest/api/stream.html"
+            },
+            {
+              "title": "Node.js API — Buffer",
+              "url": "https://nodejs.org/docs/latest/api/buffer.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m2-02-ex01",
+              "number": 1,
+              "title": "Converter string para Buffer UTF-8 e Base64",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Converta a string `'Hubschool Node'` em `Buffer` UTF-8, imprima seu tamanho em bytes (`byteLength`) e sua representação Base64.",
+              "hint": "Use `Buffer.from(texto, 'utf8')` e `.toString('base64')`.",
+              "starterFiles": {
+                "code": "const raw = 'Hubschool Node';\n// TODO: criar Buffer e imprimir byteLength e base64\n"
+              },
+              "solutionCode": "const raw = 'Hubschool Node';\nconst buf = Buffer.from(raw, 'utf8');\nconsole.log(buf.byteLength, buf.toString('base64'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Cria Buffer via Buffer.from",
+                  "type": "code-includes",
+                  "target": "Buffer.from("
+                },
+                {
+                  "id": "c2",
+                  "description": "Converte para base64",
+                  "type": "code-includes",
+                  "target": ".toString('base64')"
+                }
+              ]
+            },
+            {
+              "id": "node-m2-02-ex02",
+              "number": 2,
+              "title": "Criar Transform Stream que filtra linhas vazias",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie um `Transform` em `objectMode: true` que receba strings, ignore strings vazias após `.trim()` e encaminhe linhas válidas via `callback(null, line.trim())`.",
+              "hint": "Passe `{ objectMode: true, transform(chunk, _enc, cb) { ... } }`.",
+              "starterFiles": {
+                "code": "import { Readable, Transform, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\nconst out = [];\n// TODO: filtrar linhas vazias via Transform + pipeline\n"
+              },
+              "solutionCode": "import { Readable, Transform, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\nconst out = [];\nconst filterEmpty = new Transform({\n  objectMode: true,\n  transform(chunk, _enc, cb) {\n    const clean = String(chunk).trim();\n    if (clean.length > 0) cb(null, clean);\n    else cb();\n  }\n});\nawait pipeline(Readable.from(['a', '  ', 'b']), filterEmpty, new Writable({ objectMode: true, write(c, _e, cb) { out.push(c); cb(); } }));\nconsole.log(out);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa objectMode: true no Transform",
+                  "type": "code-includes",
+                  "target": "objectMode: true"
+                },
+                {
+                  "id": "c2",
+                  "description": "Conecta com await pipeline",
+                  "type": "code-includes",
+                  "target": "await pipeline("
+                }
+              ]
+            },
+            {
+              "id": "node-m2-02-ex03",
+              "number": 3,
+              "title": "Comprimir e descomprimir Buffer com node:zlib",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Use `gzip` e `gunzip` promisificados (ou `gzipSync`/`gunzipSync`) de `node:zlib` para comprimir uma string repetitiva e restaurar o texto original.",
+              "hint": "Use `promisify` de `node:util` com `gzip` e `gunzip` de `node:zlib`.",
+              "starterFiles": {
+                "code": "import { gzip, gunzip } from 'node:zlib';\nimport { promisify } from 'node:util';\nconst gzipAsync = promisify(gzip);\nconst gunzipAsync = promisify(gunzip);\n// TODO: comprimir 'hubschool-'.repeat(20) e descomprimir\n"
+              },
+              "solutionCode": "import { gzip, gunzip } from 'node:zlib';\nimport { promisify } from 'node:util';\nconst gzipAsync = promisify(gzip);\nconst gunzipAsync = promisify(gunzip);\nconst zipped = await gzipAsync(Buffer.from('hubschool-'.repeat(20)));\nconst restored = (await gunzipAsync(zipped)).toString('utf8');\nconsole.log(zipped.byteLength, restored.startsWith('hubschool'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa node:zlib com gzip/gunzip",
+                  "type": "code-includes",
+                  "target": "node:zlib"
+                },
+                {
+                  "id": "c2",
+                  "description": "Executa gzipAsync e gunzipAsync",
+                  "type": "code-regex",
+                  "target": "await\\s+gzipAsync[\\s\\S]*await\\s+gunzipAsync"
+                }
+              ]
+            },
+            {
+              "id": "node-m2-02-ex04",
+              "number": 4,
+              "title": "Consumir Readable stream usando for await...of",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Itere sobre `Readable.from(['chunk1', 'chunk2'])` usando `for await (const chunk of stream)` e concatene o resultado.",
+              "hint": "Streams Readable implementam `[Symbol.asyncIterator]` nativamente.",
+              "starterFiles": {
+                "code": "import { Readable } from 'node:stream';\nconst stream = Readable.from(['chunk1', 'chunk2']);\n// TODO: iterar com for await\n"
+              },
+              "solutionCode": "import { Readable } from 'node:stream';\nconst stream = Readable.from(['chunk1', 'chunk2']);\nconst parts = [];\nfor await (const chunk of stream) {\n  parts.push(String(chunk));\n}\nconsole.log(parts.join('-'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Itera stream com for await",
+                  "type": "code-regex",
+                  "target": "for\\s+await\\s*\\("
+                }
+              ]
+            },
+            {
+              "id": "node-m2-02-ex05",
+              "number": 5,
+              "title": "Abortar pipeline com AbortController",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Passe `{ signal: controller.signal }` ao `pipeline(...)` e capture `err.name === 'AbortError'` quando `controller.abort()` for acionado.",
+              "hint": "Passe o objeto de opções como último argumento de `pipeline(src, dest, { signal })`.",
+              "starterFiles": {
+                "code": "import { Readable, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\nconst controller = new AbortController();\n// TODO: abortar e capturar AbortError\n"
+              },
+              "solutionCode": "import { Readable, Writable } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\nconst controller = new AbortController();\nconst slowSrc = new Readable({ read() {} });\nconst sink = new Writable({ write(_c, _e, cb) { cb(); } });\ncontroller.abort();\ntry {\n  await pipeline(slowSrc, sink, { signal: controller.signal });\n} catch (err) {\n  console.log('Cancelado:', err.name);\n}\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Cria AbortController",
+                  "type": "code-includes",
+                  "target": "new AbortController()"
+                },
+                {
+                  "id": "c2",
+                  "description": "Passa signal para pipeline",
+                  "type": "code-includes",
+                  "target": "signal: controller.signal"
+                }
+              ]
+            },
+            {
+              "id": "node-m2-02-ex06",
+              "number": 6,
+              "title": "Significado de backpressure em Streams",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "O que acontece quando `writable.write(chunk)` retorna `false` durante uma escrita em stream?",
+              "hint": "Refere-se ao limite `highWaterMark` do buffer interno.",
+              "options": [
+                "O buffer interno do Writable atingiu highWaterMark; o produtor deve pausar até o evento drain",
+                "O arquivo de destino foi corrompido permanentemente",
+                "O stream encerrou e não aceita mais nenhum dado",
+                "O dado foi descartado silenciosamente"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Retornar `false` sinaliza backpressure: a origem deve aguardar o evento `drain` antes de enviar mais chunks."
+            },
+            {
+              "id": "node-m2-02-ex07",
+              "number": 7,
+              "title": "Por que pipeline() é superior a .pipe()",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual falha clássica ocorre ao encadear streams com `a.pipe(b).pipe(c)` em vez de `pipeline(a, b, c)`?",
+              "hint": "Pense no tratamento de erros e fechamento de file descriptors.",
+              "options": [
+                ".pipe() não destrói streams anteriores nem propaga erros automaticamente, podendo vazar memória/FDs",
+                ".pipe() só funciona no Windows",
+                ".pipe() carrega todo o arquivo na RAM antes de começar",
+                ".pipe() não suporta Transform streams"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`pipeline()` fecha todos os streams em cadeia caso qualquer etapa falhe ou seja abortada."
+            },
+            {
+              "id": "node-m2-02-ex08",
+              "number": 8,
+              "title": "Diferença entre string.length e Buffer.byteLength",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Para a string `\"ação\"`, por que `Buffer.byteLength(\"ação\")` retorna `6` enquanto `\"ação\".length` retorna `4`?",
+              "hint": "UTF-8 usa comprimento variável de bytes por caractere.",
+              "options": [
+                "Caracteres acentuados em UTF-8 ocupam mais de 1 byte cada, enquanto .length conta unidades UTF-16",
+                "Buffer adiciona automaticamente 2 bytes de cabeçalho",
+                "JavaScript sempre dobra o tamanho de strings com Buffer",
+                "É um bug exclusivo do Windows"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Em UTF-8, `ç` e `ã` usam 2 bytes cada (1 + 2 + 2 + 1 = 6 bytes). Em HTTP `Content-Length`, sempre use `Buffer.byteLength`!"
+            },
+            {
+              "id": "node-m2-02-ex09",
+              "number": 9,
+              "title": "O que muda com objectMode: true",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "O que habilita configurar `{ objectMode: true }` ao construir um stream Readable/Transform/Writable?",
+              "hint": "Por padrão streams operam apenas com bytes.",
+              "options": [
+                "Permite trafegar objetos, strings ou valores JS arbitrários por chunk em vez de apenas Buffer/Uint8Array",
+                "Converte automaticamente os dados em JSON no disco",
+                "Desativa o suporte a async/await",
+                "Aumenta o buffer padrão para 1 GB"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "No `objectMode`, cada chamada `push`/`write` transporta um objeto JS completo em vez de concatenar bytes."
+            },
+            {
+              "id": "node-m2-02-ex10",
+              "number": 10,
+              "title": "Qual stream combina leitura e escrita independentes?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Um socket TCP (`net.Socket`) lê dados da rede e escreve dados na rede de forma independente. Que tipo de stream ele representa?",
+              "hint": "Diferente de Transform, a saída não é calculada direto da entrada.",
+              "options": [
+                "Duplex",
+                "Readable",
+                "Writable",
+                "PassThrough apenas"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Streams `Duplex` possuem canais Readable e Writable independentes na mesma instância."
+            }
+          ]
         }
       ]
     },
@@ -656,7 +1678,7 @@
             "Analisar método e pathname com a classe padrão WHATWG URL",
             "Enviar respostas JSON padronizadas com status code e cabeçalho X-Content-Type-Options: nosniff"
           ],
-          "contentMarkdown": "## Anatomia de um Servidor HTTP sem Frameworks\n\nFrameworks como Express e Fastify são camadas construídas sobre o módulo nativo **`node:http`**. Entender `http.createServer((req, res) => ...)` revela exatamente como requisições chegam e respostas saem do processo Node.\n\n### Parseando URLs com segurança\n\nEvite a antiga função `url.parse(req.url)`. A abordagem moderna utiliza o construtor **`new URL(req.url ?? '/', 'http://127.0.0.1')`**, que entrega `.pathname` e `.searchParams` padronizados.\n\n### Helper `sendJson` com Headers Defensivos\n\n```js\nfunction sendJson(res, statusCode, payload) {\n  res.writeHead(statusCode, {\n    'Content-Type': 'application/json; charset=utf-8',\n    'X-Content-Type-Options': 'nosniff'\n  });\n  res.end(JSON.stringify(payload));\n}\n```\n\nO cabeçalho **`X-Content-Type-Options: nosniff`** instrui navegadores a não tentarem adivinhar MIME types diferentes de `application/json`, reduzindo riscos de ataques por MIME sniffing.",
+          "contentMarkdown": "## Servidor HTTP Nativo (`node:http`), Roteamento e Segurança de Cabeçalhos\n\nTodo servidor Node.js (incluindo Express e Fastify) apoia-se em `http.createServer((req, res) => ...)` de **`node:http`**. Dominar essa camada dá controle total sobre timeouts, cabeçalhos, streaming e encerramento gracioso.\n\n### Parseando URLs com a API WHATWG `URL`\n\nO antigo `url.parse()` está depreciado por inconsistências de parsing que causam vulnerabilidades de SSRF/open redirect. Utilize sempre **`new URL(req.url ?? '/', 'http://127.0.0.1')`**:\n\n```js\nconst url = new URL(req.url ?? '/', 'http://127.0.0.1');\nconst page = Number(url.searchParams.get('page') ?? 1);\n```\n\n### Cabeçalhos Defensivos e `fetch` com Timeout\n\nSegundo o **OWASP Node.js Security Cheat Sheet**:\n- Sempre envie `Content-Type: application/json; charset=utf-8` junto com **`X-Content-Type-Options: nosniff`** para impedir MIME sniffing.\n- Nunca exponha stack traces em respostas `500` em produção (logue internamente e devolva erro genérico).\n- Ao consumir APIs externas com `fetch`, defina **`signal: AbortSignal.timeout(5000)`** para não acumular conexões penduradas.\n- Use **`server.close()`** em `SIGINT`/`SIGTERM` (*graceful shutdown*) para concluir requisições em andamento antes de encerrar.",
           "keyTakeaways": [
             "Use new URL(req.url ?? \"/\", \"http://127.0.0.1\") para extrair pathname e query strings.",
             "Centralize respostas em um helper sendJson definindo Content-Type e X-Content-Type-Options: nosniff.",
@@ -715,7 +1737,265 @@
                 "Se o script não encerrar, garanta que `server.close()` esteja sendo chamado após o `await fetch(...)`."
               ]
             }
-          }
+          },
+          "references": [
+            {
+              "title": "Node.js API — HTTP",
+              "url": "https://nodejs.org/docs/latest/api/http.html"
+            },
+            {
+              "title": "OWASP — Node.js Security Cheat Sheet",
+              "url": "https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m3-01-ex01",
+              "number": 1,
+              "title": "Extrair pathname e query params com new URL()",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Dado `rawUrl = '/api/search?q=streams&limit=5'`, use `new URL(rawUrl, 'http://127.0.0.1')` para extrair `pathname`, `q` e `limit` numérico.",
+              "hint": "Use `url.searchParams.get(...)`.",
+              "starterFiles": {
+                "code": "const rawUrl = '/api/search?q=streams&limit=5';\n// TODO: parsear com new URL\nconsole.log({});\n"
+              },
+              "solutionCode": "const rawUrl = '/api/search?q=streams&limit=5';\nconst url = new URL(rawUrl, 'http://127.0.0.1');\nconsole.log({\n  pathname: url.pathname,\n  q: url.searchParams.get('q'),\n  limit: Number(url.searchParams.get('limit') ?? 10)\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa construtor new URL",
+                  "type": "code-includes",
+                  "target": "new URL("
+                },
+                {
+                  "id": "c2",
+                  "description": "Usa searchParams.get",
+                  "type": "code-includes",
+                  "target": "searchParams.get("
+                }
+              ]
+            },
+            {
+              "id": "node-m3-01-ex02",
+              "number": 2,
+              "title": "Helper sendJson com headers seguros",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Complete `sendJson(res, status, data)` definindo `Content-Type: application/json; charset=utf-8` e `X-Content-Type-Options: nosniff`.",
+              "hint": "Chame `res.writeHead(status, { ... })` antes de `res.end(...)`.",
+              "starterFiles": {
+                "code": "export function sendJson(res, status, data) {\n  res.end(JSON.stringify(data));\n}\nconsole.log(typeof sendJson);\n"
+              },
+              "solutionCode": "export function sendJson(res, status, data) {\n  res.writeHead(status, {\n    'Content-Type': 'application/json; charset=utf-8',\n    'X-Content-Type-Options': 'nosniff'\n  });\n  res.end(JSON.stringify(data));\n}\nconsole.log(typeof sendJson);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define Content-Type JSON UTF-8",
+                  "type": "code-includes",
+                  "target": "application/json; charset=utf-8"
+                },
+                {
+                  "id": "c2",
+                  "description": "Define X-Content-Type-Options: nosniff",
+                  "type": "code-includes",
+                  "target": "nosniff"
+                }
+              ]
+            },
+            {
+              "id": "node-m3-01-ex03",
+              "number": 3,
+              "title": "Extrair parâmetro de rota via regex (/api/users/:id)",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `matchUserRoute(pathname)` usando regex `/^\\/api\\/users\\/(\\d+)$/` para capturar o ID numérico ou retornar `null`.",
+              "hint": "Use `pathname.match(...)` e `Number(m[1])`.",
+              "starterFiles": {
+                "code": "export function matchUserRoute(pathname) {\n  return null;\n}\nconsole.log(matchUserRoute('/api/users/42'), matchUserRoute('/api/users/abc'));\n"
+              },
+              "solutionCode": "export function matchUserRoute(pathname) {\n  const m = pathname.match(/^\\/api\\/users\\/(\\d+)$/);\n  return m ? Number(m[1]) : null;\n}\nconsole.log(matchUserRoute('/api/users/42'), matchUserRoute('/api/users/abc'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa regex com grupo de captura numérico",
+                  "type": "code-includes",
+                  "target": "(\\d+)"
+                }
+              ]
+            },
+            {
+              "id": "node-m3-01-ex04",
+              "number": 4,
+              "title": "Subir servidor efêmero na porta 0 e responder /ping",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie um servidor HTTP respondendo `200` com `pong` em `GET /ping`, escute em `127.0.0.1:0`, faça `fetch` e feche com `server.close()`.",
+              "hint": "Use `server.address().port` após `server.listen(0, '127.0.0.1', resolve)`.",
+              "starterFiles": {
+                "code": "import http from 'node:http';\nconst server = http.createServer((req, res) => res.end('todo'));\n// TODO: listen(0), fetch /ping e server.close()\n"
+              },
+              "solutionCode": "import http from 'node:http';\nconst server = http.createServer((req, res) => {\n  if (req.url === '/ping') return res.writeHead(200).end('pong');\n  res.writeHead(404).end('not found');\n});\nawait new Promise((r) => server.listen(0, '127.0.0.1', r));\nconst { port } = server.address();\nconst resp = await fetch(`http://127.0.0.1:${port}/ping`);\nconsole.log(resp.status, await resp.text());\nserver.close();\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Escuta em porta efêmera 0",
+                  "type": "code-includes",
+                  "target": "server.listen(0"
+                },
+                {
+                  "id": "c2",
+                  "description": "Testa com fetch e fecha servidor",
+                  "type": "code-regex",
+                  "target": "await\\s+fetch\\([\\s\\S]*server\\.close\\("
+                }
+              ]
+            },
+            {
+              "id": "node-m3-01-ex05",
+              "number": 5,
+              "title": "Usar fetch com AbortSignal.timeout",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Escreva uma função `fetchWithTimeout(url, ms = 3000)` que passe `{ signal: AbortSignal.timeout(ms) }` para `fetch`.",
+              "hint": "`AbortSignal.timeout(ms)` aborta automaticamente após `ms` milissegundos.",
+              "starterFiles": {
+                "code": "export async function fetchWithTimeout(url, ms = 3000) {\n  return fetch(url);\n}\nconsole.log(typeof fetchWithTimeout);\n"
+              },
+              "solutionCode": "export async function fetchWithTimeout(url, ms = 3000) {\n  return fetch(url, { signal: AbortSignal.timeout(ms) });\n}\nconsole.log(typeof fetchWithTimeout);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Passa AbortSignal.timeout(ms) ao fetch",
+                  "type": "code-includes",
+                  "target": "AbortSignal.timeout("
+                }
+              ]
+            },
+            {
+              "id": "node-m3-01-ex06",
+              "number": 6,
+              "title": "Responder 405 Method Not Allowed com header Allow",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Implemente `methodNotAllowed(res, allowed = 'GET, POST')` enviando status `405` e o header `Allow` obrigatório pela RFC HTTP.",
+              "hint": "Inclua `Allow: allowed` em `res.writeHead(405, { ... })`.",
+              "starterFiles": {
+                "code": "export function methodNotAllowed(res, allowed = 'GET, POST') {\n  res.end();\n}\nconsole.log(typeof methodNotAllowed);\n"
+              },
+              "solutionCode": "export function methodNotAllowed(res, allowed = 'GET, POST') {\n  res.writeHead(405, {\n    Allow: allowed,\n    'Content-Type': 'application/json; charset=utf-8'\n  });\n  res.end(JSON.stringify({ error: 'Método não permitido' }));\n}\nconsole.log(typeof methodNotAllowed);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Envia status 405 e header Allow",
+                  "type": "code-regex",
+                  "target": "writeHead\\(\\s*405[\\s\\S]*Allow"
+                }
+              ]
+            },
+            {
+              "id": "node-m3-01-ex07",
+              "number": 7,
+              "title": "Função do header X-Content-Type-Options: nosniff",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual risco o cabeçalho `X-Content-Type-Options: nosniff` mitiga em APIs HTTP?",
+              "hint": "Refere-se ao comportamento do navegador ao interpretar respostas.",
+              "options": [
+                "Impede o navegador de ignorar o Content-Type e tentar adivinhar (sniffing) HTML/JS executável dentro de respostas JSON/texto",
+                "Ativa compressão GZIP automática na rede",
+                "Bloqueia conexões HTTP sem TLS",
+                "Limita o tamanho máximo do body em 1 MB"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Sem `nosniff`, certos navegadores podem interpretar respostas mal-rotuladas como HTML/script, abrindo brecha de XSS."
+            },
+            {
+              "id": "node-m3-01-ex08",
+              "number": 8,
+              "title": "Por que bindar em 127.0.0.1 em ferramentas locais?",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual a vantagem de segurança de `server.listen(3001, '127.0.0.1')` em relação a `server.listen(3001, '0.0.0.0')` para ferramentas locais?",
+              "hint": "Compare interface de loopback vs todas as interfaces de rede.",
+              "options": [
+                "Aceita conexões apenas da própria máquina (loopback), não expondo a API na rede local/Wi-Fi",
+                "Dobra a velocidade do Event Loop",
+                "Dispensa configurar Content-Type nas respostas",
+                "Habilita HTTPS automaticamente"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Ouvir em `127.0.0.1` impede que outras máquinas na mesma rede local acessem serviços pensados para uso local."
+            },
+            {
+              "id": "node-m3-01-ex09",
+              "number": 9,
+              "title": "Por que evitar url.parse() legado?",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que a documentação do Node.js recomenda `new URL()` em vez do legado `url.parse()`?",
+              "hint": "Pense em conformidade WHATWG e segurança de parsing.",
+              "options": [
+                "url.parse() possui divergências de parsing frente ao padrão WHATWG que já causaram CVEs de SSRF e bypass de host",
+                "new URL() só funciona em CommonJS",
+                "url.parse() não retorna pathname",
+                "new URL() faz requisições DNS automaticamente"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "A API WHATWG `URL` alinha o Node.js ao mesmo algoritmo de browsers, eliminando ambiguidades de host/path."
+            },
+            {
+              "id": "node-m3-01-ex10",
+              "number": 10,
+              "title": "Por que evitar stack traces em HTTP 500 de produção?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "O que pode vazar se uma rota enviar `err.stack` diretamente no JSON da resposta HTTP 500?",
+              "hint": "O que aparece nas linhas de um stack trace?",
+              "options": [
+                "Caminhos internos do servidor, versões de bibliotecas e detalhes de SQL/arquitetura úteis para atacantes",
+                "Apenas o código de status HTTP",
+                "A chave privada TLS do sistema operacional",
+                "O arquivo package-lock.json inteiro"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Stack traces devem ir apenas para logs internos do servidor; o cliente deve receber mensagem genérica."
+            },
+            {
+              "id": "node-m3-01-ex11",
+              "number": 11,
+              "title": "O que faz server.listen(0, ...)?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Ao passar a porta `0` em `server.listen(0, '127.0.0.1')`, o que acontece?",
+              "hint": "Muito usado em testes automatizados paralelos.",
+              "options": [
+                "O sistema operacional escolhe automaticamente uma porta TCP efêmera livre, consultável via server.address().port",
+                "O servidor falha com EADDRINUSE",
+                "O servidor inicia sem suporte a TCP",
+                "Escuta em todas as portas de 1 a 1024"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Porta `0` solicita ao kernel uma porta livre aleatória, evitando conflitos em testes."
+            },
+            {
+              "id": "node-m3-01-ex12",
+              "number": 12,
+              "title": "Significado de Graceful Shutdown",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "O que caracteriza um *graceful shutdown* ao receber `SIGTERM` em um servidor `node:http`?",
+              "hint": "Pense nas requisições que já estão em andamento.",
+              "options": [
+                "Chamar server.close() para parar de aceitar novas conexões, aguardar as ativas terminarem e fechar o banco antes de sair",
+                "Matar o processo imediatamente com process.kill(process.pid, \"SIGKILL\")",
+                "Apagar o banco SQLite ao encerrar",
+                "Ignorar SIGTERM indefinidamente"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`server.close()` drena conexões ativas de forma ordenada sem abortar respostas pela metade."
+            }
+          ]
         },
         {
           "id": "node-m3-02-body-headers-seguranca",
@@ -727,7 +2007,7 @@
             "Impor limite máximo de bytes (maxBytes) retornando HTTP 413 contra exaustão de memória",
             "Tratar JSON malformado com HTTP 400 sem derrubar o servidor"
           ],
-          "contentMarkdown": "## Recebendo POST JSON sem `express.json()`\n\nNo `node:http`, o objeto `req` (*IncomingMessage*) é um **`Readable` stream** que implementa iteração assíncrona (`for await...of`). Isso permite ler o corpo da requisição chunk a chunk.\n\n### Por que impor um limite de bytes (`maxBytes`)?\n\nSem limite de tamanho, um cliente mal-intencionado pode enviar um payload infinito de gigabytes até derrubar o servidor por **Out-Of-Memory (DoS)**.\n\n```js\nasync function readJsonBody(req, maxBytes = 16 * 1024) {\n  const chunks = [];\n  let total = 0;\n  for await (const chunk of req) {\n    total += chunk.length;\n    if (total > maxBytes) {\n      const err = new Error('Payload excede o limite');\n      err.statusCode = 413;\n      throw err;\n    }\n    chunks.push(chunk);\n  }\n  try {\n    return JSON.parse(Buffer.concat(chunks).toString('utf8'));\n  } catch {\n    const err = new Error('JSON inválido');\n    err.statusCode = 400;\n    throw err;\n  }\n}\n```\n\nSempre capture exceções ao chamar `JSON.parse` e devolva **400 Bad Request** em vez de deixar a exceção derrubar o processo ou devolver **500**.",
+          "contentMarkdown": "## Leitura Segura de Body JSON, Limite de Payload e Proteção contra DoS\n\nNo `node:http`, `req` (*IncomingMessage*) é um stream `Readable`. Ler tudo sem limites abre brecha para ataques de exaustão de memória (*Memory Exhaustion / Slowloris*).\n\n### Checklist de Leitura Defensiva de Body\n\n1. **Limite de bytes (`maxBytes`):** some `chunk.length` a cada chunk em `for await (const chunk of req)` e aborte com **HTTP `413 Payload Too Large`** (destruindo o stream `req.destroy()`) assim que exceder.\n2. **Corpo vazio vs JSON inválido:** trate strings vazias explícita ou adequadamente e capture exceções de `JSON.parse` retornando **HTTP `400 Bad Request`**.\n3. **Validação de Schema e Prototype Pollution:** nunca confie no formato do JSON parseado — valide campos/tipos explicitamente e nunca faça `Object.assign(target, reqBody)` sem filtrar chaves como `__proto__` ou `constructor`.\n4. **Timeouts no servidor:** configure `server.requestTimeout` e `server.headersTimeout` para derrubar clientes lentos que mantêm sockets abertos enviando 1 byte por segundo.",
           "keyTakeaways": [
             "IncomingMessage (req) é um Readable stream iterável com for await (const chunk of req).",
             "Concatene chunks com Buffer.concat(chunks) apenas após validar o limite total de bytes.",
@@ -787,7 +2067,221 @@
                 "Se receber `ECONNRESET` em payloads enormes em servidores reais, certifique-se de drenar ou destruir `req.destroy()` ao rejeitar por 413."
               ]
             }
-          }
+          },
+          "references": [
+            {
+              "title": "Node.js API — http.IncomingMessage & Server Timeouts",
+              "url": "https://nodejs.org/docs/latest/api/http.html"
+            },
+            {
+              "title": "OWASP — Node.js Security Cheat Sheet",
+              "url": "https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m3-02-ex01",
+              "number": 1,
+              "title": "Contabilizar bytes de chunks com limite 413",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Implemente `collectLimited(iterable, maxBytes)` somando `Buffer.from(c).byteLength` em um loop `for await` e lançando erro se `total > maxBytes`.",
+              "hint": "Use `Buffer.concat(chunks).toString('utf8')` ao final.",
+              "starterFiles": {
+                "code": "import { Readable } from 'node:stream';\nexport async function collectLimited(iterable, maxBytes = 16) {\n  return '';\n}\nconsole.log(await collectLimited(Readable.from(['ok']), 16));\n"
+              },
+              "solutionCode": "import { Readable } from 'node:stream';\nexport async function collectLimited(iterable, maxBytes = 16) {\n  const chunks = [];\n  let total = 0;\n  for await (const raw of iterable) {\n    const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);\n    total += buf.byteLength;\n    if (total > maxBytes) throw Object.assign(new Error('Payload Too Large'), { statusCode: 413 });\n    chunks.push(buf);\n  }\n  return Buffer.concat(chunks).toString('utf8');\n}\nconsole.log(await collectLimited(Readable.from(['ok']), 16));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Itera chunks com for await",
+                  "type": "code-regex",
+                  "target": "for\\s+await\\s*\\("
+                },
+                {
+                  "id": "c2",
+                  "description": "Define statusCode 413 ao exceder limite",
+                  "type": "code-includes",
+                  "target": "413"
+                }
+              ]
+            },
+            {
+              "id": "node-m3-02-ex02",
+              "number": 2,
+              "title": "Validar JSON sem aceitar array ou null como objeto",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Implemente `parseJsonObject(raw)` garantindo que o retorno de `JSON.parse(raw)` seja um objeto plano (`typeof x === 'object' && x !== null && !Array.isArray(x)`).",
+              "hint": "Em JS, `typeof [] === \"object\"` e `typeof null === \"object\"`, por isso ambos devem ser checados.",
+              "starterFiles": {
+                "code": "export function parseJsonObject(raw) {\n  return JSON.parse(raw);\n}\nconsole.log(parseJsonObject('{\"a\":1}'));\n"
+              },
+              "solutionCode": "export function parseJsonObject(raw) {\n  const parsed = JSON.parse(raw);\n  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {\n    throw new Error('Esperado objeto JSON');\n  }\n  return parsed;\n}\nconsole.log(parseJsonObject('{\"a\":1}'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Rejeita null e Array.isArray",
+                  "type": "code-includes",
+                  "target": "Array.isArray("
+                }
+              ]
+            },
+            {
+              "id": "node-m3-02-ex03",
+              "number": 3,
+              "title": "Sanitizar chaves contra Prototype Pollution",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie `pickAllowedFields(input, allowedKeys)` criando um objeto `Object.create(null)` (ou `{}`) copiando apenas chaves seguras em `allowedKeys` usando `Object.hasOwn`.",
+              "hint": "Nunca copie `__proto__`, `constructor` ou `prototype`.",
+              "starterFiles": {
+                "code": "export function pickAllowedFields(input, allowedKeys) {\n  return { ...input };\n}\nconsole.log(pickAllowedFields({ title: 'Oi', admin: true }, ['title']));\n"
+              },
+              "solutionCode": "export function pickAllowedFields(input, allowedKeys) {\n  const out = {};\n  for (const key of allowedKeys) {\n    if (key !== '__proto__' && key !== 'constructor' && Object.hasOwn(input, key)) {\n      out[key] = input[key];\n    }\n  }\n  return out;\n}\nconsole.log(pickAllowedFields({ title: 'Oi', admin: true }, ['title']));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa Object.hasOwn para whitelist",
+                  "type": "code-includes",
+                  "target": "Object.hasOwn("
+                }
+              ]
+            },
+            {
+              "id": "node-m3-02-ex04",
+              "number": 4,
+              "title": "Validar Content-Type application/json antes de ler body",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Implemente `isJsonContentType(headerValue)` aceitando `'application/json'` e `'application/json; charset=utf-8'` (case-insensitive).",
+              "hint": "Use `.toLowerCase().split(';')[0].trim() === 'application/json'`.",
+              "starterFiles": {
+                "code": "export function isJsonContentType(headerValue = '') {\n  return false;\n}\nconsole.log(isJsonContentType('Application/JSON; charset=utf-8'));\n"
+              },
+              "solutionCode": "export function isJsonContentType(headerValue = '') {\n  const mime = String(headerValue).toLowerCase().split(';')[0].trim();\n  return mime === 'application/json';\n}\nconsole.log(isJsonContentType('Application/JSON; charset=utf-8'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Normaliza MIME type com split(\";\") e trim()",
+                  "type": "code-includes",
+                  "target": "application/json"
+                }
+              ]
+            },
+            {
+              "id": "node-m3-02-ex05",
+              "number": 5,
+              "title": "Configurar requestTimeout e headersTimeout em http.Server",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Instancie um servidor `http.createServer` e configure `server.headersTimeout = 5000` e `server.requestTimeout = 10000` antes de fechar imediatamente.",
+              "hint": "Atribua as propriedades diretamente na instância `server`.",
+              "starterFiles": {
+                "code": "import http from 'node:http';\nconst server = http.createServer((_req, res) => res.end());\n// TODO: configurar headersTimeout e requestTimeout\nconsole.log(server.requestTimeout);\n"
+              },
+              "solutionCode": "import http from 'node:http';\nconst server = http.createServer((_req, res) => res.end());\nserver.headersTimeout = 5000;\nserver.requestTimeout = 10000;\nconsole.log(server.headersTimeout, server.requestTimeout);\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define server.headersTimeout",
+                  "type": "code-includes",
+                  "target": "server.headersTimeout ="
+                },
+                {
+                  "id": "c2",
+                  "description": "Define server.requestTimeout",
+                  "type": "code-includes",
+                  "target": "server.requestTimeout ="
+                }
+              ]
+            },
+            {
+              "id": "node-m3-02-ex06",
+              "number": 6,
+              "title": "Código HTTP correto para payload excedendo o limite",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual status HTTP padrão deve ser retornado quando o corpo da requisição ultrapassa `maxBytes`?",
+              "hint": "Significa \"Content/Payload Too Large\".",
+              "options": [
+                "413 Payload Too Large",
+                "404 Not Found",
+                "302 Found",
+                "204 No Content"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "HTTP `413` informa explicitamente ao cliente que a entidade enviada excede o limite aceito pelo servidor."
+            },
+            {
+              "id": "node-m3-02-ex07",
+              "number": 7,
+              "title": "Código HTTP para JSON sintaticamente inválido",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Quando `JSON.parse(body)` lança `SyntaxError` em uma requisição `POST`, qual status HTTP o servidor deve devolver?",
+              "hint": "A culpa do payload malformado é do cliente.",
+              "options": [
+                "400 Bad Request",
+                "500 Internal Server Error",
+                "201 Created",
+                "403 Forbidden"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Payload sintaticamente quebrado é erro do cliente (`400`), nunca `500`."
+            },
+            {
+              "id": "node-m3-02-ex08",
+              "number": 8,
+              "title": "O que é Prototype Pollution em APIs JSON?",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Como ocorre uma vulnerabilidade de Prototype Pollution ao mesclar JSON não validado em objetos JS?",
+              "hint": "Envolve chaves especiais como `__proto__` ou `constructor.prototype`.",
+              "options": [
+                "Funções recursivas de merge copiam propriedades __proto__/constructor, alterando Object.prototype globalmente",
+                "O JSON fica grande demais para caber no disco",
+                "O navegador bloqueia cookies SameSite",
+                "O V8 desativa o Garbage Collector"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Fazer merge profundo sem whitelist de chaves pode injetar propriedades em `Object.prototype` afetando toda a aplicação."
+            },
+            {
+              "id": "node-m3-02-ex09",
+              "number": 9,
+              "title": "Por que retornar `typeof null === \"object\"` exige cuidado?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Se um cliente enviar o JSON válido `\"null\"` e seu código checar apenas `if (typeof body !== \"object\")`, o que acontece?",
+              "hint": "Em JS, `typeof null` tem um comportamento histórico famoso.",
+              "options": [
+                "Passa pela checagem pois typeof null === \"object\", causando TypeError ao acessar body.title",
+                "Lança SyntaxError dentro de JSON.parse",
+                "Converte null em {} automaticamente",
+                "Retorna status 413"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Sempre verifique `body !== null && !Array.isArray(body)` além de `typeof body === \"object\"`."
+            },
+            {
+              "id": "node-m3-02-ex10",
+              "number": 10,
+              "title": "Proteção contra Slowloris no node:http",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Como `server.headersTimeout` e `server.requestTimeout` protegem contra ataques de exaustão lenta (Slowloris)?",
+              "hint": "Pense em clientes abrindo centenas de conexões e enviando bytes muito devagar.",
+              "options": [
+                "Encerram automaticamente conexões que demoram além do tempo limite para enviar headers ou corpo completo",
+                "Criptografam os cabeçalhos HTTP",
+                "Duplicam o tamanho do Thread Pool da libuv",
+                "Comprimem o body com Brotli"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Timeouts curtos impedem que sockets ociosos ou lentos esgotem os descritores de arquivo do servidor."
+            }
+          ]
         }
       ]
     },
@@ -807,7 +2301,7 @@
             "Habilitar PRAGMA foreign_keys = ON e definir schema relacional",
             "Executar inserções e buscas com prepared statements (?) neutralizando SQL Injection"
           ],
-          "contentMarkdown": "## SQLite Nativo no Node.js (Zero `node-gyp`)\n\nHistoricamente, usar SQLite no Node exigia compilar addons C++ com `node-gyp`, Python e Visual Studio Build Tools. A partir do Node 22.5+ (estabilizado nas séries 24–26), o módulo embutido **`node:sqlite`** resolve isso de ponta a ponta com a classe **`DatabaseSync`**.\n\n### Configuração essencial\n\n1. Em arquivos no disco, ative `PRAGMA journal_mode = WAL;` para permitir leituras concorrentes durante escritas.\n2. Sempre execute `PRAGMA foreign_keys = ON;`, pois o SQLite desabilita chaves estrangeiras por padrão por retrocompatibilidade.\n\n### Prepared Statements contra SQL Injection\n\nNunca concatene variáveis dentro de strings SQL. Ao usar `db.prepare('SELECT ... WHERE slug = ?')`, o driver envia o plano SQL separado dos valores, tornando impossível alterar a sintaxe da consulta mesmo se o usuário enviar `\"'; DROP TABLE courses; --\"`:\n\n```js\nimport { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\nconst insert = db.prepare('INSERT INTO courses (slug, title) VALUES (?, ?)');\ninsert.run('nodejs', 'Node.js Moderno');\n```",
+          "contentMarkdown": "## SQLite Nativo (`node:sqlite`), WAL, Chaves Estrangeiras e SQLi\n\nIntroduzido no Node 22.5+ e consolidado nas séries 24–26, o módulo embutido **`node:sqlite`** permite usar SQLite sem compilação C++ (`node-gyp`), através da classe **`DatabaseSync`**.\n\n### PRAGMAs essenciais na abertura do banco\n\n| PRAGMA | Finalidade | Quando usar |\n| :--- | :--- | :--- |\n| `PRAGMA foreign_keys = ON;` | Impõe integridade referencial (`FOREIGN KEY` / `ON DELETE CASCADE`) | **Sempre** (em disco e `:memory:`) |\n| `PRAGMA journal_mode = WAL;` | Permite leituras concorrentes durante escrita (*Write-Ahead Logging*) | Bancos persistidos em arquivo |\n| `PRAGMA busy_timeout = 5000;` | Aguarda até 5s antes de falhar com `SQLITE_BUSY` | Concorrência multi-conexão |\n\n### Transações e Prepared Statements (`?` e `:nome`)\n\nSegundo o **OWASP SQL Injection Prevention Cheat Sheet**, queries parametrizadas via `db.prepare(sql)` impedem que dados fornecidos pelo usuário alterem a árvore sintática do SQL. Além disso, agrupar múltiplas inserções dentro de `BEGIN IMMEDIATE ... COMMIT` (com `ROLLBACK` em caso de erro) aumenta o throughput em ordens de grandeza e garante atomicidade.",
           "keyTakeaways": [
             "node:sqlite elimina dependências C++ externas e funciona imediatamente após instalar o Node.",
             "PRAGMA foreign_keys = ON deve ser executado em cada conexão aberta.",
@@ -866,7 +2360,265 @@
                 "Em versões do Node 22 anteriores à 22.13, `node:sqlite` pode exigir a flag `--experimental-sqlite`."
               ]
             }
-          }
+          },
+          "references": [
+            {
+              "title": "Node.js API — SQLite (node:sqlite)",
+              "url": "https://nodejs.org/docs/latest/api/sqlite.html"
+            },
+            {
+              "title": "OWASP — SQL Injection Prevention Cheat Sheet",
+              "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m4-01-ex01",
+              "number": 1,
+              "title": "Abrir DatabaseSync e ativar PRAGMA foreign_keys = ON",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Abra um banco `:memory:` com `DatabaseSync`, ative `PRAGMA foreign_keys = ON;` e confirme o valor retornado com `.get()`.",
+              "hint": "Use `db.prepare('PRAGMA foreign_keys;').get()`.",
+              "starterFiles": {
+                "code": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\n// TODO: ativar foreign_keys e imprimir PRAGMA\n"
+              },
+              "solutionCode": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('PRAGMA foreign_keys = ON;');\nconsole.log(db.prepare('PRAGMA foreign_keys;').get());\ndb.close();\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Ativa PRAGMA foreign_keys = ON",
+                  "type": "code-includes",
+                  "target": "PRAGMA foreign_keys = ON"
+                },
+                {
+                  "id": "c2",
+                  "description": "Fecha conexão com db.close()",
+                  "type": "code-includes",
+                  "target": "db.close()"
+                }
+              ]
+            },
+            {
+              "id": "node-m4-01-ex02",
+              "number": 2,
+              "title": "Inserir e obter lastInsertRowid com Statement",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie uma tabela `tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE)`, insira `'nodejs'` com `prepare().run()` e imprima `result.lastInsertRowid`.",
+              "hint": "`stmt.run(...)` retorna `{ changes, lastInsertRowid }`.",
+              "starterFiles": {
+                "code": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE);');\n// TODO: inserir com prepare().run()\n"
+              },
+              "solutionCode": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE);');\nconst res = db.prepare('INSERT INTO tags (name) VALUES (?)').run('nodejs');\nconsole.log(res.lastInsertRowid);\ndb.close();\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa placeholder ? em INSERT",
+                  "type": "code-includes",
+                  "target": "VALUES (?)"
+                },
+                {
+                  "id": "c2",
+                  "description": "Acessa lastInsertRowid",
+                  "type": "code-includes",
+                  "target": "lastInsertRowid"
+                }
+              ]
+            },
+            {
+              "id": "node-m4-01-ex03",
+              "number": 3,
+              "title": "Upsert idempotente com ON CONFLICT DO UPDATE",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Implemente um upsert em `settings (key TEXT PRIMARY KEY, val TEXT)` usando `ON CONFLICT(key) DO UPDATE SET val = excluded.val`.",
+              "hint": "Execute duas vezes para a mesma chave e verifique que só existe 1 linha.",
+              "starterFiles": {
+                "code": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE settings (key TEXT PRIMARY KEY, val TEXT NOT NULL);');\n// TODO: preparar upsert e rodar 2 vezes para \"theme\"\n"
+              },
+              "solutionCode": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE settings (key TEXT PRIMARY KEY, val TEXT NOT NULL);');\nconst upsert = db.prepare('INSERT INTO settings (key, val) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET val = excluded.val');\nupsert.run('theme', 'dark');\nupsert.run('theme', 'monokai');\nconsole.log(db.prepare('SELECT * FROM settings').all());\ndb.close();\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa ON CONFLICT ... DO UPDATE",
+                  "type": "code-includes",
+                  "target": "ON CONFLICT"
+                }
+              ]
+            },
+            {
+              "id": "node-m4-01-ex04",
+              "number": 4,
+              "title": "Transação atômica com BEGIN e ROLLBACK",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie a tabela `accounts (name TEXT PRIMARY KEY, cents INTEGER CHECK(cents >= 0))`, inicie uma transação (`BEGIN`), tente debitar abaixo de zero para disparar erro da constraint `CHECK` e execute `ROLLBACK` no `catch`.",
+              "hint": "No `catch`, execute `db.exec('ROLLBACK')` e confira que o saldo inicial permaneceu intacto.",
+              "starterFiles": {
+                "code": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE accounts (name TEXT PRIMARY KEY, cents INTEGER NOT NULL CHECK(cents >= 0));');\ndb.prepare('INSERT INTO accounts VALUES (?, ?)').run('Ana', 500);\n// TODO: iniciar transacao, tentar UPDATE para -100, reverter no catch\n"
+              },
+              "solutionCode": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE accounts (name TEXT PRIMARY KEY, cents INTEGER NOT NULL CHECK(cents >= 0));');\ndb.prepare('INSERT INTO accounts VALUES (?, ?)').run('Ana', 500);\ndb.exec('BEGIN');\ntry {\n  db.prepare('UPDATE accounts SET cents = cents + ? WHERE name = ?').run(100, 'Ana');\n  db.prepare('UPDATE accounts SET cents = cents - ? WHERE name = ?').run(9999, 'Ana');\n  db.exec('COMMIT');\n} catch {\n  db.exec('ROLLBACK');\n}\nconsole.log(db.prepare('SELECT * FROM accounts').get());\ndb.close();\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Inicia transação com BEGIN",
+                  "type": "code-includes",
+                  "target": "BEGIN"
+                },
+                {
+                  "id": "c2",
+                  "description": "Reverte com ROLLBACK em caso de falha",
+                  "type": "code-includes",
+                  "target": "ROLLBACK"
+                }
+              ]
+            },
+            {
+              "id": "node-m4-01-ex05",
+              "number": 5,
+              "title": "Placeholders nomeados (:slug) no node:sqlite",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Use parâmetro nomeado `:slug` em `db.prepare('SELECT * FROM items WHERE slug = :slug').get({ slug: 'node' })`.",
+              "hint": "No `node:sqlite`, objetos de parâmetros nomeados correspondem às chaves `:nome`.",
+              "starterFiles": {
+                "code": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE items (slug TEXT PRIMARY KEY, label TEXT);');\ndb.prepare('INSERT INTO items VALUES (?, ?)').run('node', 'Node.js');\n// TODO: buscar item por parâmetro nomeado\n"
+              },
+              "solutionCode": "import { DatabaseSync } from 'node:sqlite';\nconst db = new DatabaseSync(':memory:');\ndb.exec('CREATE TABLE items (slug TEXT PRIMARY KEY, label TEXT);');\ndb.prepare('INSERT INTO items VALUES (?, ?)').run('node', 'Node.js');\nconst row = db.prepare('SELECT * FROM items WHERE slug = :slug').get({ slug: 'node' });\nconsole.log(row);\ndb.close();\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa placeholder nomeado :slug",
+                  "type": "code-includes",
+                  "target": ":slug"
+                }
+              ]
+            },
+            {
+              "id": "node-m4-01-ex06",
+              "number": 6,
+              "title": "Escapar curingas % e _ em busca LIKE segura",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Implemente `escapeLike(term)` escapando `\\`, `%` e `_` antes de passar `%${escapeLike(term)}%` como parâmetro de `LIKE ? ESCAPE '\\'`.",
+              "hint": "Replace `[\\\\%_]` por `\\$&`.",
+              "starterFiles": {
+                "code": "export function escapeLike(term) {\n  return term;\n}\nconsole.log(escapeLike('100%_ok'));\n"
+              },
+              "solutionCode": "export function escapeLike(term) {\n  return term.replace(/[\\\\%_]/g, '\\\\$&');\n}\nconsole.log(escapeLike('100%_ok'));\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Escapa caracteres curinga LIKE com regex",
+                  "type": "code-includes",
+                  "target": ".replace("
+                }
+              ]
+            },
+            {
+              "id": "node-m4-01-ex07",
+              "number": 7,
+              "title": "Por que PRAGMA foreign_keys = ON é obrigatório no SQLite?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "O que acontece no SQLite se você definir `REFERENCES users(id)` na tabela sem executar `PRAGMA foreign_keys = ON;`?",
+              "hint": "O comportamento padrão do SQLite visa retrocompatibilidade histórica.",
+              "options": [
+                "As chaves estrangeiras não são validadas pelo engine, permitindo registros órfãos silenciosamente",
+                "O SQLite recusa abrir o banco de dados",
+                "As foreign keys já vêm ligadas por padrão em todas as conexões",
+                "Apenas DELETE é bloqueado, INSERT continua ignorado"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Por padrão o SQLite desabilita enforcement de FKs; cada nova conexão precisa executar `PRAGMA foreign_keys = ON;`."
+            },
+            {
+              "id": "node-m4-01-ex08",
+              "number": 8,
+              "title": "Benefício do modo WAL (Write-Ahead Logging)",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que ativar `PRAGMA journal_mode = WAL;` em bancos SQLite usados por servidores HTTP?",
+              "hint": "Pense em leitores simultâneos enquanto ocorre uma escrita.",
+              "options": [
+                "Permite que múltiplos leitores consultem o banco simultaneamente sem serem bloqueados por um escritor em andamento",
+                "Desativa a necessidade de transações",
+                "Move todo o banco permanentemente para a RAM",
+                "Criptografa o arquivo .db com AES-256"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "No modo WAL, leitores leem um snapshot consistente enquanto novas escritas vão para o arquivo `-wal`."
+            },
+            {
+              "id": "node-m4-01-ex09",
+              "number": 9,
+              "title": "Como Prepared Statements previnem SQL Injection?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual o mecanismo pelo qual `db.prepare('SELECT * FROM u WHERE name = ?').get(input)` neutraliza `\" ' OR 1=1 --\"`?",
+              "hint": "Separação entre código compilado e parâmetros.",
+              "options": [
+                "O comando SQL é compilado antes dos parâmetros, então o valor do usuário é tratado estritamente como dado literal, nunca como sintaxe SQL",
+                "Remove todas as aspas simples da entrada antes de salvar",
+                "Bloqueia qualquer string que contenha espaços",
+                "Converte toda entrada em Base64 antes de consultar"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "A estrutura da query já está fixada na etapa `prepare`; placeholders nunca alteram a árvore de execução SQL."
+            },
+            {
+              "id": "node-m4-01-ex10",
+              "number": 10,
+              "title": "Diferença entre .get(), .all() e .run() no node:sqlite",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Quando você executa um `INSERT`, `UPDATE` ou `DELETE` com `db.prepare(...)`, qual método deve chamar?",
+              "hint": "Retorna `{ changes, lastInsertRowid }`.",
+              "options": [
+                ".run(...)",
+                ".all(...)",
+                ".get(...)",
+                ".exec(...)"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`.run()` executa instruções de mutação retornando `changes` e `lastInsertRowid`; `.get()` retorna 1 linha e `.all()` um array."
+            },
+            {
+              "id": "node-m4-01-ex11",
+              "number": 11,
+              "title": "Diferença entre :memory: e arquivo .db em testes",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual a vantagem de usar `new DatabaseSync(':memory:')` nos testes automatizados?",
+              "hint": "Isolamento e velocidade.",
+              "options": [
+                "Cada teste inicia com um banco limpo em RAM em microssegundos, sem criar lixo no disco nem interferir em outros testes",
+                "Persiste os dados automaticamente entre execuções no disco",
+                "Compartilha os dados com o processo do frontend",
+                "Dispensa criar tabelas com CREATE TABLE"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Bancos `:memory:` existem apenas na conexão atual em RAM, garantindo isolamento perfeito e velocidade."
+            },
+            {
+              "id": "node-m4-01-ex12",
+              "number": 12,
+              "title": "Por que evitar node-gyp quando node:sqlite atende?",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual problema operacional o módulo built-in `node:sqlite` elimina em comparação a pacotes nativos baseados em `node-gyp`?",
+              "hint": "Lembre dos requisitos no Windows e ambientes CI.",
+              "options": [
+                "Elimina a necessidade de Python, compilador C++ e build tools nativos ao rodar npm install",
+                "Elimina a necessidade de escrever SQL",
+                "Executa queries SQL diretamente no navegador sem backend",
+                "Substitui o protocolo HTTP por gRPC"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`node:sqlite` vem pré-compilado dentro do binário do Node.js 22+, garantindo instalação instantânea e portátil."
+            }
+          ]
         },
         {
           "id": "node-m4-02-testes-node-test",
@@ -878,7 +2630,7 @@
             "Aplicar asserções estritas (deepStrictEqual, throws) de node:assert/strict",
             "Executar testes diretamente com node --test sem instalar frameworks extras"
           ],
-          "contentMarkdown": "## Testando sem Depender de Bibliotecas Externas\n\nPara scripts utilitários, bibliotecas puras e microsserviços leves, o Node.js inclui o executor **`node:test`** e o módulo de asserções **`node:assert/strict`**.\n\n### Por que usar `node:assert/strict`?\n\nO antigo `assert.equal(1, \"1\")` fazia coerção frouxa (`==`). Já **`node:assert/strict`** garante que `assert.equal` e `assert.deepEqual` operam sempre com igualdade estrita (`===` / `Object.is`), comparando tipos e protótipos corretamente.\n\n```js\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\n\ndescribe('parsePort', () => {\n  it('aceita porta válida', () => {\n    assert.equal(parsePort('3001'), 3001);\n  });\n  it('rejeita porta fora da faixa', () => {\n    assert.throws(() => parsePort('70000'), /Porta inválida/);\n  });\n});\n```\n\nVocê pode rodar o arquivo com `node --test aula-08-testes.mjs` ou diretamente com `node aula-08-testes.mjs`.",
+          "contentMarkdown": "## Suíte de Testes Nativos com `node:test` e `node:assert/strict`\n\nO executor **`node:test`** fornece `describe`, `it`, hooks (`before`, `beforeEach`, `after`, `afterEach`), testes assíncronos e mocking (`t.mock`) diretamente no runtime, sem instalar Jest ou Mocha.\n\n### Hooks e Testes de Integração HTTP + SQLite\n\nEm testes de APIs reais, combine:\n1. `before()` / `after()` (ou `t.after()`) para subir o servidor na **porta efêmera `0`** e fechá-lo ao final.\n2. `new DatabaseSync(':memory:')` isolado por suíte.\n3. **`node:assert/strict`** (`assert.strictEqual`, `assert.deepStrictEqual`, `assert.rejects`, `assert.throws`) para garantir comparações estritas de tipo e valor.\n\n```js\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\n\ndescribe('servico', () => {\n  it('rejeita entrada inválida assincronamente', async () => {\n    await assert.rejects(() => Promise.reject(new Error('Inválido')), /Inválido/);\n  });\n});\n```\n\n### Flags úteis do runner CLI\n\n- `node --test`: descobre automaticamente arquivos `*.test.mjs` / `*.test.js`.\n- `node --test --watch`: reexecuta testes ao salvar arquivos.\n- `node --test --experimental-test-coverage`: gera relatório de cobertura nativo pelo V8.",
           "keyTakeaways": [
             "node:test oferece describe, it, beforeEach e mocking nativos no Node.js.",
             "Sempre importe node:assert/strict para evitar armadilhas de coerção frouxa.",
@@ -941,7 +2693,711 @@
                 "Se usar `node aula-08-testes.mjs` sem `--test`, o relatório também é impresso, mas `--test` habilita o test runner paralelo e filtros por nome (`--test-name-pattern`)."
               ]
             }
+          },
+          "references": [
+            {
+              "title": "Node.js API — Test Runner (node:test)",
+              "url": "https://nodejs.org/docs/latest/api/test.html"
+            },
+            {
+              "title": "Node.js API — Assert (node:assert/strict)",
+              "url": "https://nodejs.org/docs/latest/api/assert.html"
+            }
+          ],
+          "exercises": [
+            {
+              "id": "node-m4-02-ex01",
+              "number": 1,
+              "title": "Comparar objetos com assert.deepStrictEqual",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Escreva um teste com `it` de `node:test` verificando que `normalizeUser({ name: ' Ana ' })` é estritamente igual a `{ name: 'Ana' }` usando `assert.deepStrictEqual`.",
+              "hint": "Importe `it` de `node:test` e `assert` de `node:assert/strict`.",
+              "starterFiles": {
+                "code": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nconst normalizeUser = (u) => ({ name: u.name.trim() });\n// TODO: testar com it e assert.deepStrictEqual\n"
+              },
+              "solutionCode": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nconst normalizeUser = (u) => ({ name: u.name.trim() });\nit('remove espaços extras do nome', () => {\n  assert.deepStrictEqual(normalizeUser({ name: ' Ana ' }), { name: 'Ana' });\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa assert.deepStrictEqual",
+                  "type": "code-includes",
+                  "target": "assert.deepStrictEqual("
+                }
+              ]
+            },
+            {
+              "id": "node-m4-02-ex02",
+              "number": 2,
+              "title": "Testar Promise rejeitada com await assert.rejects",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Teste a função assíncrona `requireToken('')` garantindo que ela rejeita com `/Token obrigatório/` via `await assert.rejects(...)`.",
+              "hint": "Sempre coloque `await` antes de `assert.rejects(...)`.",
+              "starterFiles": {
+                "code": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nasync function requireToken(t) { if (!t) throw new Error('Token obrigatório'); return t; }\n// TODO: testar rejeição assíncrona da função\n"
+              },
+              "solutionCode": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nasync function requireToken(t) { if (!t) throw new Error('Token obrigatório'); return t; }\nit('rejeita token vazio', async () => {\n  await assert.rejects(() => requireToken(''), /Token obrigatório/);\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa await assert.rejects",
+                  "type": "code-regex",
+                  "target": "await\\s+assert\\.rejects\\s*\\("
+                }
+              ]
+            },
+            {
+              "id": "node-m4-02-ex03",
+              "number": 3,
+              "title": "Usar hook beforeEach para resetar estado entre testes",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Dentro de `describe`, use `beforeEach` para reinicializar `items = []` garantindo independência entre dois casos `it`.",
+              "hint": "Importe `beforeEach, describe, it` de `node:test`.",
+              "starterFiles": {
+                "code": "import { beforeEach, describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\nlet items;\ndescribe('lista isolada', () => {\n  // TODO: configurar hook de reinicialização + 2 casos it\n});\n"
+              },
+              "solutionCode": "import { beforeEach, describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\nlet items;\ndescribe('lista isolada', () => {\n  beforeEach(() => { items = []; });\n  it('inicia vazia no teste 1', () => { items.push('a'); assert.equal(items.length, 1); });\n  it('inicia vazia no teste 2', () => { assert.equal(items.length, 0); });\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa hook beforeEach de node:test",
+                  "type": "code-includes",
+                  "target": "beforeEach("
+                }
+              ]
+            },
+            {
+              "id": "node-m4-02-ex04",
+              "number": 4,
+              "title": "Mockar função com t.mock.fn() no node:test",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Use o contexto `t` em `it('...', (t) => ...)` para criar `const spy = t.mock.fn((x) => x * 2)` e verificar `spy.mock.callCount() === 1`.",
+              "hint": "Acesse `spy.mock.callCount()` após chamar `spy(5)`.",
+              "starterFiles": {
+                "code": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nit('registra chamada no mock', (t) => {\n  // TODO: criar spy e verificar contagem de chamadas\n});\n"
+              },
+              "solutionCode": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nit('registra chamada no mock', (t) => {\n  const spy = t.mock.fn((x) => x * 2);\n  assert.equal(spy(5), 10);\n  assert.equal(spy.mock.callCount(), 1);\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Cria spy com t.mock.fn",
+                  "type": "code-includes",
+                  "target": "t.mock.fn("
+                },
+                {
+                  "id": "c2",
+                  "description": "Valida contagem via .mock.callCount()",
+                  "type": "code-includes",
+                  "target": ".mock.callCount()"
+                }
+              ]
+            },
+            {
+              "id": "node-m4-02-ex05",
+              "number": 5,
+              "title": "Subtestes encadeados com await t.test()",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie um teste pai `it('calculadora', async (t) => ...)` contendo dois subtestes `await t.test('soma', ...)` e `await t.test('subtrai', ...)`.",
+              "hint": "Sempre dê `await` em `t.test(...)`.",
+              "starterFiles": {
+                "code": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nit('calculadora', async (t) => {\n  // TODO: dois subtestes encadeados\n});\n"
+              },
+              "solutionCode": "import { it } from 'node:test';\nimport assert from 'node:assert/strict';\nit('calculadora', async (t) => {\n  await t.test('soma', () => assert.equal(2 + 3, 5));\n  await t.test('subtrai', () => assert.equal(5 - 2, 3));\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa subtestes com await t.test",
+                  "type": "code-regex",
+                  "target": "await\\s+t\\.test\\s*\\("
+                }
+              ]
+            },
+            {
+              "id": "node-m4-02-ex06",
+              "number": 6,
+              "title": "Testar rota HTTP com t.after(() => server.close())",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Suba um servidor HTTP efêmero na porta `0` dentro de `it`, registre `t.after(() => server.close())` para limpeza garantida e valide status `200` com `fetch`.",
+              "hint": "`t.after` garante que o servidor feche mesmo se alguma asserção falhar.",
+              "starterFiles": {
+                "code": "import http from 'node:http';\nimport { it } from 'node:test';\nimport assert from 'node:assert/strict';\nit('responde 200', async (t) => {\n  const server = http.createServer((_req, res) => res.end('ok'));\n  // TODO: iniciar na porta 0, registrar limpeza e validar status HTTP\n});\n"
+              },
+              "solutionCode": "import http from 'node:http';\nimport { it } from 'node:test';\nimport assert from 'node:assert/strict';\nit('responde 200', async (t) => {\n  const server = http.createServer((_req, res) => res.end('ok'));\n  await new Promise((r) => server.listen(0, '127.0.0.1', r));\n  t.after(() => server.close());\n  const res = await fetch(`http://127.0.0.1:${server.address().port}/`);\n  assert.equal(res.status, 200);\n});\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa t.after para cleanup do servidor",
+                  "type": "code-includes",
+                  "target": "t.after("
+                },
+                {
+                  "id": "c2",
+                  "description": "Verifica res.status === 200",
+                  "type": "code-includes",
+                  "target": "assert.equal(res.status, 200)"
+                }
+              ]
+            },
+            {
+              "id": "node-m4-02-ex07",
+              "number": 7,
+              "title": "Por que importar node:assert/strict em vez de node:assert?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual a diferença crítica ao importar `node:assert/strict` em vez do legado `node:assert`?",
+              "hint": "Compare `assert.equal(1, \"1\")`.",
+              "options": [
+                "assert.equal e assert.deepEqual passam a usar comparação estrita (=== / Object.is), evitando coerção implícita",
+                "Habilita mocking automático de banco de dados",
+                "Faz os testes rodarem em TypeScript sem transpilação",
+                "Ignora falhas de Promise rejeitada"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "No modo legado, `assert.equal(1, \"1\")` passava; em `node:assert/strict`, falha como esperado."
+            },
+            {
+              "id": "node-m4-02-ex08",
+              "number": 8,
+              "title": "Erro comum ao esquecer await em assert.rejects",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "O que acontece se você escrever `assert.rejects(() => failAsync())` SEM a palavra-chave `await` dentro de um teste `async`?",
+              "hint": "`assert.rejects` retorna uma Promise.",
+              "options": [
+                "O teste pode terminar e passar como falso positivo antes da Promise de assert.rejects falhar",
+                "O Node lança SyntaxError em tempo de compilação",
+                "O teste fica rodando para sempre em loop",
+                "Equivale exatamente a colocar await"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`assert.rejects` é assíncrono e retorna uma Promise; sem `await`, o runner declara o teste concluído antes da verificação!"
+            },
+            {
+              "id": "node-m4-02-ex09",
+              "number": 9,
+              "title": "Vantagem de t.after() em relação a fechar no final do teste",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que registrar `t.after(() => server.close())` é mais seguro do que colocar `server.close()` apenas na última linha do `it`?",
+              "hint": "Pense no que ocorre se um `assert` no meio do teste falhar.",
+              "options": [
+                "Porque t.after() executa mesmo se uma asserção intermediária lançar erro, evitando que o processo fique travado com socket aberto",
+                "Porque t.after() acelera as requisições fetch",
+                "Porque server.close() não funciona fora de t.after()",
+                "Porque limpa o histórico do git automaticamente"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Se uma asserção falhar antes da última linha, `server.close()` nunca rodaria sem `t.after()`, deixando o Event Loop vivo."
+            },
+            {
+              "id": "node-m4-02-ex10",
+              "number": 10,
+              "title": "Padrão de descoberta de arquivos em node --test",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Ao rodar `node --test` sem argumentos na raiz do projeto, quais arquivos o runner procura por padrão?",
+              "hint": "Combina sufixos `.test.*` e pasta `test/`.",
+              "options": [
+                "Arquivos terminados em .test.js/.test.mjs/.test.cjs e arquivos dentro do diretório test/",
+                "Apenas arquivos chamados index.js",
+                "Qualquer arquivo .json em content/",
+                "Apenas arquivos com extensão .spec.ts"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "O test runner descobre automaticamente padrões `*.test.*`, `test-*.js` e a pasta `test/`."
+            },
+            {
+              "id": "node-m4-02-ex11",
+              "number": 11,
+              "title": "Para que serve assert.throws vs assert.rejects?",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual a regra correta de escolha entre `assert.throws` e `assert.rejects`?",
+              "hint": "Síncrono vs assíncrono (Promise).",
+              "options": [
+                "assert.throws testa funções síncronas que lançam throw; assert.rejects testa funções async / Promises rejeitadas",
+                "Ambos servem apenas para Promises",
+                "assert.throws é apenas para HTTP 500",
+                "assert.rejects funciona apenas no navegador"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Usar `assert.throws` em função `async` não captura a rejeição da Promise; use `await assert.rejects`."
+            },
+            {
+              "id": "node-m4-02-ex12",
+              "number": 12,
+              "title": "Cobertura de código nativa no Node.js",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual flag do comando `node --test` gera relatório de cobertura de linhas/branches diretamente pelo V8 sem instalar Istanbul/c8?",
+              "hint": "Começa com `--experimental-test-coverage`.",
+              "options": [
+                "node --test --experimental-test-coverage",
+                "node --test --watch",
+                "node --test --env-file",
+                "node --test --check"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "A flag `--experimental-test-coverage` coleta cobertura exata gerada pelo próprio motor V8."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-node-01-gerador-relatorio-html",
+      "slug": "gerador-relatorio-html-seguro",
+      "title": "Gerador CLI de Relatório Web Seguro",
+      "tagline": "Pipeline CLI em Node.js que lê métricas, sanitiza contra XSS e gera um painel HTML5 + CSS3 estático.",
+      "difficulty": "iniciante",
+      "estimatedHours": 3,
+      "technologies": [
+        "Node.js 22+",
+        "node:fs/promises",
+        "node:path",
+        "HTML5",
+        "CSS3"
+      ],
+      "overviewMarkdown": "## Objetivo do Projeto\n\nVocê vai construir uma ferramenta CLI em **Node.js (ESM)** capaz de ler dados de auditoria de módulos, neutralizar caracteres perigosos contra **XSS**, validar o caminho de saída com **proteção anti-Path Traversal** e gerar um relatório web **HTML5 + CSS3 Grid** autocontido no disco.\n\n### Arquitetura Multilinguagem\n- **Camada Node.js (`node:fs/promises`, `node:path`)**: garante diretórios com `mkdir`, resolve caminhos com `path.resolve` + `path.sep` e escreve arquivos UTF-8.\n- **Camada HTML5 + CSS3**: template semântico (`<main>`, `<section>`, `<table>`) estilizado com CSS Custom Properties e Grid responsivo.",
+      "learningOutcomes": [
+        "Aplicar escapeHtml() em interpolações de template HTML geradas no servidor/CLI",
+        "Implementar resolveSafePath() com bloqueio estrito de Path Traversal",
+        "Gerar artefatos HTML5 + CSS3 válidos de forma assíncrona com node:fs/promises"
+      ],
+      "steps": [
+        {
+          "id": "proj-node-01-s1",
+          "title": "1. Implementar escapeHtml() contra XSS",
+          "descriptionMarkdown": "Converta `&`, `<`, `>`, `\"` e `'` para entidades HTML antes de interpolar qualquer string no relatório.",
+          "deliverable": "Função pura `escapeHtml(text)` testada com payload `<script>`."
+        },
+        {
+          "id": "proj-node-01-s2",
+          "title": "2. Implementar barreira resolveSafePath()",
+          "descriptionMarkdown": "Garanta que o arquivo de saída nunca escape da pasta destino usando `path.resolve` e `root + path.sep`.",
+          "deliverable": "Função `resolveSafePath(baseDir, file)` bloqueando `../`."
+        },
+        {
+          "id": "proj-node-01-s3",
+          "title": "3. Montar template HTML5 + CSS3 Grid",
+          "descriptionMarkdown": "Gere documento completo `<!doctype html>` com cards de resumo e tabela acessível.",
+          "deliverable": "Função `renderReportHtml(metrics)` retornando HTML5 estilizado."
+        },
+        {
+          "id": "proj-node-01-s4",
+          "title": "4. Gravar e validar arquivo em pasta temporária",
+          "descriptionMarkdown": "Salve `relatorio.html` via `writeFile`, leia de volta com `readFile` e remova resíduos temporários.",
+          "deliverable": "Execução CLI imprimindo confirmação e tamanho do HTML gerado."
+        }
+      ],
+      "practice": {
+        "mode": "local-node",
+        "title": "CLI Gerador de Relatório HTML5 + CSS3",
+        "instructions": "Complete `proj-01-relatorio.mjs` implementando `escapeHtml`, `resolveSafePath`, `renderReportHtml` (HTML5 + CSS3) e a gravação assíncrona em pasta temporária.",
+        "files": {
+          "filename": "proj-01-relatorio.mjs",
+          "code": "import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\n\nfunction escapeHtml(value) {\n  // TODO: escapar &, <, >, \", '\n  return String(value);\n}\n\nfunction resolveSafePath(baseDir, userFile) {\n  // TODO: validar com path.resolve e startsWith(root + path.sep)\n  return path.join(baseDir, userFile);\n}\n\nfunction renderReportHtml(items) {\n  // TODO: retornar HTML5 completo com <style> CSS3 e linhas escapadas\n  return '<html></html>';\n}\n\nconst outDir = path.join(os.tmpdir(), 'hubschool-proj-01');\nawait mkdir(outDir, { recursive: true });\nconst outFile = resolveSafePath(outDir, 'relatorio.html');\nawait writeFile(outFile, renderReportHtml([{ name: 'API <ok>', ms: 12 }]), 'utf8');\nconst saved = await readFile(outFile, 'utf8');\nconsole.log('HTML gerado:', saved.includes('&lt;ok&gt;'), saved.length);\nawait rm(outDir, { recursive: true, force: true });\n"
+        },
+        "solutionCode": "import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';\nimport path from 'node:path';\nimport os from 'node:os';\n\nfunction escapeHtml(value) {\n  return String(value)\n    .replaceAll('&', '&amp;')\n    .replaceAll('<', '&lt;')\n    .replaceAll('>', '&gt;')\n    .replaceAll('\"', '&quot;')\n    .replaceAll(\"'\", '&#39;');\n}\n\nfunction resolveSafePath(baseDir, userFile) {\n  const root = path.resolve(baseDir);\n  const target = path.resolve(root, userFile);\n  if (!target.startsWith(root + path.sep)) {\n    throw new Error('Path traversal bloqueado');\n  }\n  return target;\n}\n\nfunction renderReportHtml(items) {\n  const rows = items\n    .map((item) => `<tr><td>${escapeHtml(item.name)}</td><td>${Number(item.ms)} ms</td></tr>`)\n    .join('\\n');\n  return `<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\" />\n  <title>Relatório Hubschool</title>\n  <style>\n    :root { --bg: #0f172a; --card: #1e293b; --fg: #f8fafc; }\n    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); padding: 2rem; }\n    .panel { max-width: 720px; margin: auto; background: var(--card); padding: 1.5rem; border-radius: 12px; }\n    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }\n    td, th { padding: 0.6rem; border-bottom: 1px solid #334155; text-align: left; }\n  </style>\n</head>\n<body>\n  <main class=\"panel\">\n    <h1>Métricas do Sistema</h1>\n    <table><thead><tr><th>Serviço</th><th>Latência</th></tr></thead><tbody>${rows}</tbody></table>\n  </main>\n</body>\n</html>`;\n}\n\nconst outDir = path.join(os.tmpdir(), 'hubschool-proj-01');\nawait mkdir(outDir, { recursive: true });\nconst outFile = resolveSafePath(outDir, 'relatorio.html');\nconst html = renderReportHtml([{ name: 'API <ok>', ms: 12 }, { name: 'SQLite', ms: 3 }]);\nawait writeFile(outFile, html, 'utf8');\nconst saved = await readFile(outFile, 'utf8');\nconsole.log('HTML gerado e sanitizado:', saved.includes('&lt;ok&gt;'));\nawait rm(outDir, { recursive: true, force: true });\n",
+        "expectedConsoleOutput": [
+          "HTML gerado e sanitizado: true"
+        ],
+        "checks": [
+          {
+            "id": "p1-c1",
+            "description": "Escapa caracteres HTML perigosos",
+            "type": "code-includes",
+            "target": "&lt;"
+          },
+          {
+            "id": "p1-c2",
+            "description": "Aplica barreira root + path.sep",
+            "type": "code-regex",
+            "target": "startsWith\\(\\s*root\\s*\\+\\s*path\\.sep\\s*\\)"
+          },
+          {
+            "id": "p1-c3",
+            "description": "Gera HTML5 completo com <style> CSS3",
+            "type": "code-includes",
+            "target": "<!doctype html>"
+          },
+          {
+            "id": "p1-c4",
+            "description": "Persiste com writeFile assíncrono",
+            "type": "code-includes",
+            "target": "await writeFile("
           }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Node.js 22+"
+          ],
+          "quickCreatePowerShell": "node -e \"console.log('Baixe ou cole o código de proj-01-relatorio.mjs e execute node proj-01-relatorio.mjs')\"",
+          "quickCreateBash": "echo \"Salve o código do editor como proj-01-relatorio.mjs e rode: node proj-01-relatorio.mjs\"",
+          "runCommand": "node proj-01-relatorio.mjs",
+          "howToVerifyLocally": [
+            "Execute `node proj-01-relatorio.mjs` e confirme `HTML gerado e sanitizado: true`."
+          ],
+          "troubleshooting": [
+            "Para manter o arquivo gerado no diretório atual, altere `os.tmpdir()` para `import.meta.dirname`."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Node.js API — File System",
+          "url": "https://nodejs.org/docs/latest/api/fs.html"
+        },
+        {
+          "title": "OWASP — Path Traversal Prevention Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Path_Traversal_Prevention_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "id": "proj-node-02-monitor-streams-sse",
+      "slug": "monitor-logs-streams-sse",
+      "title": "Painel de Logs em Tempo Real com Streams & SSE",
+      "tagline": "Servidor node:http com pipeline de Transform Stream, Server-Sent Events (SSE) e dashboard HTML5/JS.",
+      "difficulty": "intermediario",
+      "estimatedHours": 4,
+      "technologies": [
+        "Node.js 22+",
+        "node:http",
+        "node:stream",
+        "Server-Sent Events",
+        "HTML5",
+        "CSS3",
+        "JavaScript"
+      ],
+      "overviewMarkdown": "## Objetivo do Projeto\n\nConstrua um monitor de eventos em tempo real usando **Server-Sent Events (SSE)** sobre **`node:http`** sem bibliotecas externas. Um `Transform` stream formata eventos no padrão `data: ...\\n\\n`, enquanto a página `/` usa **`EventSource`** no navegador para atualizar um painel CSS3 escuro sem recarregar a página.",
+      "learningOutcomes": [
+        "Implementar endpoint SSE (text/event-stream) com flush imediato via node:http",
+        "Formatar mensagens SSE usando Transform stream",
+        "Consumir eventos contínuos no navegador com EventSource e textContent seguro"
+      ],
+      "steps": [
+        {
+          "id": "proj-node-02-s1",
+          "title": "1. Criar Transform formatador de eventos SSE",
+          "descriptionMarkdown": "Converta objetos `{ level, msg }` em frames válidos `data: {...}\\n\\n`.",
+          "deliverable": "Função `createSseFormatter()` retornando instância `Transform`."
+        },
+        {
+          "id": "proj-node-02-s2",
+          "title": "2. Servir interface HTML5 + CSS3 + EventSource em /",
+          "descriptionMarkdown": "Crie painel responsivo que se conecta em `/events` e renderiza logs via `textContent`.",
+          "deliverable": "Rota `GET /` retornando `text/html; charset=utf-8`."
+        },
+        {
+          "id": "proj-node-02-s3",
+          "title": "3. Expor stream /events com cabeçalhos SSE",
+          "descriptionMarkdown": "Configure `Content-Type: text/event-stream`, `Cache-Control: no-cache` e `X-Content-Type-Options: nosniff`.",
+          "deliverable": "Rota `GET /events` transmitindo chunks em streaming."
+        },
+        {
+          "id": "proj-node-02-s4",
+          "title": "4. Validar fluxo via fetch em porta efêmera",
+          "descriptionMarkdown": "Execute auto-teste em porta `0` verificando `/` (`200`) e `/events` (`text/event-stream`).",
+          "deliverable": "Script auto-verificável e modo servidor com `--serve`."
+        }
+      ],
+      "practice": {
+        "mode": "local-node",
+        "title": "Servidor SSE + Transform Stream + Dashboard EventSource",
+        "instructions": "Complete `proj-02-sse.mjs` configurando o `Transform` SSE, as rotas `GET /` (HTML5 + CSS3 + `EventSource`) e `GET /events` (`text/event-stream`), e validando com `fetch` na porta `0`.",
+        "files": {
+          "filename": "proj-02-sse.mjs",
+          "code": "import http from 'node:http';\nimport { Readable, Transform } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\n\nfunction createSseFormatter() {\n  // TODO: retornar Transform objectMode convertendo evento para \"data: ...\\n\\n\"\n  return new Transform({ objectMode: true, transform(c, _e, cb) { cb(null, String(c)); } });\n}\n\nconst htmlPage = `<!doctype html><html><body><h1>Monitor SSE</h1><ul id=\"logs\"></ul></body></html>`;\n\nconst server = http.createServer(async (req, res) => {\n  if (req.url === '/') {\n    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });\n    return res.end(htmlPage);\n  }\n  res.writeHead(404).end();\n});\nconsole.log('Configure /events com text/event-stream e execute o auto-teste');\n"
+        },
+        "solutionCode": "import http from 'node:http';\nimport { Readable, Transform } from 'node:stream';\nimport { pipeline } from 'node:stream/promises';\n\nfunction createSseFormatter() {\n  return new Transform({\n    objectMode: true,\n    transform(eventObj, _enc, cb) {\n      cb(null, `data: ${JSON.stringify(eventObj)}\\n\\n`);\n    }\n  });\n}\n\nconst htmlPage = `<!doctype html>\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\" /><title>SSE Logs</title>\n<style>body{font-family:monospace;background:#111827;color:#e5e7eb;padding:2rem}li{margin:.4rem 0}</style></head>\n<body><h1>Monitor SSE</h1><ul id=\"logs\"></ul>\n<script>const es=new EventSource(\"/events\");es.onmessage=(e)=>{const li=document.createElement(\"li\");li.textContent=e.data;document.getElementById(\"logs\").appendChild(li);};</script>\n</body></html>`;\n\nconst server = http.createServer(async (req, res) => {\n  if (req.method === 'GET' && req.url === '/') {\n    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });\n    return res.end(htmlPage);\n  }\n  if (req.method === 'GET' && req.url === '/events') {\n    res.writeHead(200, {\n      'Content-Type': 'text/event-stream; charset=utf-8',\n      'Cache-Control': 'no-cache',\n      'X-Content-Type-Options': 'nosniff'\n    });\n    const source = Readable.from([{ level: 'info', msg: 'boot' }, { level: 'ok', msg: 'ready' }]);\n    await pipeline(source, createSseFormatter(), res);\n    return;\n  }\n  res.writeHead(404).end();\n});\n\nif (process.argv.includes('--serve')) {\n  server.listen(3000, '127.0.0.1', () => console.log('Acesse http://127.0.0.1:3000'));\n} else {\n  await new Promise((r) => server.listen(0, '127.0.0.1', r));\n  const { port } = server.address();\n  const pageRes = await fetch(`http://127.0.0.1:${port}/`);\n  const sseRes = await fetch(`http://127.0.0.1:${port}/events`);\n  const sseText = await sseRes.text();\n  console.log('HTML:', pageRes.status, 'SSE:', sseRes.status, sseText.includes('data: '));\n  server.close();\n}\n",
+        "expectedConsoleOutput": [
+          "HTML: 200 SSE: 200 true"
+        ],
+        "checks": [
+          {
+            "id": "p2-c1",
+            "description": "Formata payload SSE com data: JSON",
+            "type": "code-includes",
+            "target": "data: ${JSON.stringify"
+          },
+          {
+            "id": "p2-c2",
+            "description": "Define Content-Type text/event-stream",
+            "type": "code-includes",
+            "target": "text/event-stream"
+          },
+          {
+            "id": "p2-c3",
+            "description": "Conecta source -> formatter -> res via pipeline",
+            "type": "code-includes",
+            "target": "await pipeline("
+          },
+          {
+            "id": "p2-c4",
+            "description": "Cliente JS usa EventSource e textContent",
+            "type": "code-regex",
+            "target": "new EventSource[\\s\\S]*textContent"
+          }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Node.js 22+"
+          ],
+          "quickCreatePowerShell": "node -e \"console.log('Baixe proj-02-sse.mjs e rode: node proj-02-sse.mjs (auto-teste) ou node proj-02-sse.mjs --serve')\"",
+          "quickCreateBash": "echo \"Salve como proj-02-sse.mjs e rode: node proj-02-sse.mjs (ou --serve)\"",
+          "runCommand": "node proj-02-sse.mjs",
+          "howToVerifyLocally": [
+            "Rode `node proj-02-sse.mjs` para verificar `HTML: 200 SSE: 200 true`.",
+            "Rode `node proj-02-sse.mjs --serve` e abra `http://127.0.0.1:3000` no navegador."
+          ],
+          "troubleshooting": [
+            "Use `textContent` em vez de `innerHTML` ao renderizar `e.data` para impedir XSS no dashboard."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Node.js API — Stream",
+          "url": "https://nodejs.org/docs/latest/api/stream.html"
+        },
+        {
+          "title": "Node.js API — HTTP",
+          "url": "https://nodejs.org/docs/latest/api/http.html"
+        }
+      ]
+    },
+    {
+      "id": "proj-node-03-api-notas-sqlite",
+      "slug": "api-notas-sqlite-nativo",
+      "title": "API & Painel de Notas com node:sqlite",
+      "tagline": "Aplicação full-stack em arquivo único com node:http, DatabaseSync parametrizado, limite 413 e UI HTML5/Fetch.",
+      "difficulty": "intermediario",
+      "estimatedHours": 5,
+      "technologies": [
+        "Node.js 22+",
+        "node:http",
+        "node:sqlite",
+        "HTML5",
+        "CSS3",
+        "JavaScript Fetch"
+      ],
+      "overviewMarkdown": "## Objetivo do Projeto\n\nConstrua uma aplicação completa de anotações combinando **API REST (`GET`/`POST`/`DELETE /api/notes`)**, persistência relacional em **`node:sqlite`** com queries parametrizadas, leitura defensiva de corpo JSON (`413`/`400`) e uma interface **HTML5 + CSS3 + Fetch API** servida em `/` com renderização segura (`textContent`).",
+      "learningOutcomes": [
+        "Integrar node:http com DatabaseSync (node:sqlite) usando prepared statements",
+        "Aplicar validação de payload (limite de bytes 413 e campos obrigatórios 400)",
+        "Consumir a própria API REST pelo frontend Fetch sem vulnerabilidades de XSS"
+      ],
+      "steps": [
+        {
+          "id": "proj-node-03-s1",
+          "title": "1. Inicializar schema SQLite com PRAGMA foreign_keys = ON",
+          "descriptionMarkdown": "Crie a tabela `notes (id, title, body, created_at)` e prepare statements de `INSERT`, `SELECT` e `DELETE`.",
+          "deliverable": "Banco inicializado e statements pré-compilados."
+        },
+        {
+          "id": "proj-node-03-s2",
+          "title": "2. Implementar readJsonBody com limite 413 e 400",
+          "descriptionMarkdown": "Leia chunks com `for await`, rejeite acima de 8 KB com `413` e JSON inválido com `400`.",
+          "deliverable": "Helper `readJsonBody(req, maxBytes)`."
+        },
+        {
+          "id": "proj-node-03-s3",
+          "title": "3. Expor rotas REST e página HTML5/CSS3/Fetch",
+          "descriptionMarkdown": "Implemente `/api/notes` e a SPA minimalista em `/` usando `createElement` + `textContent`.",
+          "deliverable": "API completa + interface interativa."
+        },
+        {
+          "id": "proj-node-03-s4",
+          "title": "4. Executar ciclo CRUD automatizado via fetch",
+          "descriptionMarkdown": "Crie nota (`201`), liste (`200`), delete (`200`) e feche servidor e banco.",
+          "deliverable": "Saída confirmando ciclo CRUD completo."
+        }
+      ],
+      "practice": {
+        "mode": "local-node",
+        "title": "App Full-Stack de Notas (node:http + node:sqlite + HTML5/Fetch)",
+        "instructions": "Complete `proj-03-notas.mjs` com `DatabaseSync`, `readJsonBody` (413/400), endpoints `GET/POST/DELETE /api/notes`, frontend HTML5+CSS3+Fetch em `/` e auto-verificação CRUD.",
+        "files": {
+          "filename": "proj-03-notas.mjs",
+          "code": "import http from 'node:http';\nimport { DatabaseSync } from 'node:sqlite';\n\nconst db = new DatabaseSync(':memory:');\n// TODO: PRAGMA foreign_keys = ON, CREATE TABLE notes e prepared statements\n// TODO: readJsonBody(req, maxBytes), rotas GET/POST/DELETE /api/notes e HTML / \nconsole.log('Implemente o app de notas');\n"
+        },
+        "solutionCode": "import http from 'node:http';\nimport { DatabaseSync } from 'node:sqlite';\n\nconst db = new DatabaseSync(':memory:');\ndb.exec('PRAGMA foreign_keys = ON; CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, created_at TEXT NOT NULL);');\nconst listStmt = db.prepare('SELECT id, title, created_at FROM notes ORDER BY id DESC');\nconst insertStmt = db.prepare('INSERT INTO notes (title, created_at) VALUES (?, ?)');\nconst deleteStmt = db.prepare('DELETE FROM notes WHERE id = ?');\n\nasync function readJsonBody(req, maxBytes = 8192) {\n  const chunks = []; let total = 0;\n  for await (const c of req) {\n    total += c.length;\n    if (total > maxBytes) throw Object.assign(new Error('Payload muito grande'), { statusCode: 413 });\n    chunks.push(c);\n  }\n  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw Object.assign(new Error('JSON inválido'), { statusCode: 400 }); }\n}\n\nfunction sendJson(res, status, data) {\n  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });\n  res.end(JSON.stringify(data));\n}\n\nconst uiHtml = `<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\" /><title>Notas</title>\n<style>body{font-family:system-ui;max-width:640px;margin:2rem auto;background:#0f172a;color:#f8fafc}</style></head>\n<body><h1>Notas</h1><form id=\"f\"><input id=\"t\" required /><button>Salvar</button></form><ul id=\"u\"></ul>\n<script>async function load(){const r=await fetch(\"/api/notes\");const d=await r.json();const u=document.getElementById(\"u\");u.replaceChildren();for(const n of d.notes){const li=document.createElement(\"li\");li.textContent=n.title;u.appendChild(li);}}load();</script>\n</body></html>`;\n\nconst server = http.createServer(async (req, res) => {\n  const url = new URL(req.url ?? '/', 'http://127.0.0.1');\n  if (req.method === 'GET' && url.pathname === '/') {\n    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });\n    return res.end(uiHtml);\n  }\n  if (req.method === 'GET' && url.pathname === '/api/notes') return sendJson(res, 200, { notes: listStmt.all() });\n  if (req.method === 'POST' && url.pathname === '/api/notes') {\n    try {\n      const body = await readJsonBody(req);\n      const title = typeof body?.title === 'string' ? body.title.trim() : '';\n      if (!title) return sendJson(res, 400, { error: 'title obrigatório' });\n      const info = insertStmt.run(title, new Date().toISOString());\n      return sendJson(res, 201, { id: Number(info.lastInsertRowid), title });\n    } catch (e) { return sendJson(res, e.statusCode ?? 500, { error: e.message }); }\n  }\n  const delMatch = url.pathname.match(/^\\/api\\/notes\\/(\\d+)$/);\n  if (req.method === 'DELETE' && delMatch) {\n    const info = deleteStmt.run(Number(delMatch[1]));\n    return sendJson(res, info.changes ? 200 : 404, { deleted: info.changes > 0 });\n  }\n  return sendJson(res, 404, { error: 'Not found' });\n});\n\nawait new Promise((r) => server.listen(0, '127.0.0.1', r));\nconst base = `http://127.0.0.1:${server.address().port}`;\nconst created = await (await fetch(`${base}/api/notes`, { method: 'POST', body: JSON.stringify({ title: 'Estudar WAL' }) })).json();\nconst list = await (await fetch(`${base}/api/notes`)).json();\nconst del = await (await fetch(`${base}/api/notes/${created.id}`, { method: 'DELETE' })).json();\nconsole.log('CRUD:', created.id, list.notes.length, del.deleted);\nserver.close(); db.close();\n",
+        "expectedConsoleOutput": [
+          "CRUD: 1 1 true"
+        ],
+        "checks": [
+          {
+            "id": "p3-c1",
+            "description": "Usa DatabaseSync de node:sqlite",
+            "type": "code-includes",
+            "target": "new DatabaseSync("
+          },
+          {
+            "id": "p3-c2",
+            "description": "Usa placeholders ? nas queries SQL",
+            "type": "code-includes",
+            "target": "VALUES (?, ?)"
+          },
+          {
+            "id": "p3-c3",
+            "description": "Impõe limite 413 no body",
+            "type": "code-includes",
+            "target": "statusCode: 413"
+          },
+          {
+            "id": "p3-c4",
+            "description": "Renderiza notas via textContent seguro",
+            "type": "code-includes",
+            "target": "li.textContent"
+          }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Node.js 22.13+"
+          ],
+          "quickCreatePowerShell": "node -e \"console.log('Salve como proj-03-notas.mjs e execute node proj-03-notas.mjs')\"",
+          "quickCreateBash": "echo \"Salve como proj-03-notas.mjs e rode: node proj-03-notas.mjs\"",
+          "runCommand": "node proj-03-notas.mjs",
+          "howToVerifyLocally": [
+            "Confirme a impressão `CRUD: 1 1 true` garantindo POST, GET e DELETE persistidos em SQLite."
+          ],
+          "troubleshooting": [
+            "Use `Number(info.lastInsertRowid)` ao serializar em JSON, pois em algumas versões pode vir como BigInt ou number."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Node.js API — SQLite",
+          "url": "https://nodejs.org/docs/latest/api/sqlite.html"
+        },
+        {
+          "title": "OWASP — SQL Injection Prevention",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "id": "proj-node-04-taskboard-testado",
+      "slug": "taskboard-sqlite-rate-limit-testado",
+      "title": "Taskboard Full-Stack com Rate Limit & Suíte node:test",
+      "tagline": "Kanban API + UI HTML5/CSS3/JS com node:sqlite, rate limiter em memória e suíte automatizada node:test.",
+      "difficulty": "avancado",
+      "estimatedHours": 6,
+      "technologies": [
+        "Node.js 22+",
+        "node:http",
+        "node:sqlite",
+        "node:test",
+        "HTML5",
+        "CSS3",
+        "JavaScript"
+      ],
+      "overviewMarkdown": "## Objetivo do Projeto\n\nConsolide toda a trilha Node.js em um **Taskboard Kanban** completo com:\n- Banco **`node:sqlite`** com constraint `CHECK(status IN ('todo', 'doing', 'done'))` e prepared statements.\n- **Rate Limiter** deslizante por IP retornando **`429 Too Many Requests`**.\n- Interface **HTML5 + CSS3 Grid (3 colunas)** + **Fetch API** servida em `/`.\n- Suíte integrada **`node:test` + `node:assert/strict`** validando criação, transição de status, proteção SQLi e HTTP `429`.",
+      "learningOutcomes": [
+        "Aplicar constraints CHECK no SQLite e validação de domínio no servidor HTTP",
+        "Implementar rate limiting em memória com janela deslizante e status 429",
+        "Escrever testes de integração HTTP + SQLite com node:test e t.after()"
+      ],
+      "steps": [
+        {
+          "id": "proj-node-04-s1",
+          "title": "1. Modelar tabela tasks com CHECK constraint",
+          "descriptionMarkdown": "Restrinja `status` a `todo`, `doing` ou `done` diretamente no schema SQLite.",
+          "deliverable": "Schema `tasks` e prepared statements."
+        },
+        {
+          "id": "proj-node-04-s2",
+          "title": "2. Criar rate limiter em memória (429)",
+          "descriptionMarkdown": "Conte requisições por janela de tempo com `Map` e rejeite excessos com `429`.",
+          "deliverable": "Função `allowRequest(ip, now, limit, windowMs)`."
+        },
+        {
+          "id": "proj-node-04-s3",
+          "title": "3. Construir API REST + UI Kanban HTML5/CSS3",
+          "descriptionMarkdown": "Exponha `GET/POST /api/tasks`, `PATCH /api/tasks/:id` e layout Grid de 3 colunas em `/`.",
+          "deliverable": "Servidor `createTaskboardApp()` reutilizável."
+        },
+        {
+          "id": "proj-node-04-s4",
+          "title": "4. Validar tudo com node:test + assert/strict",
+          "descriptionMarkdown": "Teste ciclo completo, rejeição de status inválido (`400`) e rate limit (`429`).",
+          "deliverable": "Suíte passando 100% em `node --test`."
+        }
+      ],
+      "practice": {
+        "mode": "local-node",
+        "title": "Taskboard API + Kanban UI + Suíte node:test",
+        "instructions": "Complete `proj-04-taskboard.mjs` implementando `createTaskboardApp()` (SQLite + rate limit + HTML5 Kanban) e os testes automatizados com `describe`/`it`/`t.after` de `node:test`.",
+        "files": {
+          "filename": "proj-04-taskboard.mjs",
+          "code": "import http from 'node:http';\nimport { DatabaseSync } from 'node:sqlite';\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\n\n// TODO: implementar createTaskboardApp({ maxRequestsPerWindow }) e suíte describe/it\ndescribe('taskboard', () => {\n  it('placeholder', () => assert.ok(false, 'implementar'));\n});\n"
+        },
+        "solutionCode": "import http from 'node:http';\nimport { DatabaseSync } from 'node:sqlite';\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\n\nfunction createTaskboardApp({ maxRequests = 20 } = {}) {\n  const db = new DatabaseSync(':memory:');\n  db.exec('PRAGMA foreign_keys = ON; CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN (\\'todo\\',\\'doing\\',\\'done\\')));');\n  const insertTask = db.prepare('INSERT INTO tasks (title, status) VALUES (?, ?)');\n  const listTasks = db.prepare('SELECT id, title, status FROM tasks ORDER BY id');\n  const hits = new Map();\n\n  const ui = `<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\" /><title>Taskboard</title>\n<style>.board{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}</style></head>\n<body><main class=\"board\"><section><h2>Todo</h2></section><section><h2>Doing</h2></section><section><h2>Done</h2></section></main></body></html>`;\n\n  const server = http.createServer(async (req, res) => {\n    const ip = req.socket.remoteAddress ?? 'local';\n    const count = (hits.get(ip) ?? 0) + 1;\n    hits.set(ip, count);\n    if (count > maxRequests) {\n      res.writeHead(429, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ error: 'Too Many Requests' }));\n    }\n    if (req.method === 'GET' && req.url === '/') {\n      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });\n      return res.end(ui);\n    }\n    if (req.method === 'GET' && req.url === '/api/tasks') {\n      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ tasks: listTasks.all() }));\n    }\n    if (req.method === 'POST' && req.url === '/api/tasks') {\n      const chunks = [];\n      for await (const c of req) chunks.push(c);\n      const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));\n      const status = body.status ?? 'todo';\n      if (!['todo', 'doing', 'done'].includes(status)) {\n        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });\n        return res.end(JSON.stringify({ error: 'Status inválido' }));\n      }\n      const info = insertTask.run(String(body.title ?? ''), status);\n      res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' });\n      return res.end(JSON.stringify({ id: Number(info.lastInsertRowid), status }));\n    }\n    res.writeHead(404).end();\n  });\n\n  return { server, close: () => { server.close(); db.close(); } };\n}\n\ndescribe('Taskboard API + SQLite + Rate Limit', () => {\n  it('cria tarefas, rejeita status inválido e aplica HTTP 429', async (t) => {\n    const app = createTaskboardApp({ maxRequests: 3 });\n    await new Promise((r) => app.server.listen(0, '127.0.0.1', r));\n    t.after(() => app.close());\n    const base = `http://127.0.0.1:${app.server.address().port}`;\n\n    const r1 = await fetch(`${base}/api/tasks`, { method: 'POST', body: JSON.stringify({ title: 'Deploy', status: 'todo' }) });\n    assert.equal(r1.status, 201);\n    const r2 = await fetch(`${base}/api/tasks`, { method: 'POST', body: JSON.stringify({ title: 'Bug', status: 'invalid' }) });\n    assert.equal(r2.status, 400);\n    const r3 = await fetch(`${base}/api/tasks`);\n    assert.equal(r3.status, 200);\n    const r4 = await fetch(`${base}/api/tasks`);\n    assert.equal(r4.status, 429);\n  });\n});\n",
+        "expectedConsoleOutput": [
+          "▶ Taskboard API + SQLite + Rate Limit",
+          "  ✔ cria tarefas, rejeita status inválido e aplica HTTP 429",
+          "ℹ tests 1",
+          "ℹ pass 1",
+          "ℹ fail 0"
+        ],
+        "checks": [
+          {
+            "id": "p4-c1",
+            "description": "Define constraint CHECK no status do SQLite",
+            "type": "code-includes",
+            "target": "CHECK(status IN"
+          },
+          {
+            "id": "p4-c2",
+            "description": "Retorna HTTP 429 ao exceder limite",
+            "type": "code-includes",
+            "target": "writeHead(429"
+          },
+          {
+            "id": "p4-c3",
+            "description": "Serve Kanban HTML5 + CSS Grid",
+            "type": "code-includes",
+            "target": "grid-template-columns"
+          },
+          {
+            "id": "p4-c4",
+            "description": "Valida tudo com node:test e t.after",
+            "type": "code-regex",
+            "target": "t\\.after\\([\\s\\S]*assert\\.equal"
+          }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Node.js 22.13+"
+          ],
+          "quickCreatePowerShell": "node -e \"console.log('Salve como proj-04-taskboard.mjs e rode: node --test proj-04-taskboard.mjs')\"",
+          "quickCreateBash": "echo \"Salve como proj-04-taskboard.mjs e rode: node --test proj-04-taskboard.mjs\"",
+          "runCommand": "node --test proj-04-taskboard.mjs",
+          "howToVerifyLocally": [
+            "Execute `node --test proj-04-taskboard.mjs` e confirme `pass 1` e `fail 0`."
+          ],
+          "troubleshooting": [
+            "Em produção, associe o rate limiter a janelas temporais com limpeza periódica (TTL) para evitar crescimento indefinido do `Map`."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Node.js API — Test Runner (node:test)",
+          "url": "https://nodejs.org/docs/latest/api/test.html"
+        },
+        {
+          "title": "Node.js API — SQLite",
+          "url": "https://nodejs.org/docs/latest/api/sqlite.html"
         }
       ]
     }
