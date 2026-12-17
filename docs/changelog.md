@@ -4,6 +4,25 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.1.5] — 2026-12-17 — Destrinchamento Completo de Todas as 58 Aulas com Subtópicos (Benchmark MDN, web.dev e roadmap.sh)
+
+### Alterado
+- **Currículo completo (`content/*.json` — 58 aulas nas 6 trilhas, validado com base em MDN Web Docs, web.dev e roadmap.sh):**
+  - `content/html-css.json` (8 aulas, ~5.1k–6.8k chars/aula): destrinchamento em `h2`/`h3`/`h4` cobrindo tags semânticas/landmarks individuais (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`), tags de texto/mídia/tabelas, princípios POUR e ARIA, Box Model/Margin Collapse/Positioning/unidades modernas, Cascata/Especificidade/`@layer`/Custom Properties, matemática de Flexbox, CSS Grid/Subgrid/Container Queries, controles de formulários/Constraint Validation/`:has()` e responsividade/pipeline GPU/`prefers-reduced-motion`.
+  - `content/javascript.json` (12 aulas, ~5.4k–6.8k chars/aula): subtópicos detalhados para `var`/`let`/`const` + TDZ + 7 primitivos, coerção/Falsy/`??`/`?.`, arrays mutáveis vs imutáveis ES2023 + `structuredClone`, closures/escopo léxico, 4 regras do `this`/arrow/`bind`, HOFs (`map`, `filter`, `reduce`, `flatMap`, `Object.groupBy`), DOM seguro/XSS, Capturing/Bubbling/Event Delegation/`FormData`/`AbortController`, `classList`/`dataset`/Layout Thrashing, Event Loop (Microtasks vs Macrotasks), Promises/4 combinadores/`fetch`+`AbortSignal.timeout` e ES Modules/Live Bindings/`import()`.
+  - `content/typescript.json` (12 aulas, ~6.2k–7.2k chars/aula): subtópicos para tipos primitivos/inferência/`strict`, `any`/`unknown`/`void`/`never`, tuplas/`readonly`/`as const`, Structural Typing/`interface` vs `type`, Uniões Discriminadas + exaustividade `never`, Narrowing/Type Guards/Assertion Functions/TS 5.5, Funções/Overloads/Generics, Constraints/`keyof`/Indexed Access/Conditional/Template Literal Types, cada Utility Type (`Partial`, `Required`, `Readonly`, `Pick`, `Omit`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters`, `Awaited`), Classes/`#private`/`abstract`/`implements`, DOM/Eventos tipados e `import type`/`satisfies`/Type Erasure.
+  - `content/nodejs.json` (8 aulas, ~5.9k–6.9k chars/aula): arquitetura V8+libuv+Thread Pool, ESM/`node:`/`parseArgs`, `--env-file`/`--watch`/6 fases do Event Loop/`Worker Threads`, `node:fs/promises` + `node:path` + defesa completa contra Path Traversal, `Buffer` + 4 tipos de Streams + Backpressure + `pipeline()`, `node:http`/headers de segurança/Graceful Shutdown, leitura segura de body JSON em bytes/`413`/`415`/Slowloris, `node:sqlite` (`WAL`, `foreign_keys`, Prepared Statements, transações) e `node:test`/`node:assert/strict`/mocking nativo.
+  - `content/php.json` (8 aulas, ~5.6k–6.6k chars/aula): PHP CLI/`declare(strict_types=1)`/Union & Intersection Types/Named Arguments, `match` vs `switch`/`?->`/pipelines de arrays/arrow functions, Constructor Property Promotion/`readonly`/Property Hooks (PHP 8.4)/Backed Enums, Interfaces/DIP/Namespaces/Composer PSR-4/PHPStan, XSS (`htmlspecialchars`)/`password_hash` Argon2id/CSRF+`hash_equals`, `php -S`/Superglobais/API JSON (`JSON_THROW_ON_ERROR`), PDO SQLite/Prepared Statements/transações e `Throwable`/exceções de domínio/PHPUnit & Pest.
+  - `content/arquitetura-software.json` (10 aulas): adicionados subtópicos de níveis de arquitetura (Aplicação, Solução, Enterprise), comunicação real-time/push (SSE, WebSockets, Webhooks) e índices B-Tree compostos + níveis de isolamento ACID.
+- **Documentação:** `README.md` atualizado para `v2.1.5`.
+
+### Validado
+- Auditoria Markdown nas 58 aulas: `0` cercas abertas, `0` aninhamentos `**\`...\`**`.
+- `backend/`: `npm.cmd run validate:content` OK (`6` trilhas, `58` aulas, `666` exercícios, `24` projetos); `build` OK; `npm.cmd test` **4/4 arquivos, 19/19 testes** passando.
+- `frontend/`: `npm.cmd run build` OK; `npm.cmd test` **11/11 arquivos, 23/23 testes** passando.
+
+---
+
 ## [2.1.4] — 2026-12-17 — Animações de Movimento e Microinterações na Interface
 
 ### Alterado
