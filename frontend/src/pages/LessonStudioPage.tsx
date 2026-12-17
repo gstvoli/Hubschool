@@ -415,7 +415,7 @@ export function LessonStudioPage() {
         <section
           className={`${
             isRightPaneMinimized ? 'flex-1' : 'lg:w-[42%] lg:shrink-0'
-          } min-w-0 space-y-4`}
+          } min-w-0 space-y-4 transition-all duration-300 ease-out`}
           aria-label="Conteúdo teórico e anotações"
         >
           <div className="card overflow-hidden">
@@ -450,7 +450,7 @@ export function LessonStudioPage() {
             </div>
 
             {leftTab === 'content' && (
-              <div className="p-5 space-y-6">
+              <div className="p-5 space-y-6 hs-animate-fade-in">
                 {lesson.objectives.length > 0 && (
                   <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-4">
                     <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand-800">
@@ -507,7 +507,7 @@ export function LessonStudioPage() {
             )}
 
             {leftTab === 'notes' && (
-              <form onSubmit={handleSaveNote} className="p-5 space-y-3">
+              <form onSubmit={handleSaveNote} className="p-5 space-y-3 hs-animate-fade-in">
                 <label htmlFor="lesson-notes-textarea" className="label">
                   Suas anotações pessoais desta aula
                 </label>
@@ -535,17 +535,17 @@ export function LessonStudioPage() {
 
         {/* Right Pane: Practice Studio & Exercises (Minimizable to Side Menu) */}
         <section
-          className={
+          className={`${
             isRightPaneMinimized
               ? 'w-full lg:w-14 lg:shrink-0'
               : 'flex-1 min-w-0 space-y-3'
-          }
+          } transition-all duration-300 ease-out`}
           aria-label="Estúdio de prática e exercícios"
         >
           {isRightPaneMinimized && (
             <aside
               aria-label="Menu lateral do painel de prática"
-              className="card flex flex-row items-center justify-between gap-2 p-2 lg:sticky lg:top-20 lg:flex-col lg:py-3"
+              className="card hs-animate-slide-in-right flex flex-row items-center justify-between gap-2 p-2 lg:sticky lg:top-20 lg:flex-col lg:py-3"
             >
               <button
                 type="button"
@@ -617,9 +617,9 @@ export function LessonStudioPage() {
           )}
 
           {/* Keep right-pane studio mounted while minimized to preserve unsaved user input */}
-          <div className={isRightPaneMinimized ? 'hidden' : 'space-y-3'}>
+          <div className={isRightPaneMinimized ? 'hidden' : 'space-y-3 hs-animate-fade-slide-up'}>
             {activeExercise && (
-              <div className="card flex flex-wrap items-center justify-between gap-2 border-brand-300 bg-brand-50 px-4 py-3">
+              <div className="card hs-animate-fade-slide-up flex flex-wrap items-center justify-between gap-2 border-brand-300 bg-brand-50 px-4 py-3">
                 <div className="text-xs">
                   <span className="font-bold text-brand-800">
                     Praticando Exercício #{activeExercise.number}: {activeExercise.title}
@@ -833,7 +833,7 @@ export function LessonStudioPage() {
                 </div>
 
                 {rightTab === 'exercises' && (
-                  <div className="card p-4 space-y-4">
+                  <div className="card p-4 space-y-4 hs-animate-fade-in">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-slate-700">
                         Progresso nos Exercícios
@@ -854,7 +854,7 @@ export function LessonStudioPage() {
                         return (
                           <li
                             key={ex.id}
-                            className={`rounded-xl border p-4 space-y-3 ${
+                            className={`rounded-xl border p-4 space-y-3 transition-colors duration-200 ${
                               isDone
                                 ? 'border-emerald-200 bg-emerald-50/40'
                                 : 'border-slate-200 bg-white'
@@ -902,7 +902,7 @@ export function LessonStudioPage() {
                                   {hintOpen ? 'Ocultar dica' : 'Ver dica'}
                                 </button>
                                 {hintOpen && (
-                                  <p className="mt-1.5 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
+                                  <p className="mt-1.5 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900 hs-animate-expand-in">
                                     {ex.hint}
                                   </p>
                                 )}
@@ -949,7 +949,7 @@ export function LessonStudioPage() {
 
                                 {feedback && (
                                   <div
-                                    className={`flex items-start gap-2 rounded-lg p-2.5 text-xs ${
+                                    className={`hs-animate-fade-slide-up flex items-start gap-2 rounded-lg p-2.5 text-xs ${
                                       feedback.correct
                                         ? 'bg-emerald-50 text-emerald-900'
                                         : 'bg-rose-50 text-rose-900'

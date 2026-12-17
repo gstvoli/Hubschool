@@ -165,7 +165,7 @@ export function Layout() {
                   <Layers className="h-4 w-4" />
                   <span>Trilhas</span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
                       tracksMenuOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -175,7 +175,7 @@ export function Layout() {
                   <div
                     role="menu"
                     aria-label="Categorias de trilhas"
-                    className="card absolute left-0 top-full mt-2 w-56 p-1.5 shadow-lg z-40 space-y-1"
+                    className="card hs-animate-dropdown-in absolute left-0 top-full mt-2 w-56 p-1.5 shadow-lg z-40 space-y-1"
                   >
                     {TRACK_CATEGORIES.map((cat) => {
                       const isCatActive = activeCategory === cat.id || isCategoryRoute(cat);
@@ -200,7 +200,11 @@ export function Layout() {
                               <CatIcon className="h-3.5 w-3.5" />
                               <span>{cat.label}</span>
                             </span>
-                            <ChevronRight className="h-3.5 w-3.5" />
+                            <ChevronRight
+                              className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                                activeCategory === cat.id ? 'translate-x-0.5' : ''
+                              }`}
+                            />
                           </button>
 
                           {activeCategory === cat.id && (
@@ -208,7 +212,7 @@ export function Layout() {
                               <div
                                 role="menu"
                                 aria-label={`Ferramentas de ${cat.label}`}
-                                className="card w-60 p-1.5 shadow-lg space-y-0.5"
+                                className="card hs-animate-submenu-in w-60 p-1.5 shadow-lg space-y-0.5"
                               >
                                 {cat.items.map((item) => (
                                   <NavLink
@@ -294,7 +298,7 @@ export function Layout() {
                 <div
                   role="menu"
                   aria-label="Temas disponíveis"
-                  className="card absolute right-0 mt-2 w-60 p-2 shadow-lg z-40 space-y-1"
+                  className="card hs-animate-dropdown-in absolute right-0 mt-2 w-60 p-2 shadow-lg z-40 space-y-1"
                 >
                   <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Tema da Interface (7)
@@ -327,7 +331,7 @@ export function Layout() {
                           </span>
                           <span>{item.label}</span>
                         </span>
-                        {selected && <Check className="h-3.5 w-3.5" />}
+                        {selected && <Check className="h-3.5 w-3.5 hs-animate-pop-in" />}
                       </button>
                     );
                   })}
@@ -347,7 +351,7 @@ export function Layout() {
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-slate-200 px-4 py-3 lg:hidden space-y-3">
+          <div className="hs-animate-slide-down border-t border-slate-200 px-4 py-3 lg:hidden space-y-3">
             <form onSubmit={handleQuickSearch} className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
@@ -397,14 +401,14 @@ export function Layout() {
                     Trilhas
                   </span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
                       mobileTracksOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
                 {mobileTracksOpen && (
-                  <div className="space-y-2.5 px-1 pb-1">
+                  <div className="hs-animate-expand-in space-y-2.5 px-1 pb-1">
                     {TRACK_CATEGORIES.map((cat) => (
                       <div key={cat.id} className="space-y-1">
                         <p

@@ -439,7 +439,7 @@ export function ArchitectureCaseStudio({
                           {hintOpen ? 'Ocultar dica' : 'Ver Dica'}
                         </button>
                         {hintOpen && (
-                          <p className="mt-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
+                          <p className="hs-animate-expand-in mt-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
                             {ex.hint}
                           </p>
                         )}
@@ -675,7 +675,7 @@ export function ArchitectureCaseStudio({
             {showSaveForm && onSaveSnippet && (
               <form
                 onSubmit={handleSaveSnippetSubmit}
-                className="flex flex-wrap items-center gap-2 border-t px-3 py-2"
+                className="hs-animate-expand-in flex flex-wrap items-center gap-2 border-t px-3 py-2"
                 style={{
                   borderColor: 'var(--hs-border)',
                   backgroundColor: 'var(--hs-surface-alt)',
@@ -718,7 +718,7 @@ export function ArchitectureCaseStudio({
                   return (
                     <li
                       key={check.id}
-                      className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+                      className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs transition-colors duration-200 ${
                         res
                           ? res.passed
                             ? 'border-emerald-200 bg-emerald-50 text-emerald-900'

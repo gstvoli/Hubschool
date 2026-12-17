@@ -4,6 +4,21 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.1.4] — 2026-12-17 — Animações de Movimento e Microinterações na Interface
+
+### Alterado
+- **`frontend/src/index.css`:**
+  - Adicionadas transições suaves e microinterações em `.btn` (elevação sutil no hover e escala no clique), `.card` e `.hs-nav-link`.
+  - Adicionados keyframes e classes utilitárias (`hs-animate-dropdown-in`, `hs-animate-submenu-in`, `hs-animate-slide-down`, `hs-animate-slide-in-right`, `hs-animate-fade-slide-up`, `hs-animate-expand-in`, `hs-animate-fade-in`, `hs-animate-pop-in`) com suporte a `@media (prefers-reduced-motion: reduce)`.
+- **`frontend/src/components/Layout.tsx`:**
+  - Animados o dropdown `Trilhas`, o submenu lateral de categorias, o seletor de 7 temas, o menu mobile e o accordion `Trilhas` mobile, além de transição nos chevrons e ícone de tema selecionado.
+- **`frontend/src/pages/LessonStudioPage.tsx`:**
+  - Adicionada transição de largura (`transition-all duration-300 ease-out`) entre os painéis esquerdo e direito ao minimizar/restaurar o painel lateral, animação de entrada no `<aside>` minimizado (`hs-animate-slide-in-right`) e na restauração (`hs-animate-fade-slide-up`), além de animações nas abas, dicas, banner de exercício ativo e feedback de quizzes.
+- **`frontend/src/components/` e `frontend/src/pages/`:**
+  - Animados formulários de salvar snippet (`ArchitectureCaseStudio`, `WebPlaygroundStudio`, `LocalLabStudio`), dicas e critérios, ícone de confirmação do `CopyButton`, hover dos cards no `DashboardPage` e painel de módulos no `TrackDetailPage`.
+
+---
+
 ## [2.1.3] — 2026-12-17 — Regra SemVer (`v2.1.x`) no `AGENTS.md` e Sincronização do `README.md`
 
 ### Alterado

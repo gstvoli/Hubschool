@@ -388,7 +388,7 @@ export function DashboardPage() {
                   return (
                     <article
                       key={track.slug}
-                      className="card flex flex-col justify-between p-5 transition-shadow hover:shadow-md"
+                      className="card flex flex-col justify-between p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                     >
                       <div>
                         <div className="flex flex-wrap items-start justify-between gap-2">

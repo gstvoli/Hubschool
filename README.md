@@ -91,7 +91,7 @@ Hubschool/
 | [docs/guia-uso.md](docs/guia-uso.md) | Guia das telas: Dashboard, Raio-X, Estúdio, `ArchitectureCaseStudio`, Projetos, Busca e Temas | Aprovado |
 | [docs/proximos-passos.md](docs/proximos-passos.md) | Checklist rápido para clonar, subir, testar e validar em outro PC | Ativo |
 | [docs/guia-antigravity-swarm.md](docs/guia-antigravity-swarm.md) | Como retomar o projeto e o `/swarm` (13 membros) no Antigravity | Ativo |
-| [docs/changelog.md](docs/changelog.md) | Registro cronológico de decisões e entregas (`1.0.0`, `2.0.0`, `2.0.1`, `2.1.0`..`2.1.3`) | Ativo |
+| [docs/changelog.md](docs/changelog.md) | Registro cronológico de decisões e entregas (`1.0.0`, `2.0.0`, `2.0.1`, `2.1.0`..`2.1.4`) | Ativo |
 | [AGENTS.md](AGENTS.md) | Contexto automático para Antigravity (stack, segurança e papéis `/swarm`) | Ativo |
 
 ## Estrutura da Equipe (`/swarm` — 13 Membros)

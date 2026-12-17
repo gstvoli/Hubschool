@@ -240,7 +240,7 @@ export function TrackDetailPage() {
 
       {/* Tab Panels */}
       {activeTab === 'modules' && (
-        <section className="space-y-5" aria-label="Módulos e aulas">
+        <section className="space-y-5 hs-animate-fade-in" aria-label="Módulos e aulas">
           {track.modules.map((mod, modIdx) => (
             <div key={mod.id} className="card overflow-hidden">
               <div className="border-b border-slate-200 bg-slate-50 px-5 py-4">
