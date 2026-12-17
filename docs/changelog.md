@@ -4,6 +4,17 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.1.6] — 2026-12-17 — Favicon Personalizado do Portal
+
+### Adicionado
+- **`frontend/public/favicon.png` e `frontend/index.html`:**
+  - Adicionado ícone oficial do Hubschool otimizado para `256x256` PNG (`36,7 KB`) em `frontend/public/favicon.png` e configurado em `frontend/index.html` (`<link rel="icon">` e `<link rel="apple-touch-icon">`).
+
+### Validado
+- `frontend/`: `npm.cmd run build` OK (com `dist/favicon.png` emitido pelo Vite); `npm.cmd test` **11/11 arquivos, 23/23 testes** passando.
+
+---
+
 ## [2.1.5] — 2026-12-17 — Destrinchamento Completo de Todas as 58 Aulas com Subtópicos (Benchmark MDN, web.dev e roadmap.sh)
 
 ### Alterado
