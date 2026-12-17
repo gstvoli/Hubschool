@@ -40,6 +40,7 @@ Inclui Raio-X por tecnologia/disciplina, Estúdio Split-Pane com Playground Web 
 6. **Validação antes de aprovar mudanças**:
    - `backend/`: `npm.cmd run validate:content`, `npm.cmd run build` e `npm.cmd test`
    - `frontend/`: `npm.cmd run build` e `npm.cmd test`
+7. **Documentação, Commit e Push Obrigatórios**: ao finalizar qualquer alteração validada (após passar os checks da regra 6 e validar `git diff --cached --name-only` da regra 5), sempre registrar o resumo em `docs/changelog.md`, criar commit seguindo Conventional Commits em `main` e executar `git push` para o repositório remoto (`https://github.com/gstvoli/Hubschool`).
 
 ## 4. Esquema Padrão da Equipe (`/swarm` — 13 Membros)
 Quando uma sessão `/swarm` operar neste projeto, usar esta divisão de papéis com **posse exclusiva de arquivos** (nunca colocar dois workers editando o mesmo arquivo):
@@ -63,4 +64,4 @@ Quando uma sessão `/swarm` operar neste projeto, usar esta divisão de papéis 
 Regras de operação do swarm:
 - Somente `@coordinator` fala com o usuário.
 - Mudanças de contrato passam por `@requisitos` / `@arquiteto` antes de alterar `content/`, `backend/` ou `frontend/`.
-- Somente `@documentador` executa `git add`, `git commit` e `git push` (repositório remoto `https://github.com/gstvoli/Hubschool`, apenas quando autorizado pelo coordenador/usuário).
+- Somente `@documentador` executa `git add`, `git commit` e `git push` (repositório remoto `https://github.com/gstvoli/Hubschool`, obrigatório ao final de cada entrega validada).

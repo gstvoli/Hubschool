@@ -328,8 +328,26 @@ describe('Seção Arquitetura de Software, Navbar por Categoria e Estúdio Quiz/
       }
     );
 
-    // Abre exercício kind="code" pela aba esquerda Exercícios e valida no ArchitectureCaseStudio
-    await user.click(screen.getByRole('tab', { name: /Exercícios/ }));
+    // Verifica que a aba Exercícios não fica no painel esquerdo junto com Conteúdo e Anotações
+    expect(screen.queryByRole('tab', { name: /^Exercícios/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Conteúdo da Aula/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Minhas Anotações/ })).toBeInTheDocument();
+
+    // Minimiza painel direito após digitar no ADR e restaura sem perder dados
+    const adrInput = screen.getByRole('textbox');
+    await user.clear(adrInput);
+    await user.type(adrInput, 'ADR-0001 rascunho preservado');
+
+    await user.click(screen.getByRole('button', { name: 'Minimizar painel lateral' }));
+    expect(
+      screen.getByRole('complementary', { name: 'Menu lateral do painel de prática' })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Restaurar painel lateral' }));
+    expect(screen.getByRole('textbox')).toHaveValue('ADR-0001 rascunho preservado');
+
+    // Abre exercício kind="code" pela aba Questões de Múltipla Escolha no painel lateral
+    await user.click(screen.getByRole('tab', { name: /Questões de Múltipla Escolha/ }));
     await user.click(screen.getByRole('button', { name: 'Praticar no Estudo de Caso' }));
     expect(
       screen.getByText('Praticando Exercício #3: Escrever Trade-off C4')

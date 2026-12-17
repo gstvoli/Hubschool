@@ -4,6 +4,24 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.1.2] — 2026-12-17 — Conteúdo Expandido de Arquitetura de Software e Menu Lateral Minimizável no Estúdio
+
+### Alterado
+- **`content/arquitetura-software.json`:**
+  - Revisadas e detalhadas todas as **10 aulas** dos 4 módulos com exemplos práticos e referências conceituadas (C4 Model nos 4 níveis com diagramas Mermaid, ADRs com ciclo de vida completo e exemplo MADR, Fitness Functions, Connascence, SOLID, GoF/PoEAA, Hexagonal/Clean/Vertical Slice, DDD Subdomínios/ACL/Agregados, Monólito Modular/Strangler Fig, REST/GraphQL/gRPC/Keyset/`Idempotency-Key`/RFC 9457, EDA/Transactional Outbox/Sagas/CQRS, Singleflight/CAP/PACELC, Full Jitter/Golden Signals/OpenTelemetry/SLI-SLO-Error Budget e Zero Trust/STRIDE).
+- **`frontend/src/pages/LessonStudioPage.tsx` e `frontend/src/components/ArchitectureCaseStudio.tsx`:**
+  - Aba de **Exercícios** movida para o painel direito em todos os modos de prática, mantendo o painel esquerdo exclusivo para `Conteúdo da Aula` e `Minhas Anotações`.
+  - Adicionado botão **Minimizar** no painel direito, recolhendo-o para um menu lateral compacto com atalhos rápidos (`Prática` / `Estudo de Caso` e `Exercícios`), expandindo a área de leitura sem desmontar componentes nem perder rascunhos inseridos.
+- **`AGENTS.md` e `frontend/src/__tests__/architectureSection.test.tsx`:**
+  - Adicionada regra obrigatória no `AGENTS.md` para sempre documentar, commitar e subir alterações validadas ao GitHub (`main`).
+  - Atualizado teste de integração cobrindo remoção da aba esquerda de exercícios e ciclo minimizar/restaurar com preservação de rascunho ADR.
+
+### Validado
+- `backend/`: `npm.cmd run validate:content` OK (`6` trilhas, `58` aulas, `666` exercícios, `24` projetos); `build` OK; `npm.cmd test` **4/4 arquivos, 19/19 testes** passando.
+- `frontend/`: `npm.cmd run build` OK; `npm.cmd test` **11/11 arquivos, 23/23 testes** passando.
+
+---
+
 ## [2.1.1] — 2026-12-17 — Dropdown Aninhado na Navbar (`Trilhas` -> `Desenvolvimento` / `Arquitetura`)
 
 ### Alterado

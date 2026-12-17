@@ -37,6 +37,8 @@ interface ArchitectureCaseStudioProps {
   completedExerciseIds?: string[];
   quizAnswers?: Record<string, number>;
   defaultTab?: 'quiz' | 'case';
+  requestedTab?: { tab: 'quiz' | 'case'; nonce: number };
+  headerAction?: React.ReactNode;
   onSubmitQuiz?: (
     exercise: LessonExercise,
     selectedOption: number,
@@ -68,6 +70,8 @@ export function ArchitectureCaseStudio({
   completedExerciseIds = [],
   quizAnswers = {},
   defaultTab,
+  requestedTab,
+  headerAction,
   onSubmitQuiz,
   onCompleteCodeExercise,
   onChallengePassed,
@@ -120,6 +124,12 @@ export function ArchitectureCaseStudio({
     setSnippetTitle(title || filename);
     setSaveFeedback(null);
   }, [defaultTab, exercises.length, filename, title]);
+
+  useEffect(() => {
+    if (requestedTab) {
+      setActiveTab(requestedTab.tab);
+    }
+  }, [requestedTab]);
 
   const completedCount = useMemo(
     () => exercises.filter((ex) => completedExerciseIds.includes(ex.id)).length,
@@ -262,44 +272,50 @@ export function ArchitectureCaseStudio({
 
       {/* Abas do Estúdio de Arquitetura */}
       <div
-        className="flex flex-wrap items-center gap-2 border-b pb-2"
+        className="flex flex-wrap items-center justify-between gap-2 border-b pb-2"
         style={{ borderColor: 'var(--hs-border)' }}
-        role="tablist"
-        aria-label="Modos do estúdio de arquitetura"
       >
-        {exercises.length > 0 && (
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Modos do estúdio de arquitetura"
+        >
+          {exercises.length > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'quiz'}
+              onClick={() => setActiveTab('quiz')}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                activeTab === 'quiz' ? 'hs-nav-link-active' : 'hs-nav-link'
+              }`}
+              style={{
+                borderColor: activeTab === 'quiz' ? 'var(--hs-accent)' : 'var(--hs-border)',
+              }}
+            >
+              <ListChecks className="h-3.5 w-3.5" />
+              Questões de Múltipla Escolha ({completedCount}/{exercises.length})
+            </button>
+          )}
+
           <button
             type="button"
             role="tab"
-            aria-selected={activeTab === 'quiz'}
-            onClick={() => setActiveTab('quiz')}
+            aria-selected={activeTab === 'case'}
+            onClick={() => setActiveTab('case')}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-              activeTab === 'quiz' ? 'hs-nav-link-active' : 'hs-nav-link'
+              activeTab === 'case' ? 'hs-nav-link-active' : 'hs-nav-link'
             }`}
             style={{
-              borderColor: activeTab === 'quiz' ? 'var(--hs-accent)' : 'var(--hs-border)',
+              borderColor: activeTab === 'case' ? 'var(--hs-accent)' : 'var(--hs-border)',
             }}
           >
-            <ListChecks className="h-3.5 w-3.5" />
-            Questões de Múltipla Escolha ({completedCount}/{exercises.length})
+            <FileText className="h-3.5 w-3.5" />
+            Estudo de Caso &amp; ADR Prático
           </button>
-        )}
+        </div>
 
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'case'}
-          onClick={() => setActiveTab('case')}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-            activeTab === 'case' ? 'hs-nav-link-active' : 'hs-nav-link'
-          }`}
-          style={{
-            borderColor: activeTab === 'case' ? 'var(--hs-accent)' : 'var(--hs-border)',
-          }}
-        >
-          <FileText className="h-3.5 w-3.5" />
-          Estudo de Caso &amp; ADR Prático
-        </button>
+        {headerAction && <div className="shrink-0">{headerAction}</div>}
       </div>
 
       {activeTab === 'quiz' && exercises.length > 0 ? (

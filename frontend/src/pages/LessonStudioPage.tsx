@@ -8,10 +8,13 @@ import {
   Clock,
   Code2,
   ExternalLink,
+  FileText,
   HelpCircle,
   Lightbulb,
   ListChecks,
   NotebookPen,
+  PanelRightClose,
+  PanelRightOpen,
   Save,
   Target,
   Trophy,
@@ -26,7 +29,8 @@ import { LocalLabStudio } from '../components/LocalLabStudio';
 import { ArchitectureCaseStudio } from '../components/ArchitectureCaseStudio';
 import { PageContentGate } from '../components/PageLoader';
 
-type LeftTab = 'content' | 'exercises' | 'notes';
+type LeftTab = 'content' | 'notes';
+type RightTab = 'practice' | 'exercises';
 
 export function LessonStudioPage() {
   const { slug, lessonId } = useParams<{ slug: string; lessonId: string }>();
@@ -36,8 +40,14 @@ export function LessonStudioPage() {
   const [resolvedRouteKey, setResolvedRouteKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const initialTab = searchParams.get('tab') === 'exercises' ? 'exercises' : 'content';
-  const [leftTab, setLeftTab] = useState<LeftTab>(initialTab);
+  const [leftTab, setLeftTab] = useState<LeftTab>('content');
+  const [rightTab, setRightTab] = useState<RightTab>(
+    searchParams.get('tab') === 'exercises' ? 'exercises' : 'practice'
+  );
+  const [isRightPaneMinimized, setIsRightPaneMinimized] = useState(false);
+  const [archRequestedTab, setArchRequestedTab] = useState<
+    { tab: 'quiz' | 'case'; nonce: number } | undefined
+  >(undefined);
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
   const [noteFeedback, setNoteFeedback] = useState<string | null>(null);
@@ -53,7 +63,9 @@ export function LessonStudioPage() {
 
   useEffect(() => {
     if (searchParams.get('tab') === 'exercises') {
-      setLeftTab('exercises');
+      setRightTab('exercises');
+      setArchRequestedTab({ tab: 'quiz', nonce: Date.now() });
+      setIsRightPaneMinimized(false);
     }
   }, [searchParams]);
 
@@ -73,7 +85,10 @@ export function LessonStudioPage() {
         setOpenHints({});
         setDraftQuizSelections(res.userState.quizAnswers ?? {});
         setQuizFeedback({});
-        setLeftTab(searchParams.get('tab') === 'exercises' ? 'exercises' : 'content');
+        setLeftTab('content');
+        setRightTab(searchParams.get('tab') === 'exercises' ? 'exercises' : 'practice');
+        setIsRightPaneMinimized(false);
+        setArchRequestedTab(undefined);
         setError(null);
         setResolvedRouteKey(targetKey);
       })
@@ -395,11 +410,13 @@ export function LessonStudioPage() {
       </header>
 
       {/* Split-Pane Studio */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Pane: Theory, Exercises & Notes */}
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        {/* Left Pane: Theory & Notes */}
         <section
-          className="lg:col-span-5 space-y-4"
-          aria-label="Conteúdo teórico, exercícios e anotações"
+          className={`${
+            isRightPaneMinimized ? 'flex-1' : 'lg:w-[42%] lg:shrink-0'
+          } min-w-0 space-y-4`}
+          aria-label="Conteúdo teórico e anotações"
         >
           <div className="card overflow-hidden">
             <div className="flex border-b border-slate-200 bg-slate-50" role="tablist">
@@ -415,20 +432,6 @@ export function LessonStudioPage() {
                 }`}
               >
                 Conteúdo da Aula
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={leftTab === 'exercises'}
-                onClick={() => setLeftTab('exercises')}
-                className={`flex-1 inline-flex items-center justify-center gap-1 px-3 py-2.5 text-xs font-semibold transition-colors ${
-                  leftTab === 'exercises'
-                    ? 'border-b-2 border-brand-600 bg-white text-brand-700'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <ListChecks className="h-3.5 w-3.5" />
-                Exercícios ({completedCount}/{exercises.length})
               </button>
               <button
                 type="button"
@@ -503,14 +506,334 @@ export function LessonStudioPage() {
               </div>
             )}
 
-            {leftTab === 'exercises' && (
-              <div className="p-4 space-y-4">
-                {exercises.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    Nenhum exercício cadastrado para esta aula ainda.
-                  </p>
-                ) : (
-                  <>
+            {leftTab === 'notes' && (
+              <form onSubmit={handleSaveNote} className="p-5 space-y-3">
+                <label htmlFor="lesson-notes-textarea" className="label">
+                  Suas anotações pessoais desta aula
+                </label>
+                <textarea
+                  id="lesson-notes-textarea"
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  rows={14}
+                  placeholder="Anote dúvidas, insights, comandos úteis ou resumos..."
+                  className="input font-sans text-sm"
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-emerald-700">
+                    {noteFeedback ?? ''}
+                  </span>
+                  <button type="submit" disabled={savingNote} className="btn btn-primary btn-sm">
+                    <Save className="h-3.5 w-3.5" />
+                    {savingNote ? 'Salvando...' : 'Salvar Anotação'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </section>
+
+        {/* Right Pane: Practice Studio & Exercises (Minimizable to Side Menu) */}
+        <section
+          className={
+            isRightPaneMinimized
+              ? 'w-full lg:w-14 lg:shrink-0'
+              : 'flex-1 min-w-0 space-y-3'
+          }
+          aria-label="Estúdio de prática e exercícios"
+        >
+          {isRightPaneMinimized && (
+            <aside
+              aria-label="Menu lateral do painel de prática"
+              className="card flex flex-row items-center justify-between gap-2 p-2 lg:sticky lg:top-20 lg:flex-col lg:py-3"
+            >
+              <button
+                type="button"
+                onClick={() => setIsRightPaneMinimized(false)}
+                aria-label="Restaurar painel lateral"
+                title="Restaurar painel lateral"
+                className="btn btn-secondary btn-sm px-2"
+              >
+                <PanelRightOpen className="h-4 w-4" />
+                <span className="lg:hidden">Abrir Painel</span>
+              </button>
+
+              <div className="flex flex-row items-center gap-1.5 lg:flex-col lg:w-full">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsRightPaneMinimized(false);
+                    if (practice.mode === 'arch-case') {
+                      setArchRequestedTab({ tab: 'case', nonce: Date.now() });
+                    } else {
+                      setRightTab('practice');
+                    }
+                  }}
+                  title={
+                    practice.mode === 'arch-case'
+                      ? 'Abrir Estudo de Caso & ADR'
+                      : 'Abrir Prática da Aula'
+                  }
+                  aria-label="Abrir Prática"
+                  className="btn btn-ghost btn-sm px-2"
+                >
+                  {practice.mode === 'arch-case' ? (
+                    <FileText className="h-4 w-4" />
+                  ) : (
+                    <Code2 className="h-4 w-4" />
+                  )}
+                  <span className="text-xs lg:hidden">
+                    {practice.mode === 'arch-case' ? 'Estudo de Caso' : 'Prática'}
+                  </span>
+                </button>
+
+                {exercises.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsRightPaneMinimized(false);
+                      if (practice.mode === 'arch-case') {
+                        setArchRequestedTab({ tab: 'quiz', nonce: Date.now() });
+                      } else {
+                        setRightTab('exercises');
+                      }
+                    }}
+                    title={`Abrir Exercícios (${completedCount}/${exercises.length})`}
+                    aria-label="Abrir Exercícios"
+                    className="btn btn-ghost btn-sm flex-col gap-0.5 px-1.5 py-1.5"
+                  >
+                    <ListChecks className="h-4 w-4" />
+                    <span className="text-[10px] font-bold leading-none">
+                      {completedCount}/{exercises.length}
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <span className="hidden select-none text-[10px] font-semibold uppercase tracking-wider text-slate-400 lg:block [writing-mode:vertical-rl] rotate-180 py-2">
+                Prática &amp; Exercícios
+              </span>
+            </aside>
+          )}
+
+          {/* Keep right-pane studio mounted while minimized to preserve unsaved user input */}
+          <div className={isRightPaneMinimized ? 'hidden' : 'space-y-3'}>
+            {activeExercise && (
+              <div className="card flex flex-wrap items-center justify-between gap-2 border-brand-300 bg-brand-50 px-4 py-3">
+                <div className="text-xs">
+                  <span className="font-bold text-brand-800">
+                    Praticando Exercício #{activeExercise.number}: {activeExercise.title}
+                  </span>
+                  <p className="text-slate-600">{activeExercise.prompt}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveExercise(null)}
+                  className="btn btn-secondary btn-sm shrink-0"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Voltar para Prática da Aula
+                </button>
+              </div>
+            )}
+
+            {practice.mode === 'arch-case' ? (
+              <ArchitectureCaseStudio
+                key={activeExercise ? `arch-ex-${activeExercise.id}` : `arch-${lesson.id}`}
+                trackSlug={track.slug}
+                title={
+                  activeExercise
+                    ? `Exercício #${activeExercise.number}: ${activeExercise.title}`
+                    : practice.title
+                }
+                instructions={activeExercise ? activeExercise.prompt : practice.instructions}
+                filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
+                initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
+                solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
+                checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
+                defaultTab={activeExercise ? 'case' : undefined}
+                requestedTab={archRequestedTab}
+                headerAction={
+                  <button
+                    type="button"
+                    onClick={() => setIsRightPaneMinimized(true)}
+                    aria-label="Minimizar painel lateral"
+                    title="Minimizar painel para expandir leitura"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <PanelRightClose className="h-3.5 w-3.5" />
+                    Minimizar
+                  </button>
+                }
+                exercises={exercises}
+                completedExerciseIds={completedIds}
+                quizAnswers={userState.quizAnswers ?? {}}
+                onSubmitQuiz={async (exercise, selectedOption, isCorrect) => {
+                  await api.updateExerciseProgress(exercise.id, {
+                    trackSlug: track.slug,
+                    lessonId: lesson.id,
+                    completed: isCorrect,
+                    selectedOption,
+                  });
+                  setData((prev) => {
+                    if (!prev) return prev;
+                    const existing = prev.userState.completedExerciseIds ?? [];
+                    const nextCompleted = isCorrect
+                      ? existing.includes(exercise.id)
+                        ? existing
+                        : [...existing, exercise.id]
+                      : existing;
+                    return {
+                      ...prev,
+                      userState: {
+                        ...prev.userState,
+                        completedExerciseIds: nextCompleted,
+                        quizAnswers: {
+                          ...(prev.userState.quizAnswers ?? {}),
+                          [exercise.id]: selectedOption,
+                        },
+                      },
+                    };
+                  });
+                }}
+                onCompleteCodeExercise={async (exercise) => {
+                  await handleExercisePassed(exercise.id);
+                }}
+                onChallengePassed={
+                  activeExercise
+                    ? () => handleExercisePassed(activeExercise.id)
+                    : handleChallengePassed
+                }
+                onSaveSnippet={async (payload) => {
+                  await api.createSnippet({
+                    trackSlug: track.slug,
+                    lessonId: lesson.id,
+                    ...payload,
+                  });
+                }}
+              />
+            ) : (
+              <>
+                {/* Right-pane tab bar + Minimize button for Web Playground & Local Lab */}
+                <div className="card flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-2" role="tablist">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={rightTab === 'practice'}
+                      onClick={() => setRightTab('practice')}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        rightTab === 'practice'
+                          ? 'border-brand-600 bg-brand-50 text-brand-700'
+                          : 'border-slate-200 text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Code2 className="h-3.5 w-3.5" />
+                      {isWebMode ? 'Playground Prático' : 'Laboratório Guiado'}
+                    </button>
+
+                    {exercises.length > 0 && (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={rightTab === 'exercises'}
+                        onClick={() => setRightTab('exercises')}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          rightTab === 'exercises'
+                            ? 'border-brand-600 bg-brand-50 text-brand-700'
+                            : 'border-slate-200 text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        <ListChecks className="h-3.5 w-3.5" />
+                        Exercícios ({completedCount}/{exercises.length})
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsRightPaneMinimized(true)}
+                    aria-label="Minimizar painel lateral"
+                    title="Minimizar painel para expandir leitura"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <PanelRightClose className="h-3.5 w-3.5" />
+                    Minimizar
+                  </button>
+                </div>
+
+                {/* Keep Playground/Lab mounted when switching to Exercises tab */}
+                <div className={rightTab === 'practice' ? '' : 'hidden'}>
+                  {isWebMode ? (
+                    <WebPlaygroundStudio
+                      key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
+                      mode={practice.mode as 'web-html-css' | 'web-js' | 'web-ts'}
+                      trackSlug={track.slug}
+                      lessonId={lesson.id}
+                      title={
+                        activeExercise
+                          ? `Exercício #${activeExercise.number}: ${activeExercise.title}`
+                          : practice.title
+                      }
+                      instructions={activeExercise ? activeExercise.prompt : practice.instructions}
+                      filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
+                      initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
+                      initialHtml={activeExercise?.starterFiles?.html ?? practice.files.html ?? ''}
+                      initialCss={activeExercise?.starterFiles?.css ?? practice.files.css ?? ''}
+                      solutionHtml={activeExercise ? activeExercise.solutionHtml : practice.solutionHtml}
+                      solutionCss={activeExercise ? activeExercise.solutionCss : practice.solutionCss}
+                      solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
+                      expectedConsoleOutput={activeExercise ? [] : practice.expectedConsoleOutput}
+                      checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
+                      onChallengePassed={
+                        activeExercise
+                          ? () => handleExercisePassed(activeExercise.id)
+                          : handleChallengePassed
+                      }
+                      onSaveSnippet={async (payload) => {
+                        await api.createSnippet({
+                          trackSlug: track.slug,
+                          lessonId: lesson.id,
+                          ...payload,
+                        });
+                      }}
+                    />
+                  ) : (
+                    <LocalLabStudio
+                      key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
+                      mode={practice.mode as 'local-node' | 'local-php'}
+                      trackSlug={track.slug}
+                      lessonId={lesson.id}
+                      title={
+                        activeExercise
+                          ? `Exercício #${activeExercise.number}: ${activeExercise.title}`
+                          : practice.title
+                      }
+                      instructions={activeExercise ? activeExercise.prompt : practice.instructions}
+                      filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
+                      initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
+                      solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
+                      expectedConsoleOutput={activeExercise ? [] : practice.expectedConsoleOutput}
+                      checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
+                      localLab={practice.localLab}
+                      onChallengePassed={
+                        activeExercise
+                          ? () => handleExercisePassed(activeExercise.id)
+                          : handleChallengePassed
+                      }
+                      onSaveSnippet={async (payload) => {
+                        await api.createSnippet({
+                          trackSlug: track.slug,
+                          lessonId: lesson.id,
+                          ...payload,
+                        });
+                      }}
+                    />
+                  )}
+                </div>
+
+                {rightTab === 'exercises' && (
+                  <div className="card p-4 space-y-4">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-slate-700">
                         Progresso nos Exercícios
@@ -647,19 +970,20 @@ export function LessonStudioPage() {
                               <div className="flex items-center justify-between gap-2">
                                 <button
                                   type="button"
-                                  onClick={() => setActiveExercise(ex)}
+                                  onClick={() => {
+                                    setActiveExercise(ex);
+                                    setRightTab('practice');
+                                  }}
                                   className={`btn btn-sm ${
                                     isPracticing ? 'btn-emerald' : 'btn-primary'
                                   }`}
                                 >
                                   <Code2 className="h-3.5 w-3.5" />
                                   {isPracticing
-                                    ? 'Ativo no Editor ao Lado'
-                                    : practice.mode === 'arch-case'
-                                      ? 'Praticar no Estudo de Caso'
-                                      : isWebMode
-                                        ? 'Praticar no Playground'
-                                        : 'Praticar no Lab'}
+                                    ? 'Ativo no Editor'
+                                    : isWebMode
+                                      ? 'Praticar no Playground'
+                                      : 'Praticar no Lab'}
                                 </button>
                               </div>
                             )}
@@ -667,179 +991,11 @@ export function LessonStudioPage() {
                         );
                       })}
                     </ul>
-                  </>
+                  </div>
                 )}
-              </div>
-            )}
-
-            {leftTab === 'notes' && (
-              <form onSubmit={handleSaveNote} className="p-5 space-y-3">
-                <label htmlFor="lesson-notes-textarea" className="label">
-                  Suas anotações pessoais desta aula
-                </label>
-                <textarea
-                  id="lesson-notes-textarea"
-                  value={noteText}
-                  onChange={(e) => setNoteText(e.target.value)}
-                  rows={14}
-                  placeholder="Anote dúvidas, insights, comandos úteis ou resumos..."
-                  className="input font-sans text-sm"
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-emerald-700">
-                    {noteFeedback ?? ''}
-                  </span>
-                  <button type="submit" disabled={savingNote} className="btn btn-primary btn-sm">
-                    <Save className="h-3.5 w-3.5" />
-                    {savingNote ? 'Salvando...' : 'Salvar Anotação'}
-                  </button>
-                </div>
-              </form>
+              </>
             )}
           </div>
-        </section>
-
-        {/* Right Pane: Practice Studio (Lesson Practice or Selected Exercise) */}
-        <section className="lg:col-span-7 space-y-3" aria-label="Estúdio de prática">
-          {activeExercise && (
-            <div className="card flex flex-wrap items-center justify-between gap-2 border-brand-300 bg-brand-50 px-4 py-3">
-              <div className="text-xs">
-                <span className="font-bold text-brand-800">
-                  Praticando Exercício #{activeExercise.number}: {activeExercise.title}
-                </span>
-                <p className="text-slate-600">{activeExercise.prompt}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveExercise(null)}
-                className="btn btn-secondary btn-sm shrink-0"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Voltar para Prática da Aula
-              </button>
-            </div>
-          )}
-
-          {practice.mode === 'arch-case' ? (
-            <ArchitectureCaseStudio
-              key={activeExercise ? `arch-ex-${activeExercise.id}` : `arch-${lesson.id}`}
-              trackSlug={track.slug}
-              title={
-                activeExercise
-                  ? `Exercício #${activeExercise.number}: ${activeExercise.title}`
-                  : practice.title
-              }
-              instructions={activeExercise ? activeExercise.prompt : practice.instructions}
-              filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
-              initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
-              solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
-              checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
-              defaultTab={activeExercise ? 'case' : undefined}
-              exercises={exercises}
-              completedExerciseIds={completedIds}
-              quizAnswers={userState.quizAnswers ?? {}}
-              onSubmitQuiz={async (exercise, selectedOption, isCorrect) => {
-                await api.updateExerciseProgress(exercise.id, {
-                  trackSlug: track.slug,
-                  lessonId: lesson.id,
-                  completed: isCorrect,
-                  selectedOption,
-                });
-                setData((prev) => {
-                  if (!prev) return prev;
-                  const existing = prev.userState.completedExerciseIds ?? [];
-                  const nextCompleted = isCorrect
-                    ? existing.includes(exercise.id)
-                      ? existing
-                      : [...existing, exercise.id]
-                    : existing;
-                  return {
-                    ...prev,
-                    userState: {
-                      ...prev.userState,
-                      completedExerciseIds: nextCompleted,
-                      quizAnswers: {
-                        ...(prev.userState.quizAnswers ?? {}),
-                        [exercise.id]: selectedOption,
-                      },
-                    },
-                  };
-                });
-              }}
-              onCompleteCodeExercise={async (exercise) => {
-                await handleExercisePassed(exercise.id);
-              }}
-              onChallengePassed={
-                activeExercise
-                  ? () => handleExercisePassed(activeExercise.id)
-                  : handleChallengePassed
-              }
-              onSaveSnippet={async (payload) => {
-                await api.createSnippet({
-                  trackSlug: track.slug,
-                  lessonId: lesson.id,
-                  ...payload,
-                });
-              }}
-            />
-          ) : isWebMode ? (
-            <WebPlaygroundStudio
-              key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
-              mode={practice.mode as 'web-html-css' | 'web-js' | 'web-ts'}
-              trackSlug={track.slug}
-              lessonId={lesson.id}
-              title={activeExercise ? `Exercício #${activeExercise.number}: ${activeExercise.title}` : practice.title}
-              instructions={activeExercise ? activeExercise.prompt : practice.instructions}
-              filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
-              initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
-              initialHtml={activeExercise?.starterFiles?.html ?? practice.files.html ?? ''}
-              initialCss={activeExercise?.starterFiles?.css ?? practice.files.css ?? ''}
-              solutionHtml={activeExercise ? activeExercise.solutionHtml : practice.solutionHtml}
-              solutionCss={activeExercise ? activeExercise.solutionCss : practice.solutionCss}
-              solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
-              expectedConsoleOutput={activeExercise ? [] : practice.expectedConsoleOutput}
-              checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
-              onChallengePassed={
-                activeExercise
-                  ? () => handleExercisePassed(activeExercise.id)
-                  : handleChallengePassed
-              }
-              onSaveSnippet={async (payload) => {
-                await api.createSnippet({
-                  trackSlug: track.slug,
-                  lessonId: lesson.id,
-                  ...payload,
-                });
-              }}
-            />
-          ) : (
-            <LocalLabStudio
-              key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
-              mode={practice.mode as 'local-node' | 'local-php'}
-              trackSlug={track.slug}
-              lessonId={lesson.id}
-              title={activeExercise ? `Exercício #${activeExercise.number}: ${activeExercise.title}` : practice.title}
-              instructions={activeExercise ? activeExercise.prompt : practice.instructions}
-              filename={activeExercise?.starterFiles?.filename ?? practice.files.filename}
-              initialCode={activeExercise?.starterFiles?.code ?? practice.files.code}
-              solutionCode={activeExercise ? activeExercise.solutionCode : practice.solutionCode}
-              expectedConsoleOutput={activeExercise ? [] : practice.expectedConsoleOutput}
-              checks={activeExercise ? activeExercise.checks ?? [] : practice.checks}
-              localLab={practice.localLab}
-              onChallengePassed={
-                activeExercise
-                  ? () => handleExercisePassed(activeExercise.id)
-                  : handleChallengePassed
-              }
-              onSaveSnippet={async (payload) => {
-                await api.createSnippet({
-                  trackSlug: track.slug,
-                  lessonId: lesson.id,
-                  ...payload,
-                });
-              }}
-            />
-          )}
         </section>
       </div>
         </div>
