@@ -4,6 +4,16 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.1.3] — 2026-12-17 — Regra SemVer (`v2.1.x`) no `AGENTS.md` e Sincronização do `README.md`
+
+### Alterado
+- **`AGENTS.md`:**
+  - Regra 7 atualizada para adotar explicitamente **SemVer** (`v2.1.x` incrementando `PATCH` a cada pequena alteração/melhoria/correção, mantendo `MINOR` para novas funcionalidades maiores) e exigir sincronização do `README.md` além de `docs/changelog.md`, commit e `git push`.
+- **`README.md`:**
+  - Atualizado para a versão `2.1.3` (mantendo totais reais: `6` trilhas, `24` módulos, `58` aulas, `666` exercícios e `24` projetos) e alinhado com dropdown aninhado `Trilhas` e painel lateral minimizável no estúdio.
+
+---
+
 ## [2.1.2] — 2026-12-17 — Conteúdo Expandido de Arquitetura de Software e Menu Lateral Minimizável no Estúdio
 
 ### Alterado

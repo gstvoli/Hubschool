@@ -18,7 +18,7 @@ O **Hubschool** reúne teoria estruturada e prática interativa 100% local/offli
 | 6 | Arquitetura | **Arquitetura de Software** (`arquitetura-software`) | C4, SOLID, Clean/Hexagonal, DDD & Sistemas Distribuídos | 4 | 10 | 116 | 4 | Estúdio de Arquitetura (`arch-case`) |
 | | **Total** | | | **24** | **58** | **666** | **24** | |
 
-- **Navegação por categoria**: cabeçalho com segunda faixa separando **Desenvolvimento** (`HTML & CSS`, `JS`, `TS`, `Node.js`, `PHP`) e **Arquitetura** (`Arquitetura de Software`).
+- **Navegação por categoria**: dropdown aninhado **`Trilhas`** no cabeçalho separando **Desenvolvimento** (`HTML & CSS`, `JS`, `TS`, `Node.js`, `PHP`) e **Arquitetura** (`Arquitetura de Software`).
 - **Aulas aprofundadas**: cada aula traz `contentMarkdown` com specs reais, `references` oficiais (MDN, TC39, TypeScript Handbook, nodejs.org, php.net, Martin Fowler, c4model, adr.github.io, 12factor, OpenTelemetry etc.), objetivos, *key takeaways* e desafio prático verificável.
 - **Exercícios (6 a 12 por aula)**: `quiz` (4 opções + explicação) e `code` (carregam `starterFiles` e `checks` no Playground/Laboratório/ADR); na trilha de Arquitetura, >= 10 quizzes por aula focados em trade-offs reais.
 - **Projetos práticos (4 por trilha, 24 no total)**: projetos multilinguagem e arquiteturais com passos marcáveis, referências e estúdio dedicado (`/projetos`).
@@ -59,11 +59,11 @@ Definida em [docs/arquitetura.md](docs/arquitetura.md) (zero Docker, zero `node-
 
 ## Status Atual
 
-- **Versão**: `2.1.0` — **aprovada na revisão independente de QA** (`@revisor`).
+- **Versão**: `2.1.3` — **aprovada na revisão independente de QA** (`@revisor`).
 - **Validação**:
   - Currículo: `validate:content` OK — 6 trilhas, 24 módulos, 58 aulas, 666 exercícios, 24 projetos; `ts.transpileModule` (ES2022/strict) com 0 diagnósticos nos códigos TS.
   - Backend: `validate:content` OK, `build` OK, **19/19 testes** (4 arquivos, Vitest/Supertest, inclui migração `002 -> 003` e conteúdo real) e E2E ao vivo.
-  - Frontend: `build` (`tsc --noEmit && vite build`) OK, **23/23 testes** (11 arquivos, Vitest/Testing Library), cobrindo 7 temas, `web-html-css`, `PageLoader`, navbar por categoria, `ArchitectureCaseStudio`, exercícios e projetos.
+  - Frontend: `build` (`tsc --noEmit && vite build`) OK, **23/23 testes** (11 arquivos, Vitest/Testing Library), cobrindo 7 temas, `web-html-css`, `PageLoader`, dropdown aninhado `Trilhas`, painel lateral minimizável no estúdio, `ArchitectureCaseStudio`, exercícios e projetos.
   - Segurança: iframe sem `allow-same-origin`, Markdown sem `dangerouslySetInnerHTML`, zero `child_process`/`vm`/`eval`/`Function` em `backend/src/`, `.gitignore` cobrindo `.env`, `node_modules/`, `dist/` e `*.db*`.
 
 ## Estrutura do Projeto
@@ -91,7 +91,7 @@ Hubschool/
 | [docs/guia-uso.md](docs/guia-uso.md) | Guia das telas: Dashboard, Raio-X, Estúdio, `ArchitectureCaseStudio`, Projetos, Busca e Temas | Aprovado |
 | [docs/proximos-passos.md](docs/proximos-passos.md) | Checklist rápido para clonar, subir, testar e validar em outro PC | Ativo |
 | [docs/guia-antigravity-swarm.md](docs/guia-antigravity-swarm.md) | Como retomar o projeto e o `/swarm` (13 membros) no Antigravity | Ativo |
-| [docs/changelog.md](docs/changelog.md) | Registro cronológico de decisões e entregas (`1.0.0`, `2.0.0`, `2.0.1`, `2.1.0`) | Ativo |
+| [docs/changelog.md](docs/changelog.md) | Registro cronológico de decisões e entregas (`1.0.0`, `2.0.0`, `2.0.1`, `2.1.0`..`2.1.3`) | Ativo |
 | [AGENTS.md](AGENTS.md) | Contexto automático para Antigravity (stack, segurança e papéis `/swarm`) | Ativo |
 
 ## Estrutura da Equipe (`/swarm` — 13 Membros)

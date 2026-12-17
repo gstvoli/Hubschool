@@ -40,7 +40,9 @@ Inclui Raio-X por tecnologia/disciplina, Estúdio Split-Pane com Playground Web 
 6. **Validação antes de aprovar mudanças**:
    - `backend/`: `npm.cmd run validate:content`, `npm.cmd run build` e `npm.cmd test`
    - `frontend/`: `npm.cmd run build` e `npm.cmd test`
-7. **Documentação, Commit e Push Obrigatórios**: ao finalizar qualquer alteração validada (após passar os checks da regra 6 e validar `git diff --cached --name-only` da regra 5), sempre registrar o resumo em `docs/changelog.md`, criar commit seguindo Conventional Commits em `main` e executar `git push` para o repositório remoto (`https://github.com/gstvoli/Hubschool`).
+7. **Versionamento SemVer, Documentação, Commit e Push Obrigatórios**:
+   - Usar **SemVer** (`MAJOR.MINOR.PATCH`): para pequenas alterações, correções, ajustes de UX ou documentação, incrementar o `PATCH` em `v2.1.x` (ex.: `2.1.2` -> `2.1.3`); usar `MINOR` (`2.2.0`) apenas para novas funcionalidades maiores compatíveis.
+   - Ao finalizar qualquer alteração validada (após passar os checks da regra 6 e validar `git diff --cached --name-only` da regra 5), sempre registrar a nova versão `v2.1.x` em `docs/changelog.md`, manter `README.md` atualizado (versão, totais e recursos), criar commit seguindo Conventional Commits em `main` e executar `git push` para o repositório remoto (`https://github.com/gstvoli/Hubschool`).
 
 ## 4. Esquema Padrão da Equipe (`/swarm` — 13 Membros)
 Quando uma sessão `/swarm` operar neste projeto, usar esta divisão de papéis com **posse exclusiva de arquivos** (nunca colocar dois workers editando o mesmo arquivo):
