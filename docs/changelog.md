@@ -4,6 +4,21 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.1.1] — 2026-12-17 — Dropdown Aninhado na Navbar (`Trilhas` -> `Desenvolvimento` / `Arquitetura`)
+
+### Alterado
+- **`frontend/src/components/Layout.tsx`:**
+  - Removida a segunda faixa abaixo da navbar (`header` em linha única com `hidden lg:flex` e `lg:hidden` no menu mobile).
+  - Adicionado menu dropdown **`Trilhas`** na barra principal entre `Dashboard` e `Projetos`, com Nível 1 (**Desenvolvimento** / **Arquitetura**) e Nível 2 lateral (**Desenvolvimento**: `HTML & CSS`, `JS`, `TS`, `Node.js`, `PHP`; **Arquitetura**: `Arquitetura de Software`) estilizados com `.hs-nav-link` / `.hs-nav-link-active`, fechamento em clique externo/`Escape`/mudança de rota/seleção, exclusão mútua com o seletor de temas e accordion `Trilhas` no menu mobile.
+- **Documentação e testes:**
+  - `docs/guia-uso.md` atualizado para o dropdown aninhado na navbar.
+  - `frontend/src/__tests__/architectureSection.test.tsx` e `frontend/src/__tests__/pageLoaderAndDarkHovers.test.tsx` atualizados para o fluxo do dropdown aninhado.
+
+### Validado e Aprovado (`@revisor`)
+- `frontend/`: `npm.cmd run build` (`tsc --noEmit && vite build`) OK; `npm.cmd test` **11/11 arquivos, 23/23 testes** passando.
+
+---
+
 ## [2.1.0] — 2026-12-16 — Trilha Arquitetura de Software, Navbar por Categoria e Estúdio de Quizzes/ADR
 
 ### Adicionado

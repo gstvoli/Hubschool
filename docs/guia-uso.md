@@ -6,11 +6,14 @@ Guia prático para navegar pelas **6 trilhas** (separadas em **Desenvolvimento**
 
 ## 1. Navegação Principal por Categoria
 
-Ao abrir `http://localhost:5173`, o cabeçalho exibe:
-- **Linha superior**: `Hubschool`, `Dashboard` (`/`), `Projetos` (`/projetos`), `Playground` (`/playground`), `Busca` (`/busca`), campo de **Busca rápida**, **Alternador Claro/Escuro** e **Seletor de 7 Temas**.
-- **Segunda faixa por categoria** (espelhada no menu mobile):
-  - **Desenvolvimento**: `HTML & CSS` (`/trilhas/html-css`), `JS` (`/trilhas/javascript`), `TS` (`/trilhas/typescript`), `Node.js` (`/trilhas/nodejs`), `PHP` (`/trilhas/php`).
-  - **Arquitetura**: `Arquitetura de Software` (`/trilhas/arquitetura-software`).
+Ao abrir `http://localhost:5173`, o cabeçalho em linha única exibe:
+- **Links principais**: `Hubschool`, `Dashboard` (`/`), dropdown **`Trilhas`**, `Projetos` (`/projetos`), `Playground` (`/playground`) e `Busca` (`/busca`).
+- **Dropdown aninhado `Trilhas`** (com accordion expansível no menu mobile):
+  - **Nível 1 (Categorias)**: **Desenvolvimento** e **Arquitetura**.
+  - **Nível 2 (Sub-dropdown lateral)**:
+    - **Desenvolvimento**: `HTML & CSS` (`/trilhas/html-css`), `JS` (`/trilhas/javascript`), `TS` (`/trilhas/typescript`), `Node.js` (`/trilhas/nodejs`), `PHP` (`/trilhas/php`).
+    - **Arquitetura**: `Arquitetura de Software` (`/trilhas/arquitetura-software`).
+- **Utilitários à direita**: campo de **Busca rápida**, **Alternador Claro/Escuro** e **Seletor de 7 Temas**.
 
 ---
 
