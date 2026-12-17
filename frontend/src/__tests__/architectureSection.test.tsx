@@ -190,8 +190,9 @@ describe('Seção Arquitetura de Software, Navbar por Categoria e Estúdio Quiz/
     vi.clearAllMocks();
   });
 
-  it('separa navbar em Desenvolvimento e Arquitetura e separa seções no Dashboard', async () => {
+  it('usa dropdown aninhado Trilhas -> Desenvolvimento/Arquitetura (sem segunda barra) e separa seções no Dashboard', async () => {
     vi.mocked(api.getDashboard).mockResolvedValueOnce(mockArchDashboard);
+    const user = userEvent.setup();
 
     render(
       <ThemeProvider>
@@ -205,21 +206,46 @@ describe('Seção Arquitetura de Software, Navbar por Categoria e Estúdio Quiz/
       </ThemeProvider>
     );
 
-    const devGroup = screen.getByRole('group', { name: 'Desenvolvimento' });
-    const archGroup = screen.getByRole('group', { name: 'Arquitetura' });
+    // Segunda barra antiga foi removida
+    expect(screen.queryByLabelText('Trilhas por categoria')).not.toBeInTheDocument();
 
-    expect(within(devGroup).getByRole('link', { name: 'HTML & CSS' })).toHaveAttribute(
+    // Abre dropdown Trilhas (Nível 1: Desenvolvimento e Arquitetura)
+    await user.click(screen.getByRole('button', { name: 'Trilhas' }));
+    const devItem = screen.getByRole('menuitem', { name: 'Desenvolvimento' });
+    const archItem = screen.getByRole('menuitem', { name: 'Arquitetura' });
+    expect(devItem).toBeInTheDocument();
+    expect(archItem).toBeInTheDocument();
+
+    // Abre Nível 2 de Desenvolvimento
+    await user.click(devItem);
+    const devMenu = screen.getByRole('menu', { name: 'Ferramentas de Desenvolvimento' });
+    expect(within(devMenu).getByRole('link', { name: 'HTML & CSS' })).toHaveAttribute(
       'href',
       '/trilhas/html-css'
     );
-    expect(within(devGroup).getByRole('link', { name: 'JS' })).toHaveAttribute(
+    expect(within(devMenu).getByRole('link', { name: 'JS' })).toHaveAttribute(
       'href',
       '/trilhas/javascript'
     );
-    expect(within(archGroup).getByRole('link', { name: 'Arquitetura de Software' })).toHaveAttribute(
+    expect(within(devMenu).getByRole('link', { name: 'TS' })).toHaveAttribute(
       'href',
-      '/trilhas/arquitetura-software'
+      '/trilhas/typescript'
     );
+    expect(within(devMenu).getByRole('link', { name: 'Node.js' })).toHaveAttribute(
+      'href',
+      '/trilhas/nodejs'
+    );
+    expect(within(devMenu).getByRole('link', { name: 'PHP' })).toHaveAttribute(
+      'href',
+      '/trilhas/php'
+    );
+
+    // Abre Nível 2 de Arquitetura
+    await user.click(archItem);
+    const archMenu = screen.getByRole('menu', { name: 'Ferramentas de Arquitetura' });
+    expect(
+      within(archMenu).getByRole('link', { name: 'Arquitetura de Software' })
+    ).toHaveAttribute('href', '/trilhas/arquitetura-software');
 
     expect(
       await screen.findByRole('heading', { name: 'Desenvolvimento Web & Backend' })

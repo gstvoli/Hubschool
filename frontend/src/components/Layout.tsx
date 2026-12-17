@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronRight,
   Code2,
   Compass,
   FolderGit2,
   GraduationCap,
+  Layers,
   Menu,
   Moon,
   Palette,
@@ -16,35 +19,78 @@ import {
 } from 'lucide-react';
 import { THEMES, useTheme } from '../context/ThemeContext';
 
-const DEV_TRACKS = [
-  { slug: 'html-css', label: 'HTML & CSS' },
-  { slug: 'javascript', label: 'JS' },
-  { slug: 'typescript', label: 'TS' },
-  { slug: 'nodejs', label: 'Node.js' },
-  { slug: 'php', label: 'PHP' },
-];
+type TrackCategoryId = 'desenvolvimento' | 'arquitetura';
 
-const ARCH_TRACKS = [
-  { slug: 'arquitetura-software', label: 'Arquitetura de Software' },
+interface TrackCategoryGroup {
+  id: TrackCategoryId;
+  label: string;
+  items: { slug: string; label: string }[];
+}
+
+const TRACK_CATEGORIES: TrackCategoryGroup[] = [
+  {
+    id: 'desenvolvimento',
+    label: 'Desenvolvimento',
+    items: [
+      { slug: 'html-css', label: 'HTML & CSS' },
+      { slug: 'javascript', label: 'JS' },
+      { slug: 'typescript', label: 'TS' },
+      { slug: 'nodejs', label: 'Node.js' },
+      { slug: 'php', label: 'PHP' },
+    ],
+  },
+  {
+    id: 'arquitetura',
+    label: 'Arquitetura',
+    items: [{ slug: 'arquitetura-software', label: 'Arquitetura de Software' }],
+  },
 ];
 
 export function Layout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { theme, themeMeta, isDark, setTheme, toggleDarkLight } = useTheme();
   const [quickQuery, setQuickQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileTracksOpen, setMobileTracksOpen] = useState(true);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [tracksMenuOpen, setTracksMenuOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<TrackCategoryId | null>(null);
+
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
+  const tracksMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (themeMenuRef.current && !themeMenuRef.current.contains(target)) {
         setThemeMenuOpen(false);
+      }
+      if (tracksMenuRef.current && !tracksMenuRef.current.contains(target)) {
+        setTracksMenuOpen(false);
+        setActiveCategory(null);
+      }
+    }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setThemeMenuOpen(false);
+        setTracksMenuOpen(false);
+        setActiveCategory(null);
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
+
+  useEffect(() => {
+    setTracksMenuOpen(false);
+    setActiveCategory(null);
+    setThemeMenuOpen(false);
+  }, [location.pathname]);
 
   function handleQuickSearch(event: FormEvent) {
     event.preventDefault();
@@ -62,15 +108,18 @@ export function Layout() {
       isActive ? 'hs-nav-link-active' : 'hs-nav-link'
     }`;
 
-  const subNavClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+  const dropdownItemClass = ({ isActive }: { isActive: boolean }) =>
+    `flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
       isActive ? 'hs-nav-link-active' : 'hs-nav-link'
     }`;
+
+  const isOnTrackRoute = location.pathname.startsWith('/trilhas/');
+  const isCategoryRoute = (cat: TrackCategoryGroup) =>
+    cat.items.some((item) => location.pathname.startsWith(`/trilhas/${item.slug}`));
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="hs-header sticky top-0 z-30 border-b backdrop-blur">
-        {/* Linha principal do cabeçalho */}
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4 min-w-0">
             <Link
@@ -88,11 +137,102 @@ export function Layout() {
               </div>
             </Link>
 
-            <nav className="hidden xl:flex items-center gap-1" aria-label="Navegação principal">
+            <nav className="hidden lg:flex items-center gap-1" aria-label="Navegação principal">
               <NavLink to="/" end className={navClass}>
                 <BookOpen className="h-4 w-4" />
                 Dashboard
               </NavLink>
+
+              {/* Dropdown Aninhado Trilhas -> Desenvolvimento / Arquitetura */}
+              <div className="relative" ref={tracksMenuRef}>
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={tracksMenuOpen}
+                  aria-label="Trilhas"
+                  onClick={() => {
+                    setThemeMenuOpen(false);
+                    setTracksMenuOpen((prev) => {
+                      const next = !prev;
+                      if (!next) setActiveCategory(null);
+                      return next;
+                    });
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs xl:text-sm font-medium transition-colors whitespace-nowrap ${
+                    tracksMenuOpen || isOnTrackRoute ? 'hs-nav-link-active' : 'hs-nav-link'
+                  }`}
+                >
+                  <Layers className="h-4 w-4" />
+                  <span>Trilhas</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      tracksMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {tracksMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Categorias de trilhas"
+                    className="card absolute left-0 top-full mt-2 w-56 p-1.5 shadow-lg z-40 space-y-1"
+                  >
+                    {TRACK_CATEGORIES.map((cat) => {
+                      const isCatActive = activeCategory === cat.id || isCategoryRoute(cat);
+                      const CatIcon = cat.id === 'desenvolvimento' ? Code2 : Compass;
+                      return (
+                        <div
+                          key={cat.id}
+                          className="relative"
+                          onMouseEnter={() => setActiveCategory(cat.id)}
+                        >
+                          <button
+                            type="button"
+                            role="menuitem"
+                            aria-haspopup="menu"
+                            aria-expanded={activeCategory === cat.id}
+                            onClick={() => setActiveCategory(cat.id)}
+                            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                              isCatActive ? 'hs-nav-link-active' : 'hs-nav-link'
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <CatIcon className="h-3.5 w-3.5" />
+                              <span>{cat.label}</span>
+                            </span>
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+
+                          {activeCategory === cat.id && (
+                            <div className="absolute left-full top-0 pl-1.5 z-50">
+                              <div
+                                role="menu"
+                                aria-label={`Ferramentas de ${cat.label}`}
+                                className="card w-60 p-1.5 shadow-lg space-y-0.5"
+                              >
+                                {cat.items.map((item) => (
+                                  <NavLink
+                                    key={item.slug}
+                                    to={`/trilhas/${item.slug}`}
+                                    className={dropdownItemClass}
+                                    onClick={() => {
+                                      setTracksMenuOpen(false);
+                                      setActiveCategory(null);
+                                    }}
+                                  >
+                                    <span>{item.label}</span>
+                                  </NavLink>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               <NavLink to="/projetos" className={navClass}>
                 <FolderGit2 className="h-4 w-4" />
                 Projetos
@@ -137,7 +277,11 @@ export function Layout() {
             <div className="relative" ref={themeMenuRef}>
               <button
                 type="button"
-                onClick={() => setThemeMenuOpen((prev) => !prev)}
+                onClick={() => {
+                  setTracksMenuOpen(false);
+                  setActiveCategory(null);
+                  setThemeMenuOpen((prev) => !prev);
+                }}
                 aria-label="Selecionar tema"
                 aria-expanded={themeMenuOpen}
                 className="btn btn-secondary btn-sm px-2.5"
@@ -194,7 +338,7 @@ export function Layout() {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="btn btn-ghost p-2 xl:hidden"
+              className="btn btn-ghost p-2 lg:hidden"
               aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -202,64 +346,8 @@ export function Layout() {
           </div>
         </div>
 
-        {/* Segunda faixa: categorias Desenvolvimento vs Arquitetura */}
-        <div
-          className="hidden xl:block border-t"
-          style={{
-            borderColor: 'var(--hs-border)',
-            backgroundColor: 'var(--hs-surface-alt)',
-          }}
-        >
-          <nav
-            aria-label="Trilhas por categoria"
-            className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-1.5 sm:px-6"
-          >
-            <div className="flex items-center gap-2" role="group" aria-label="Desenvolvimento">
-              <span
-                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider"
-                style={{ color: 'var(--hs-text-muted)' }}
-              >
-                <Code2 className="h-3.5 w-3.5" />
-                Desenvolvimento
-              </span>
-              <div className="flex items-center gap-1">
-                {DEV_TRACKS.map((track) => (
-                  <NavLink
-                    key={track.slug}
-                    to={`/trilhas/${track.slug}`}
-                    className={subNavClass}
-                  >
-                    {track.label}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2" role="group" aria-label="Arquitetura">
-              <span
-                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider"
-                style={{ color: 'var(--hs-text-muted)' }}
-              >
-                <Compass className="h-3.5 w-3.5" />
-                Arquitetura
-              </span>
-              <div className="flex items-center gap-1">
-                {ARCH_TRACKS.map((track) => (
-                  <NavLink
-                    key={track.slug}
-                    to={`/trilhas/${track.slug}`}
-                    className={subNavClass}
-                  >
-                    {track.label}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          </nav>
-        </div>
-
         {mobileOpen && (
-          <div className="border-t border-slate-200 px-4 py-3 xl:hidden space-y-3">
+          <div className="border-t border-slate-200 px-4 py-3 lg:hidden space-y-3">
             <form onSubmit={handleQuickSearch} className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
@@ -287,53 +375,64 @@ export function Layout() {
                   className={navClass}
                   onClick={() => setMobileOpen(false)}
                 >
-                  Playground & Caderno
+                  Playground &amp; Caderno
                 </NavLink>
                 <NavLink to="/busca" className={navClass} onClick={() => setMobileOpen(false)}>
                   Busca
                 </NavLink>
               </div>
 
-              <div className="space-y-1.5">
-                <p
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: 'var(--hs-text-muted)' }}
+              <div
+                className="rounded-lg border p-2 space-y-2"
+                style={{ borderColor: 'var(--hs-border)' }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setMobileTracksOpen((prev) => !prev)}
+                  aria-expanded={mobileTracksOpen}
+                  className="flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold hs-nav-link"
                 >
-                  Desenvolvimento
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {DEV_TRACKS.map((track) => (
-                    <NavLink
-                      key={track.slug}
-                      to={`/trilhas/${track.slug}`}
-                      className={subNavClass}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {track.label}
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Layers className="h-3.5 w-3.5" />
+                    Trilhas
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      mobileTracksOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
 
-              <div className="space-y-1.5">
-                <p
-                  className="text-[11px] font-bold uppercase tracking-wider"
-                  style={{ color: 'var(--hs-text-muted)' }}
-                >
-                  Arquitetura
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {ARCH_TRACKS.map((track) => (
-                    <NavLink
-                      key={track.slug}
-                      to={`/trilhas/${track.slug}`}
-                      className={subNavClass}
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {track.label}
-                    </NavLink>
-                  ))}
-                </div>
+                {mobileTracksOpen && (
+                  <div className="space-y-2.5 px-1 pb-1">
+                    {TRACK_CATEGORIES.map((cat) => (
+                      <div key={cat.id} className="space-y-1">
+                        <p
+                          className="text-[11px] font-bold uppercase tracking-wider"
+                          style={{ color: 'var(--hs-text-muted)' }}
+                        >
+                          {cat.label}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {cat.items.map((item) => (
+                            <NavLink
+                              key={item.slug}
+                              to={`/trilhas/${item.slug}`}
+                              className={({ isActive }) =>
+                                `inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                                  isActive ? 'hs-nav-link-active' : 'hs-nav-link'
+                                }`
+                              }
+                              onClick={() => setMobileOpen(false)}
+                            >
+                              {item.label}
+                            </NavLink>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </nav>
           </div>

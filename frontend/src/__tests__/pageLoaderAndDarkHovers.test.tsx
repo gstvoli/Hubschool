@@ -98,8 +98,14 @@ describe('PageLoader, PageContentGate e Hovers Escuros (7 temas)', () => {
 
     expect(await screen.findByText('Módulo 1 JavaScript')).toBeInTheDocument();
 
-    // Clica no link TS da navbar
+    // Abre dropdown Trilhas -> Desenvolvimento e clica no link TS
+    await user.click(screen.getByRole('button', { name: 'Trilhas' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Desenvolvimento' }));
     await user.click(screen.getByRole('link', { name: 'TS' }));
+
+    expect(
+      screen.queryByRole('menu', { name: 'Categorias de trilhas' })
+    ).not.toBeInTheDocument();
 
     // Loader em tela cheia aparece sem skeletons bg-slate-200 e sem vazar dados antigos de JS
     const loader = await screen.findByRole('status');
