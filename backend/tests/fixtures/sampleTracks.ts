@@ -9,20 +9,24 @@ function makeExercises(
   const starterCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\n"
-      : practiceMode === 'web-html-css'
-        ? ''
-        : practiceMode === 'arch-case'
-          ? '# ADR\n## Contexto\n'
-          : 'console.log("init");\n';
+      : practiceMode === 'local-python'
+        ? '# Python\n'
+        : practiceMode === 'web-html-css'
+          ? ''
+          : practiceMode === 'arch-case'
+            ? '# ADR\n## Contexto\n'
+            : 'console.log("init");\n';
 
   const solCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\nfunction solveEx(): string { return 'ok'; }\necho solveEx();\n"
-      : practiceMode === 'web-html-css'
-        ? ''
-        : practiceMode === 'arch-case'
-          ? '# ADR 01\n## Decisão\nsolveEx: Adotar Ports & Adapters.\n## Consequências\nTrade-off documentado.\n'
-          : 'const solveEx = () => "ok";\nconsole.log(solveEx());\n';
+      : practiceMode === 'local-python'
+        ? "def solveEx() -> str:\n    return 'ok'\nprint(solveEx())\n"
+        : practiceMode === 'web-html-css'
+          ? ''
+          : practiceMode === 'arch-case'
+            ? '# ADR 01\n## Decisão\nsolveEx: Adotar Ports & Adapters.\n## Consequências\nTrade-off documentado.\n'
+            : 'const solveEx = () => "ok";\nconsole.log(solveEx());\n';
 
   const codeExercises: LessonExercise[] = [1, 2, 3].map((n) => ({
     id: `${lessonId}-ex0${n}`,
@@ -96,29 +100,35 @@ function makeProjects(
           ? 'main.ts'
           : practiceMode === 'local-node'
             ? 'server.mjs'
-            : practiceMode === 'arch-case'
-              ? 'adr-projeto.md'
-              : 'app.php';
+            : practiceMode === 'local-python'
+              ? 'app.py'
+              : practiceMode === 'arch-case'
+                ? 'adr-projeto.md'
+                : 'app.php';
 
   const starterCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\necho 'Projeto';\n"
-      : practiceMode === 'web-html-css'
-        ? ''
-        : practiceMode === 'arch-case'
-          ? '# Projeto Arquitetural\n'
-          : 'console.log("Projeto");\n';
+      : practiceMode === 'local-python'
+        ? "print('Projeto')\n"
+        : practiceMode === 'web-html-css'
+          ? ''
+          : practiceMode === 'arch-case'
+            ? '# Projeto Arquitetural\n'
+            : 'console.log("Projeto");\n';
 
   const solutionCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\nfunction buildProject(): string { return 'Projeto ok'; }\necho buildProject();\n"
-      : practiceMode === 'web-html-css'
-        ? ''
-        : practiceMode === 'web-ts'
-          ? "const buildProject = (): string => 'Projeto ok';\nconsole.log(buildProject());\n"
-          : practiceMode === 'arch-case'
-            ? '# Projeto Arquitetural\n## Decisão buildProject\nC4 + Outbox + Circuit Breaker.\n'
-            : "const buildProject = () => 'Projeto ok';\nconsole.log(buildProject());\n";
+      : practiceMode === 'local-python'
+        ? "def buildProject() -> str:\n    return 'Projeto ok'\nprint(buildProject())\n"
+        : practiceMode === 'web-html-css'
+          ? ''
+          : practiceMode === 'web-ts'
+            ? "const buildProject = (): string => 'Projeto ok';\nconsole.log(buildProject());\n"
+            : practiceMode === 'arch-case'
+              ? '# Projeto Arquitetural\n## Decisão buildProject\nC4 + Outbox + Circuit Breaker.\n'
+              : "const buildProject = () => 'Projeto ok';\nconsole.log(buildProject());\n";
 
   return [1, 2, 3, 4].map((idx) => ({
     id: `proj-${slug}-0${idx}`,
@@ -181,7 +191,7 @@ function makeProjects(
               prerequisites: [`${name} instalado`],
               quickCreatePowerShell: `Set-Content ${ext} "..."`,
               quickCreateBash: `echo "..." > ${ext}`,
-              runCommand: slug === 'php' ? `php ${ext}` : `node ${ext}`,
+              runCommand: slug === 'php' ? `php ${ext}` : slug === 'python' ? `python ${ext}` : `node ${ext}`,
               howToVerifyLocally: ['Conferir saída Projeto ok'],
               troubleshooting: ['Verificar versão instalada'],
             },
@@ -214,23 +224,29 @@ function makeBaseTrack(
           ? 'main.ts'
           : practiceMode === 'local-node'
             ? 'index.mjs'
-            : practiceMode === 'arch-case'
-              ? 'adr-estudo-caso.md'
-              : 'index.php';
+            : practiceMode === 'local-python'
+              ? 'index.py'
+              : practiceMode === 'arch-case'
+                ? 'adr-estudo-caso.md'
+                : 'index.php';
 
   const sampleCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\necho 'Hello Hubschool';\n"
-      : practiceMode === 'web-html-css'
-        ? ''
-        : practiceMode === 'arch-case'
-          ? '# ADR Estudo de Caso\n## Contexto\n'
-          : "const msg = 'Hello Hubschool';\nconsole.log(msg);\n";
+      : practiceMode === 'local-python'
+        ? "print('Hello Hubschool')\n"
+        : practiceMode === 'web-html-css'
+          ? ''
+          : practiceMode === 'arch-case'
+            ? '# ADR Estudo de Caso\n## Contexto\n'
+            : "const msg = 'Hello Hubschool';\nconsole.log(msg);\n";
 
   const solutionCode =
     practiceMode === 'local-php'
       ? "<?php\ndeclare(strict_types=1);\nfunction greet(string $name): string { return 'Olá ' . $name; }\necho greet('Dev');\n"
-      : practiceMode === 'web-html-css'
+      : practiceMode === 'local-python'
+        ? "def greet(name: str) -> str:\n    return f'Olá {name}'\nprint(greet('Dev'))\n"
+        : practiceMode === 'web-html-css'
         ? ''
         : practiceMode === 'web-ts'
           ? "const greet = (name: string): string => `Olá ${name}`;\nconsole.log(greet('Dev'));\n"
@@ -282,7 +298,7 @@ function makeBaseTrack(
     localSetupGuide: {
       windows: ['Instalar via winget'],
       linuxMac: ['Instalar via gerenciador'],
-      verifyCommand: slug === 'php' ? 'php -v' : 'node -v',
+      verifyCommand: slug === 'php' ? 'php -v' : slug === 'python' ? 'python --version' : 'node -v',
       ideRecommendations: ['VS Code'],
       commonSetupErrors: [
         {
@@ -401,7 +417,7 @@ function makeBaseTrack(
                     prerequisites: [`${name} instalado`],
                     quickCreatePowerShell: `@'\n${sampleCode}'@ | Set-Content ${ext}`,
                     quickCreateBash: `cat <<'EOF' > ${ext}\n${sampleCode}EOF`,
-                    runCommand: slug === 'php' ? `php ${ext}` : `node ${ext}`,
+                    runCommand: slug === 'php' ? `php ${ext}` : slug === 'python' ? `python ${ext}` : `node ${ext}`,
                     howToVerifyLocally: ['Conferir saída Olá Dev'],
                     troubleshooting: ['Verificar PATH'],
                   },
@@ -423,12 +439,13 @@ export function createSampleTracks(): TrackData[] {
     makeBaseTrack('typescript', 'TypeScript', 'desenvolvimento', 'web-playground', 3, 'web-ts'),
     makeBaseTrack('nodejs', 'Node.js', 'desenvolvimento', 'local-lab', 4, 'local-node'),
     makeBaseTrack('php', 'PHP', 'desenvolvimento', 'local-lab', 5, 'local-php'),
+    makeBaseTrack('python', 'Python', 'desenvolvimento', 'local-lab', 6, 'local-python'),
     makeBaseTrack(
       'arquitetura-software',
       'Arquitetura de Software',
       'arquitetura',
       'architecture-studio',
-      6,
+      7,
       'arch-case'
     ),
   ];

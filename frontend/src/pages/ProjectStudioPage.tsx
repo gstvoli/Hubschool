@@ -356,7 +356,7 @@ export function ProjectStudioPage() {
             />
           ) : (
             <LocalLabStudio
-              mode={practice.mode as 'local-node' | 'local-php'}
+              mode={practice.mode as 'local-node' | 'local-php' | 'local-python'}
               trackSlug={track.slug}
               title={practice.title}
               instructions={practice.instructions}

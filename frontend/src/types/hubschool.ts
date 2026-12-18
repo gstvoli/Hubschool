@@ -4,6 +4,7 @@ export type TrackSlug =
   | 'typescript'
   | 'nodejs'
   | 'php'
+  | 'python'
   | 'arquitetura-software';
 export type TrackCategory = 'desenvolvimento' | 'arquitetura';
 export type ExecutionMode = 'web-playground' | 'local-lab' | 'architecture-studio';
@@ -13,6 +14,7 @@ export type PracticeMode =
   | 'web-ts'
   | 'local-node'
   | 'local-php'
+  | 'local-python'
   | 'arch-case';
 export type LessonLevel = 'iniciante' | 'intermediario' | 'avancado';
 export type LessonStatus = 'nao_iniciado' | 'em_andamento' | 'concluido';

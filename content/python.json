@@ -1,0 +1,3003 @@
+{
+  "slug": "python",
+  "name": "Python",
+  "tagline": "Python 3.12–3.13 moderno para backend, automação, APIs e dados com tipagem estática (typing), OOP, SQLite e pytest.",
+  "versionFocus": "Python 3.12–3.13",
+  "category": "desenvolvimento",
+  "executionMode": "local-lab",
+  "recommendedOrder": 6,
+  "overview": {
+    "summary": "Python (séries 3.12–3.13) é uma linguagem de alto nível multiparadigma com foco em legibilidade, produtividade e ecossistema abrangente — de APIs web e automação CLI a engenharia de dados e IA. Com type hints modernos, dataclasses, asyncio e ferramentas rápidas como uv e Ruff, escala com segurança em projetos profissionais.",
+    "howItWorks": "Na implementação padrão (**CPython**), o código-fonte `.py` é analisado, compilado para **bytecode** (armazenado em `__pycache__/*.pyc`) e executado pela **Python Virtual Machine (PVM)**.\n\nO gerenciamento de memória combina **contagem de referências** (liberação imediata quando `refcount == 0`) com um **coletor de lixo cíclico** (*generational GC*) para referências circulares. Em código CPU-bound com threads tradicionais, o **GIL** (*Global Interpreter Lock*) serializa a execução de bytecode por processo — sendo contornado com **`multiprocessing`**, extensões C/Rust (NumPy, Polars) ou pelo modo experimental *free-threaded* (`python3.13t`, PEP 703).\n\nPara I/O concorrente (APIs, bancos, HTTP), **`asyncio`** usa um *event loop* cooperativo em single-thread. Já o isolamento de dependências é feito com **`venv`** (nativo) ou **`uv`**, e metadados modernos seguem **`pyproject.toml`** (PEP 621).",
+    "useCases": [
+      "APIs REST/JSON e microsserviços backend com FastAPI, Django ou Flask",
+      "Automação de infraestrutura, scripts CLI, ETL e integração de sistemas",
+      "Engenharia de dados, ciência de dados, machine learning e automação com IA",
+      "Testes automatizados, web scraping ético e prototipagem rápida de serviços"
+    ],
+    "whenNotToUse": [
+      "Interfaces interativas no navegador (use JavaScript ou TypeScript no frontend)",
+      "Aplicativos mobile nativos de alta performance ou jogos 3D AAA (use Swift/Kotlin/C++/Rust)",
+      "Sistemas embarcados com poucos kilobytes de RAM ou drivers de kernel",
+      "Serviços CPU-bound de latência ultra-baixa sem offloading para C/Rust/Go"
+    ],
+    "prerequisites": [
+      "Lógica de programação básica (variáveis, condicionais e laços)",
+      "Uso básico de terminal (PowerShell no Windows ou Bash no Linux/macOS)",
+      "Noções de HTTP/JSON e SQL para os módulos finais de APIs e SQLite"
+    ],
+    "ecosystem": {
+      "packageManager": "pip / uv",
+      "officialDocsUrl": "https://docs.python.org/pt-br/3/",
+      "keyTools": [
+        {
+          "name": "uv / pip + venv",
+          "category": "Ambientes & Pacotes",
+          "description": "Isolamento de dependências por projeto e instalação rápida via PyPI e pyproject.toml."
+        },
+        {
+          "name": "FastAPI / Django",
+          "category": "Web & APIs",
+          "description": "Frameworks para APIs tipadas de alta performance (ASGI/Pydantic) e sistemas web completos."
+        },
+        {
+          "name": "pytest",
+          "category": "Testes Automatizados",
+          "description": "Padrão da indústria para testes unitários e de integração com fixtures e parametrização."
+        },
+        {
+          "name": "Ruff",
+          "category": "Linter & Formatter",
+          "description": "Linter e formatador ultrarrápido (em Rust) compatível com PEP 8, isort e regras de segurança."
+        },
+        {
+          "name": "mypy / Pyright",
+          "category": "Checagem Estática de Tipos",
+          "description": "Verificam type hints antes da execução, prevenindo bugs de contrato e None."
+        },
+        {
+          "name": "sqlite3 / SQLAlchemy",
+          "category": "Persistência",
+          "description": "Módulo sqlite3 embutido na stdlib e ORM/Core SQLAlchemy para PostgreSQL, MySQL e SQLite."
+        }
+      ]
+    },
+    "officialReferences": [
+      {
+        "title": "Documentação Oficial Python 3 (PT-BR)",
+        "url": "https://docs.python.org/pt-br/3/"
+      },
+      {
+        "title": "PEP 8 — Style Guide for Python Code",
+        "url": "https://peps.python.org/pep-0008/"
+      },
+      {
+        "title": "Python typing — Suporte a Type Hints",
+        "url": "https://docs.python.org/3/library/typing.html"
+      },
+      {
+        "title": "pytest — Documentação Oficial",
+        "url": "https://docs.pytest.org/"
+      }
+    ]
+  },
+  "roadmap": [
+    {
+      "level": "iniciante",
+      "title": "CPython, venv, Sintaxe e Estruturas Nativas",
+      "milestones": [
+        "Instalar Python 3.12+ e isolar projetos com python -m venv .venv",
+        "Adotar type hints básicos (int, str, list[str], dict[str, int], X | None)",
+        "Dominar list, dict, set, tuple e comprehensions legíveis",
+        "Escrever scripts CLI limpos seguindo PEP 8 e if __name__ == \"__main__\":"
+      ]
+    },
+    {
+      "level": "intermediario",
+      "title": "Funções, OOP Pythônica, Arquivos e Concorrência",
+      "milestones": [
+        "Aplicar *args, **kwargs, closures e decorators com functools.wraps",
+        "Modelar domínios com @dataclass(frozen=True) e typing.Protocol",
+        "Manipular caminhos e JSON com pathlib.Path, with e exceções customizadas",
+        "Escolher corretamente entre asyncio, threading e multiprocessing"
+      ]
+    },
+    {
+      "level": "avancado",
+      "title": "SQLite Transacional, APIs Seguras e pytest",
+      "milestones": [
+        "Persistir dados com sqlite3 usando placeholders (?) e context managers de transação",
+        "Construir APIs JSON com validação estrita, status HTTP corretos e logging estruturado",
+        "Proteger senhas/tokens com secrets e hashlib/hmac (tempo constante)",
+        "Cobrir regras de negócio com pytest, fixtures e parametrização"
+      ]
+    }
+  ],
+  "localSetupGuide": {
+    "windows": [
+      "Instale via winget no PowerShell: winget install Python.Python.3.13 (ou baixe de python.org marcando \"Add python.exe to PATH\").",
+      "Confirme a instalação com python --version e pip --version.",
+      "Crie um ambiente virtual por projeto: python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1",
+      "Opcional recomendado: instale uv (pip install uv) e Ruff (pip install ruff) para máxima velocidade."
+    ],
+    "linuxMac": [
+      "Ubuntu/Debian: sudo apt update && sudo apt install -y python3 python3-venv python3-pip",
+      "macOS (Homebrew): brew install python",
+      "Crie e ative o ambiente virtual: python3 -m venv .venv && source .venv/bin/activate",
+      "Verifique o interpretador ativo com which python && python --version."
+    ],
+    "verifyCommand": "python --version",
+    "ideRecommendations": [
+      "Visual Studio Code com extensões Python, Pylance e Ruff",
+      "PyCharm Community/Professional (refactoring, debugger visual e integração pytest)"
+    ],
+    "commonSetupErrors": [
+      {
+        "problem": "\"python\" abre a Microsoft Store ou não é reconhecido no Windows",
+        "fix": "Instale via python.org ou winget marcando PATH, ou use o launcher `py -3` enquanto ajusta o PATH."
+      },
+      {
+        "problem": "ModuleNotFoundError mesmo após pip install",
+        "fix": "Você instalou no Python global e rodou no `.venv` (ou vice-versa). Confira `python -m pip list` com o ambiente ativo."
+      },
+      {
+        "problem": "Activate.ps1 bloqueado por ExecutionPolicy no Windows",
+        "fix": "Execute `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` ou rode direto `.\\.venv\\Scripts\\python.exe script.py`."
+      }
+    ]
+  },
+  "cheatsheet": [
+    {
+      "category": "Ambiente, Tipagem & Strings",
+      "items": [
+        {
+          "label": "Criar e ativar venv (PowerShell)",
+          "snippet": "python -m venv .venv; .\\.venv\\Scripts\\Activate.ps1",
+          "note": "Isola dependências do projeto evitando conflitos globais."
+        },
+        {
+          "label": "F-strings com formatação",
+          "snippet": "total = 1234.5\nprint(f\"Total: R$ {total:,.2f}\")",
+          "note": "Mais rápido e legível que % ou .format()."
+        },
+        {
+          "label": "Type Hints modernos (3.10+)",
+          "snippet": "def buscar(itens: list[str], limite: int | None = None) -> dict[str, int]:\n    ...",
+          "note": "Use list[], dict[] e X | None nativos sem importar List/Optional."
+        }
+      ]
+    },
+    {
+      "category": "Coleções & OOP Moderna",
+      "items": [
+        {
+          "label": "List & Dict Comprehension",
+          "snippet": "ativos = [u[\"nome\"] for u in usuarios if u[\"ativo\"]]\nmapa = {u[\"id\"]: u[\"nome\"] for u in usuarios}",
+          "note": "Substitui map/filter simples com clareza pythônica."
+        },
+        {
+          "label": "Dataclass Imutável",
+          "snippet": "from dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\nclass Pedido:\n    id: int\n    valor: float",
+          "note": "Gera __init__, __repr__, __eq__ e reduz uso de memória com slots=True."
+        }
+      ]
+    },
+    {
+      "category": "Arquivos, SQLite & Segurança",
+      "items": [
+        {
+          "label": "Ler/Escrever JSON com pathlib",
+          "snippet": "from pathlib import Path\nimport json\n\ndados = json.loads(Path(\"config.json\").read_text(encoding=\"utf-8\"))",
+          "note": "Sempre especifique encoding=\"utf-8\" para portabilidade Windows/Linux."
+        },
+        {
+          "label": "Query SQLite Segura",
+          "snippet": "cursor.execute(\"SELECT * FROM users WHERE email = ?\", (email,))",
+          "note": "Nunca interpole variáveis com f-string em SQL."
+        }
+      ]
+    }
+  ],
+  "commonPitfalls": [
+    {
+      "title": "Argumento padrão mutável em funções",
+      "badExample": "def adicionar(item: str, lista: list[str] = []) -> list[str]:\n    lista.append(item)\n    return lista",
+      "goodExample": "def adicionar(item: str, lista: list[str] | None = None) -> list[str]:\n    alvo = [] if lista is None else lista\n    alvo.append(item)\n    return alvo",
+      "explanation": "Valores padrão são avaliados uma única vez na definição da função, compartilhando a mesma lista entre chamadas."
+    },
+    {
+      "title": "Confundir \"is\" com \"==\"",
+      "badExample": "if nome is \"admin\":\n    ...",
+      "goodExample": "if nome == \"admin\":\n    ...\nif usuario is None:\n    ...",
+      "explanation": "`is` compara identidade de objeto na memória (`id()`), enquanto `==` compara valor. Use `is` apenas para `None`, `True` ou `False`."
+    },
+    {
+      "title": "Bare except engolindo erros críticos",
+      "badExample": "try:\n    processar()\nexcept:\n    pass",
+      "goodExample": "try:\n    processar()\nexcept ValueError as err:\n    logger.warning(\"Entrada inválida: %s\", err)",
+      "explanation": "`except:` captura até `KeyboardInterrupt` e `SystemExit`. Capture sempre exceções específicas."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "CPython",
+      "definition": "Implementação oficial de referência do Python escrita em C, que compila código para bytecode e executa na PVM."
+    },
+    {
+      "term": "GIL",
+      "definition": "Global Interpreter Lock: trava do CPython padrão que permite apenas uma thread executar bytecode Python por vez no mesmo processo."
+    },
+    {
+      "term": "venv",
+      "definition": "Módulo padrão para criar ambientes virtuais isolados com seu próprio interpretador e pasta site-packages."
+    },
+    {
+      "term": "PEP 8",
+      "definition": "Guia oficial de estilo de código Python (indentação 4 espaços, snake_case para funções/variáveis, PascalCase para classes)."
+    },
+    {
+      "term": "Decorator",
+      "definition": "Função de ordem superior aplicada com `@nome` que envolve outra função ou classe para estender comportamento."
+    },
+    {
+      "term": "Context Manager",
+      "definition": "Objeto com `__enter__` e `__exit__` usado no bloco `with` para garantir liberação de arquivos, locks e conexões."
+    }
+  ],
+  "modules": [
+    {
+      "id": "py-m1",
+      "title": "Módulo 1 — Fundamentos, Ambiente & Estruturas de Dados",
+      "level": "iniciante",
+      "description": "Interpretador CPython, ambientes virtuais, type hints modernos e coleções nativas.",
+      "lessons": [
+        {
+          "id": "py-m1-01",
+          "title": "Interpretador CPython, venv, Variáveis e Type Hints",
+          "level": "iniciante",
+          "estimatedMinutes": 25,
+          "objectives": [
+            "Entender como o CPython compila scripts para bytecode e gerencia memória",
+            "Isolar dependências com venv e estruturar entrypoints com __name__ == \"__main__\"",
+            "Aplicar type hints modernos (3.10+) e f-strings com segurança"
+          ],
+          "contentMarkdown": "## 1. Como o Python Executa Seu Código (CPython)\n\nAo rodar `python app.py`, o **CPython** executa duas etapas transparentes:\n1. **Compilação para Bytecode:** analisa sintaxe e gera instruções intermediárias em `__pycache__/app.cpython-312.pyc`.\n2. **Python Virtual Machine (PVM):** interpreta o bytecode instrução por instrução.\n\n### Ponto de Entrada Seguro\nSempre proteja a execução direta de scripts para evitar efeitos colaterais ao importar o módulo em testes:\n\n```python\ndef saudar(nome: str) -> str:\n    return f\"Olá, {nome}!\"\n\nif __name__ == \"__main__\":\n    print(saudar(\"Dev\"))\n```\n\n## 2. Ambientes Virtuais (`venv`) e PEP 8\n\nNunca instale bibliotecas de projeto no Python global do sistema. Crie um ambiente isolado por repositório:\n- **Criar:** `python -m venv .venv`\n- **Ativar (PowerShell):** `.\\.venv\\Scripts\\Activate.ps1`\n- **Ativar (Bash):** `source .venv/bin/activate`\n\n### Convenções PEP 8 Essenciais\n- Indentação de **4 espaços** (nunca misturar tabs e espaços).\n- `snake_case` para variáveis, funções e módulos; `PascalCase` para classes; `UPPER_SNAKE_CASE` para constantes.\n\n## 3. Tipagem Dinâmica Forte + Type Hints (Python 3.12+)\n\nPython tem tipagem **dinâmica e forte** (não soma `\"10\" + 5` silenciosamente). Com **Type Hints**, ferramentas como **Pyright** e **mypy** validam contratos antes da execução:\n\n```python\ndef calcular_desconto(preco: float, cupom: str | None = None) -> float:\n    if cupom == \"HUB10\":\n        return round(preco * 0.9, 2)\n    return round(preco, 2)\n```",
+          "keyTakeaways": [
+            "Use sempre `venv` por projeto e `if __name__ == \"__main__\":` em scripts executáveis.",
+            "Type hints não travam o runtime sozinhos, mas permitem validação estática com mypy/Pyright.",
+            "Use `X | None` e genéricos nativos (`list[str]`, `dict[str, int]`) no Python 3.10+."
+          ],
+          "references": [
+            {
+              "title": "Python Tutorial Oficial — Entrada e Saída",
+              "url": "https://docs.python.org/pt-br/3/tutorial/inputoutput.html"
+            },
+            {
+              "title": "PEP 8 — Style Guide for Python Code",
+              "url": "https://peps.python.org/pep-0008/"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Calculadora de Desconto Tipada",
+            "instructions": "Implemente a função `calcular_preco_final(preco: float, desconto_pct: float = 0.0) -> float` retornando o valor arredondado em 2 casas decimais e imprima o resultado com f-string.",
+            "files": {
+              "filename": "desconto.py",
+              "code": "def calcular_preco_final(preco: float, desconto_pct: float = 0.0) -> float:\n    # TODO: calcular preço com desconto\n    return preco\n\nif __name__ == \"__main__\":\n    print(calcular_preco_final(100.0, 15.0))\n"
+            },
+            "solutionCode": "def calcular_preco_final(preco: float, desconto_pct: float = 0.0) -> float:\n    if preco < 0 or not 0 <= desconto_pct <= 100:\n        raise ValueError(\"Valores inválidos\")\n    final = preco * (1 - desconto_pct / 100)\n    return round(final, 2)\n\nif __name__ == \"__main__\":\n    valor = calcular_preco_final(100.0, 15.0)\n    print(f\"Preço final: R$ {valor:.2f}\")\n",
+            "expectedConsoleOutput": [
+              "Preço final: R$ 85.00"
+            ],
+            "checks": [
+              {
+                "id": "py1-c1",
+                "description": "Define calcular_preco_final com type hints",
+                "type": "code-regex",
+                "target": "def\\s+calcular_preco_final\\(.*->\\s*float"
+              },
+              {
+                "id": "py1-c2",
+                "description": "Usa round(..., 2)",
+                "type": "code-includes",
+                "target": "round("
+              },
+              {
+                "id": "py1-c3",
+                "description": "Protege entrypoint com __name__",
+                "type": "code-includes",
+                "target": "__name__"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\ndef calcular_preco_final(preco: float, desconto_pct: float = 0.0) -> float:\n    final = preco * (1 - desconto_pct / 100)\n    return round(final, 2)\n\nif __name__ == \"__main__\":\n    print(f\"Preço final: R$ {calcular_preco_final(100.0, 15.0):.2f}\")\n'@ | Set-Content -Encoding UTF8 desconto.py",
+              "quickCreateBash": "cat <<'EOF' > desconto.py\ndef calcular_preco_final(preco: float, desconto_pct: float = 0.0) -> float:\n    final = preco * (1 - desconto_pct / 100)\n    return round(final, 2)\n\nif __name__ == \"__main__\":\n    print(f\"Preço final: R$ {calcular_preco_final(100.0, 15.0):.2f}\")\nEOF",
+              "runCommand": "python desconto.py",
+              "howToVerifyLocally": [
+                "Execute `python desconto.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m1-01-ex01",
+              "number": 1,
+              "title": "Saudação Tipada",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `def saudar(nome: str) -> str:` retornando `f\"Olá, {nome}!\"`.",
+              "hint": "Use `-> str` e f-string.",
+              "starterFiles": {
+                "code": "def saudar(nome: str) -> str:\n    return \"\"\n"
+              },
+              "solutionCode": "def saudar(nome: str) -> str:\n    return f\"Olá, {nome}!\"\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define saudar",
+                  "type": "code-includes",
+                  "target": "def saudar"
+                },
+                {
+                  "id": "c2",
+                  "description": "Usa f-string",
+                  "type": "code-includes",
+                  "target": "f\""
+                }
+              ]
+            },
+            {
+              "id": "py-m1-01-ex02",
+              "number": 2,
+              "title": "Conversor de Temperatura",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `def celsius_para_fahrenheit(c: float) -> float:` retornando `(c * 9 / 5) + 32`.",
+              "hint": "Aplique a fórmula `(c * 9 / 5) + 32`.",
+              "starterFiles": {
+                "code": "def celsius_para_fahrenheit(c: float) -> float:\n    return 0.0\n"
+              },
+              "solutionCode": "def celsius_para_fahrenheit(c: float) -> float:\n    return (c * 9 / 5) + 32\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define celsius_para_fahrenheit",
+                  "type": "code-includes",
+                  "target": "def celsius_para_fahrenheit"
+                },
+                {
+                  "id": "c2",
+                  "description": "Aplica fórmula",
+                  "type": "code-includes",
+                  "target": "+ 32"
+                }
+              ]
+            },
+            {
+              "id": "py-m1-01-ex03",
+              "number": 3,
+              "title": "Validador de Idade",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `def eh_maior(idade: int) -> bool:` retornando `idade >= 18`.",
+              "hint": "Retorne a expressão booleana diretamente.",
+              "starterFiles": {
+                "code": "def eh_maior(idade: int) -> bool:\n    return False\n"
+              },
+              "solutionCode": "def eh_maior(idade: int) -> bool:\n    return idade >= 18\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define eh_maior",
+                  "type": "code-includes",
+                  "target": "def eh_maior"
+                },
+                {
+                  "id": "c2",
+                  "description": "Compara >= 18",
+                  "type": "code-includes",
+                  "target": ">= 18"
+                }
+              ]
+            },
+            {
+              "id": "py-m1-01-ex04",
+              "number": 4,
+              "title": "Formatação Monetária",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `def formatar_brl(valor: float) -> str:` usando f-string com 2 casas decimais.",
+              "hint": "Use `f\"R$ {valor:.2f}\"`.",
+              "starterFiles": {
+                "code": "def formatar_brl(valor: float) -> str:\n    return \"\"\n"
+              },
+              "solutionCode": "def formatar_brl(valor: float) -> str:\n    return f\"R$ {valor:.2f}\"\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define formatar_brl",
+                  "type": "code-includes",
+                  "target": "def formatar_brl"
+                },
+                {
+                  "id": "c2",
+                  "description": "Formata .2f",
+                  "type": "code-includes",
+                  "target": ".2f"
+                }
+              ]
+            },
+            {
+              "id": "py-m1-01-ex05",
+              "number": 5,
+              "title": "Calculadora IMC",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie `def calcular_imc(peso: float, altura: float) -> float:` retornando `round(peso / (altura ** 2), 2)`.",
+              "hint": "Use `** 2` e `round(..., 2)`.",
+              "starterFiles": {
+                "code": "def calcular_imc(peso: float, altura: float) -> float:\n    return 0.0\n"
+              },
+              "solutionCode": "def calcular_imc(peso: float, altura: float) -> float:\n    return round(peso / (altura ** 2), 2)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define calcular_imc",
+                  "type": "code-includes",
+                  "target": "def calcular_imc"
+                },
+                {
+                  "id": "c2",
+                  "description": "Usa round",
+                  "type": "code-includes",
+                  "target": "round("
+                }
+              ]
+            },
+            {
+              "id": "py-m1-01-ex06",
+              "number": 6,
+              "title": "Papel do venv",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Por que criar um ambiente virtual (`python -m venv .venv`) em cada projeto Python?",
+              "hint": "Pense em conflito de versões entre projetos.",
+              "options": [
+                "Acelerar o bytecode em 10x",
+                "Isolar dependências e evitar conflitos no Python global",
+                "Substituir o sistema operacional",
+                "Compilar Python para código de máquina C"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "O `venv` isola a pasta `site-packages` de cada projeto, evitando que versões incompatíveis de bibliotecas quebrem outros projetos."
+            },
+            {
+              "id": "py-m1-01-ex07",
+              "number": 7,
+              "title": "Entrypoint __name__",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Para que serve o bloco `if __name__ == \"__main__\":`?",
+              "hint": "Considere o comportamento quando o arquivo é importado por outro módulo.",
+              "options": [
+                "Declarar variáveis globais obrigatórias",
+                "Executar o bloco apenas quando o arquivo for rodado diretamente",
+                "Ativar tipagem estrita em runtime",
+                "Liberar memória do garbage collector"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Quando importado, `__name__` vale o nome do módulo; quando executado direto, vale `\"__main__\"`."
+            },
+            {
+              "id": "py-m1-01-ex08",
+              "number": 8,
+              "title": "Tipagem do Python",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Como se classifica o sistema de tipos em runtime do Python?",
+              "hint": "Teste mental: `\"5\" + 2` funciona ou lança `TypeError`?",
+              "options": [
+                "Estática e fraca",
+                "Dinâmica e forte",
+                "Estática e forte",
+                "Sem tipos"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Variáveis não exigem tipo fixo na declaração (dinâmica), mas operações incompatíveis como `\"5\" + 2` lançam `TypeError` (forte)."
+            },
+            {
+              "id": "py-m1-01-ex09",
+              "number": 9,
+              "title": "Comparação com None",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual a forma idiomática (PEP 8) de verificar se `token` é nulo?",
+              "hint": "Lembre de identidade vs igualdade.",
+              "options": [
+                "if token == None:",
+                "if token is None:",
+                "if not token == null:",
+                "if typeof(token) == None:"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`None` é um singleton em Python; a PEP 8 recomenda usar sempre `is None` ou `is not None`."
+            },
+            {
+              "id": "py-m1-01-ex10",
+              "number": 10,
+              "title": "Operador Union moderno",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual sintaxe moderna (Python 3.10+) indica que um parâmetro pode ser `int` ou `None`?",
+              "hint": "Não requer importar `Optional`.",
+              "options": [
+                "int | None",
+                "int || null",
+                "nullable<int>",
+                "int?"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "A PEP 604 introduziu o operador `|` diretamente em annotations (`int | None`)."
+            },
+            {
+              "id": "py-m1-01-ex11",
+              "number": 11,
+              "title": "Convenção PEP 8",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual padrão de nomenclatura a PEP 8 define para funções e classes, respectivamente?",
+              "hint": "Funções usam underscore; classes usam iniciais maiúsculas.",
+              "options": [
+                "camelCase e snake_case",
+                "snake_case e PascalCase",
+                "PascalCase e UPPER_CASE",
+                "kebab-case e camelCase"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "PEP 8 adota `snake_case` para funções/variáveis e `PascalCase` (CapWords) para classes."
+            }
+          ]
+        },
+        {
+          "id": "py-m1-02",
+          "title": "Coleções Nativas (list, dict, set, tuple) e Comprehensions",
+          "level": "iniciante",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Escolher entre list, tuple, dict e set considerando mutabilidade e complexidade O(1) vs O(n)",
+            "Usar slicing, unpacking e dict.get() com segurança",
+            "Escrever list/dict/set comprehensions claras sem comprometer legibilidade"
+          ],
+          "contentMarkdown": "## 1. As 4 Coleções Essenciais e Quando Usar\n\n| Estrutura | Mutável? | Ordenada? | Caso de Uso Ideal | Busca |\n| :--- | :--- | :--- | :--- | :--- |\n| `list` | Sim | Sim | Sequências dinâmicas homogêneas | $O(n)$ |\n| `tuple` | Não | Sim | Registros fixos, retornos múltiplos, chaves de dict | $O(n)$ |\n| `dict` | Sim | Sim (inserção) | Mapeamento chave -> valor | $O(1)$ |\n| `set` | Sim | Não | Deduplicação e testes de pertinência (`in`) | $O(1)$ |\n\n## 2. Acesso Seguro, Unpacking e Slicing\n\nEvite `KeyError` ao ler dicionários opcionais usando `.get()`:\n\n```python\nconfig = {\"porta\": 8000, \"debug\": True}\nhost = config.get(\"host\", \"127.0.0.1\")\n\nprimeiro, *meio, ultimo = [10, 20, 30, 40]\nultimos_dois = [10, 20, 30, 40][-2:]  # [30, 40]\n```\n\n## 3. Comprehensions Pythônicas\n\nComprehensions transformam e filtram coleções de forma declarativa:\n\n```python\nnomes_ativos = [u[\"nome\"].upper() for u in usuarios if u[\"ativo\"]]\npor_id = {u[\"id\"]: u[\"nome\"] for u in usuarios}\ndominios_unicos = {email.split(\"@\")[1] for email in emails}\n```",
+          "keyTakeaways": [
+            "Prefira `set` para checar pertinência (`x in conjunto`) em $O(1)$ em vez de `list`.",
+            "Use `d.get(chave, padrao)` para evitar `KeyError` em chaves opcionais.",
+            "Limite comprehensions a no máximo 1–2 cláusulas; para lógica complexa, use `for` explícito."
+          ],
+          "references": [
+            {
+              "title": "Python Docs — Estruturas de Dados",
+              "url": "https://docs.python.org/pt-br/3/tutorial/datastructures.html"
+            },
+            {
+              "title": "Python Docs — Tipos Embutidos (dict, set, list)",
+              "url": "https://docs.python.org/pt-br/3/library/stdtypes.html"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Resumo de Pedidos com Comprehensions e Dict",
+            "instructions": "Dado uma lista de pedidos `[{\"cliente\": str, \"pago\": bool, \"valor\": float}]`, crie `total_por_cliente(pedidos)` retornando um `dict[str, float]` somando apenas os pedidos pagos.",
+            "files": {
+              "filename": "pedidos.py",
+              "code": "def total_por_cliente(pedidos: list[dict]) -> dict[str, float]:\n    totais: dict[str, float] = {}\n    # TODO: somar apenas pedidos com pago == True\n    return totais\n\nif __name__ == \"__main__\":\n    dados = [\n        {\"cliente\": \"Ana\", \"pago\": True, \"valor\": 120.0},\n        {\"cliente\": \"Ana\", \"pago\": False, \"valor\": 50.0},\n        {\"cliente\": \"Leo\", \"pago\": True, \"valor\": 80.0},\n    ]\n    print(total_por_cliente(dados))\n"
+            },
+            "solutionCode": "def total_por_cliente(pedidos: list[dict]) -> dict[str, float]:\n    totais: dict[str, float] = {}\n    for pedido in pedidos:\n        if pedido.get(\"pago\"):\n            cliente = pedido[\"cliente\"]\n            totais[cliente] = totais.get(cliente, 0.0) + pedido[\"valor\"]\n    return totais\n\nif __name__ == \"__main__\":\n    dados = [\n        {\"cliente\": \"Ana\", \"pago\": True, \"valor\": 120.0},\n        {\"cliente\": \"Ana\", \"pago\": False, \"valor\": 50.0},\n        {\"cliente\": \"Leo\", \"pago\": True, \"valor\": 80.0},\n    ]\n    print(total_por_cliente(dados))\n",
+            "expectedConsoleOutput": [
+              "{'Ana': 120.0, 'Leo': 80.0}"
+            ],
+            "checks": [
+              {
+                "id": "py2-c1",
+                "description": "Define total_por_cliente",
+                "type": "code-includes",
+                "target": "def total_por_cliente"
+              },
+              {
+                "id": "py2-c2",
+                "description": "Usa .get() para leitura segura",
+                "type": "code-includes",
+                "target": ".get("
+              },
+              {
+                "id": "py2-c3",
+                "description": "Filtra pedidos pagos",
+                "type": "code-regex",
+                "target": "if\\s+pedido"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\ndef total_por_cliente(pedidos: list[dict]) -> dict[str, float]:\n    totais: dict[str, float] = {}\n    for p in pedidos:\n        if p.get(\"pago\"):\n            totais[p[\"cliente\"]] = totais.get(p[\"cliente\"], 0.0) + p[\"valor\"]\n    return totais\n\nprint(total_por_cliente([{\"cliente\": \"Ana\", \"pago\": True, \"valor\": 120.0}]))\n'@ | Set-Content -Encoding UTF8 pedidos.py",
+              "quickCreateBash": "cat <<'EOF' > pedidos.py\ndef total_por_cliente(pedidos: list[dict]) -> dict[str, float]:\n    totais: dict[str, float] = {}\n    for p in pedidos:\n        if p.get(\"pago\"):\n            totais[p[\"cliente\"]] = totais.get(p[\"cliente\"], 0.0) + p[\"valor\"]\n    return totais\n\nprint(total_por_cliente([{\"cliente\": \"Ana\", \"pago\": True, \"valor\": 120.0}]))\nEOF",
+              "runCommand": "python pedidos.py",
+              "howToVerifyLocally": [
+                "Execute `python pedidos.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m1-02-ex01",
+              "number": 1,
+              "title": "Filtrar Pares",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Use list comprehension em `filtrar_pares(nums: list[int]) -> list[int]` para retornar apenas pares.",
+              "hint": "`[n for n in nums if n % 2 == 0]`.",
+              "starterFiles": {
+                "code": "def filtrar_pares(nums: list[int]) -> list[int]:\n    return []\n"
+              },
+              "solutionCode": "def filtrar_pares(nums: list[int]) -> list[int]:\n    return [n for n in nums if n % 2 == 0]\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "List comprehension par",
+                  "type": "code-includes",
+                  "target": "% 2 == 0"
+                }
+              ]
+            },
+            {
+              "id": "py-m1-02-ex02",
+              "number": 2,
+              "title": "Deduplicar Preservando Tipo",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `tags_unicas(tags: list[str]) -> set[str]` retornando o conjunto sem duplicatas.",
+              "hint": "Use `set(tags)` ou comprehension `{t for t in tags}`.",
+              "starterFiles": {
+                "code": "def tags_unicas(tags: list[str]) -> set[str]:\n    return set()\n"
+              },
+              "solutionCode": "def tags_unicas(tags: list[str]) -> set[str]:\n    return set(tags)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Converte para set",
+                  "type": "code-includes",
+                  "target": "set("
+                }
+              ]
+            },
+            {
+              "id": "py-m1-02-ex03",
+              "number": 3,
+              "title": "Indexar por ID",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `indexar_por_id(itens: list[dict]) -> dict[int, str]` mapeando `id` -> `nome` via dict comprehension.",
+              "hint": "`{i[\"id\"]: i[\"nome\"] for i in itens}`.",
+              "starterFiles": {
+                "code": "def indexar_por_id(itens: list[dict]) -> dict[int, str]:\n    return {}\n"
+              },
+              "solutionCode": "def indexar_por_id(itens: list[dict]) -> dict[int, str]:\n    return {i[\"id\"]: i[\"nome\"] for i in itens}\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Dict comprehension",
+                  "type": "code-regex",
+                  "target": "\\{.*:.*for\\s+.*in\\s+itens\\}"
+                }
+              ]
+            },
+            {
+              "id": "py-m1-02-ex04",
+              "number": 4,
+              "title": "Unpacking de Tupla",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `extremos(nums: list[int]) -> tuple[int, int]` retornando `(nums[0], nums[-1])`.",
+              "hint": "Retorne a tupla `(nums[0], nums[-1])`.",
+              "starterFiles": {
+                "code": "def extremos(nums: list[int]) -> tuple[int, int]:\n    return (0, 0)\n"
+              },
+              "solutionCode": "def extremos(nums: list[int]) -> tuple[int, int]:\n    return (nums[0], nums[-1])\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa índice negativo -1",
+                  "type": "code-includes",
+                  "target": "-1"
+                }
+              ]
+            },
+            {
+              "id": "py-m1-02-ex05",
+              "number": 5,
+              "title": "Contar Frequência",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie `contar_palavras(palavras: list[str]) -> dict[str, int]` usando `.get(p, 0) + 1`.",
+              "hint": "Itere com `for p in palavras:` e atualize o dict.",
+              "starterFiles": {
+                "code": "def contar_palavras(palavras: list[str]) -> dict[str, int]:\n    return {}\n"
+              },
+              "solutionCode": "def contar_palavras(palavras: list[str]) -> dict[str, int]:\n    contagem: dict[str, int] = {}\n    for p in palavras:\n        contagem[p] = contagem.get(p, 0) + 1\n    return contagem\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa .get(..., 0)",
+                  "type": "code-includes",
+                  "target": ".get("
+                }
+              ]
+            },
+            {
+              "id": "py-m1-02-ex06",
+              "number": 6,
+              "title": "Complexidade de Pertinência",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual estrutura oferece busca `elemento in colecao` em tempo médio $O(1)$?",
+              "hint": "Usa tabela hash internamente.",
+              "options": [
+                "list",
+                "tuple",
+                "set",
+                "str"
+              ],
+              "correctOptionIndex": 2,
+              "explanation": "`set` e `dict` usam hash tables, oferecendo busca média em tempo constante $O(1)$."
+            },
+            {
+              "id": "py-m1-02-ex07",
+              "number": 7,
+              "title": "Imutabilidade de Tupla",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual afirmação sobre `tuple` em Python é verdadeira?",
+              "hint": "Por que tuplas podem ser chaves de `dict`?",
+              "options": [
+                "Permite .append() no final",
+                "É imutável e pode ser usada como chave de dict se seus itens forem hasháveis",
+                "Não aceita valores duplicados",
+                "Só aceita inteiros"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Tuplas são sequências imutáveis e ordenadas; quando contêm apenas objetos hasháveis, servem como chave de `dict`."
+            },
+            {
+              "id": "py-m1-02-ex08",
+              "number": 8,
+              "title": "Leitura Segura de Dict",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "O que acontece ao executar `{\"a\": 1}.get(\"b\", 0)`?",
+              "hint": "Diferente de `d[\"b\"]`.",
+              "options": [
+                "Lança KeyError",
+                "Retorna None",
+                "Retorna 0",
+                "Insere \"b\": 0 no dict"
+              ],
+              "correctOptionIndex": 2,
+              "explanation": "`.get(chave, padrao)` retorna o valor padrão sem modificar o dicionário e sem lançar `KeyError`."
+            },
+            {
+              "id": "py-m1-02-ex09",
+              "number": 9,
+              "title": "Slicing Negativo",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual é o resultado de `[10, 20, 30, 40][::-1]`?",
+              "hint": "Passo `-1` percorre de trás para frente.",
+              "options": [
+                "[40]",
+                "[40, 30, 20, 10]",
+                "[10, 20, 30]",
+                "IndexError"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Slicing `[::-1]` cria uma cópia invertida da lista."
+            },
+            {
+              "id": "py-m1-02-ex10",
+              "number": 10,
+              "title": "Ordem em Dicionários",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Desde o Python 3.7+, qual é a garantia de ordem ao iterar sobre um `dict`?",
+              "hint": "Ordem alfabética ou ordem de inserção?",
+              "options": [
+                "Ordem aleatória por hash",
+                "Ordem de inserção das chaves",
+                "Ordem alfabética das chaves",
+                "Ordem decrescente"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Dicionários preservam oficialmente a ordem de inserção desde o Python 3.7."
+            },
+            {
+              "id": "py-m1-02-ex11",
+              "number": 11,
+              "title": "Unpacking com Asterisco",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Em `a, *b = [1, 2, 3, 4]`, qual o valor e tipo de `b`?",
+              "hint": "Starred unpacking sempre gera uma coleção mutável.",
+              "options": [
+                "(2, 3, 4) (tuple)",
+                "[2, 3, 4] (list)",
+                "2 (int)",
+                "SyntaxError"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "O operador `*` no unpacking captura o restante dos elementos em uma `list`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "py-m2",
+      "title": "Módulo 2 — Funções, Módulos & OOP Pythônica",
+      "level": "intermediario",
+      "description": "Funções flexíveis, decorators com functools.wraps, dataclasses e protocolos estruturais.",
+      "lessons": [
+        {
+          "id": "py-m2-01",
+          "title": "Funções, *args/**kwargs, Closures e Decorators",
+          "level": "intermediario",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Evitar a armadilha de argumentos padrão mutáveis",
+            "Aplicar *args, **kwargs e parâmetros keyword-only (*)",
+            "Escrever decorators reutilizáveis preservando metadados com @functools.wraps"
+          ],
+          "contentMarkdown": "## 1. Parâmetros Posicionais, Keyword-Only e `*args/**kwargs`\n\nVocê pode forçar clareza em APIs exigindo argumentos nomeados após `*`:\n\n```python\ndef criar_usuario(nome: str, *, admin: bool = False) -> dict[str, object]:\n    return {\"nome\": nome, \"admin\": admin}\n\n# criar_usuario(\"Ana\", True)       -> TypeError!\ncriar_usuario(\"Ana\", admin=True)   # OK e explícito\n```\n\n## 2. Armadilha do Argumento Padrão Mutável\n\nNunca use `lista: list = []` na assinatura. Use `None` como sentinela:\n\n```python\ndef registrar(evento: str, historico: list[str] | None = None) -> list[str]:\n    destino = [] if historico is None else historico\n    destino.append(evento)\n    return destino\n```\n\n## 3. Decorators com `@functools.wraps`\n\nDecorators envolvem funções para adicionar logging, cache, validação ou medição de tempo sem duplicar código:\n\n```python\nfrom functools import wraps\nfrom typing import Callable, ParamSpec, TypeVar\n\nP = ParamSpec(\"P\")\nR = TypeVar(\"R\")\n\ndef auditar(fn: Callable[P, R]) -> Callable[P, R]:\n    @wraps(fn)\n    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:\n        print(f\"Executando {fn.__name__}\")\n        return fn(*args, **kwargs)\n    return wrapper\n```",
+          "keyTakeaways": [
+            "Use `None` em vez de `[]` ou `{}` como valor padrão de parâmetro.",
+            "Sempre decore o `wrapper` interno com `@functools.wraps(fn)` para preservar `__name__` e `__doc__`.",
+            "Use `*` na assinatura para tornar flags booleanas obrigatoriamente nomeadas."
+          ],
+          "references": [
+            {
+              "title": "Python Docs — functools.wraps",
+              "url": "https://docs.python.org/pt-br/3/library/functools.html#functools.wraps"
+            },
+            {
+              "title": "Python Tutorial — Definindo Funções",
+              "url": "https://docs.python.org/pt-br/3/tutorial/controlflow.html#defining-functions"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Decorator de Log Seguro com functools.wraps",
+            "instructions": "Crie um decorator `log_chamada` usando `@wraps(fn)` que imprime `f\"[LOG] {fn.__name__}\"` antes de retornar o resultado da função decorada.",
+            "files": {
+              "filename": "decorator_log.py",
+              "code": "from functools import wraps\n\ndef log_chamada(fn):\n    # TODO: implementar wrapper com @wraps(fn)\n    return fn\n\n@log_chamada\ndef somar(a: int, b: int) -> int:\n    return a + b\n\nif __name__ == \"__main__\":\n    print(somar(2, 3))\n"
+            },
+            "solutionCode": "from functools import wraps\n\ndef log_chamada(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        print(f\"[LOG] {fn.__name__}\")\n        return fn(*args, **kwargs)\n    return wrapper\n\n@log_chamada\ndef somar(a: int, b: int) -> int:\n    return a + b\n\nif __name__ == \"__main__\":\n    print(somar(2, 3))\n",
+            "expectedConsoleOutput": [
+              "[LOG] somar",
+              "5"
+            ],
+            "checks": [
+              {
+                "id": "py3-c1",
+                "description": "Usa @wraps(fn)",
+                "type": "code-includes",
+                "target": "@wraps(fn)"
+              },
+              {
+                "id": "py3-c2",
+                "description": "Aceita *args e **kwargs",
+                "type": "code-includes",
+                "target": "*args, **kwargs"
+              },
+              {
+                "id": "py3-c3",
+                "description": "Aplica @log_chamada",
+                "type": "code-includes",
+                "target": "@log_chamada"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\nfrom functools import wraps\n\ndef log_chamada(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        print(f\"[LOG] {fn.__name__}\")\n        return fn(*args, **kwargs)\n    return wrapper\n\n@log_chamada\ndef somar(a: int, b: int) -> int:\n    return a + b\n\nprint(somar(2, 3))\n'@ | Set-Content -Encoding UTF8 decorator_log.py",
+              "quickCreateBash": "cat <<'EOF' > decorator_log.py\nfrom functools import wraps\n\ndef log_chamada(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        print(f\"[LOG] {fn.__name__}\")\n        return fn(*args, **kwargs)\n    return wrapper\n\n@log_chamada\ndef somar(a: int, b: int) -> int:\n    return a + b\n\nprint(somar(2, 3))\nEOF",
+              "runCommand": "python decorator_log.py",
+              "howToVerifyLocally": [
+                "Execute `python decorator_log.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m2-01-ex01",
+              "number": 1,
+              "title": "Lista Segura",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Corrija `anexar(item: str, itens: list[str] | None = None) -> list[str]` sem argumento padrão mutável.",
+              "hint": "Use `None` e crie nova lista se `itens is None`.",
+              "starterFiles": {
+                "code": "def anexar(item: str, itens: list[str] | None = None) -> list[str]:\n    pass\n"
+              },
+              "solutionCode": "def anexar(item: str, itens: list[str] | None = None) -> list[str]:\n    alvo = [] if itens is None else itens\n    alvo.append(item)\n    return alvo\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Checa is None",
+                  "type": "code-includes",
+                  "target": "is None"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-01-ex02",
+              "number": 2,
+              "title": "Keyword-Only Flag",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `def conectar(host: str, *, ssl: bool = True) -> str:` retornando `f\"{host}:{ssl}\"`.",
+              "hint": "Coloque `*` antes de `ssl`.",
+              "starterFiles": {
+                "code": "def conectar(host: str, ssl: bool = True) -> str:\n    return \"\"\n"
+              },
+              "solutionCode": "def conectar(host: str, *, ssl: bool = True) -> str:\n    return f\"{host}:{ssl}\"\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa keyword-only *",
+                  "type": "code-regex",
+                  "target": "host:\\s*str,\\s*\\*,"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-01-ex03",
+              "number": 3,
+              "title": "Somador Variádico",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `def somar_tudo(*nums: int) -> int:` usando `sum(nums)`.",
+              "hint": "Receba `*nums: int` e retorne `sum(nums)`.",
+              "starterFiles": {
+                "code": "def somar_tudo(*nums: int) -> int:\n    return 0\n"
+              },
+              "solutionCode": "def somar_tudo(*nums: int) -> int:\n    return sum(nums)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa *nums e sum",
+                  "type": "code-includes",
+                  "target": "sum(nums)"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-01-ex04",
+              "number": 4,
+              "title": "Closure Multiplicador",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `def criar_multiplicador(fator: int):` retornando uma closure `lambda x: x * fator`.",
+              "hint": "Retorne a função interna capturando `fator`.",
+              "starterFiles": {
+                "code": "def criar_multiplicador(fator: int):\n    pass\n"
+              },
+              "solutionCode": "def criar_multiplicador(fator: int):\n    def multiplicar(x: int) -> int:\n        return x * fator\n    return multiplicar\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Captura fator na closure",
+                  "type": "code-includes",
+                  "target": "* fator"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-01-ex05",
+              "number": 5,
+              "title": "Decorator Timer",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie um decorator `medir` que usa `time.perf_counter()` e `@wraps(fn)`.",
+              "hint": "Importe `wraps` e `perf_counter`.",
+              "starterFiles": {
+                "code": "from functools import wraps\nimport time\n\ndef medir(fn):\n    return fn\n"
+              },
+              "solutionCode": "from functools import wraps\nimport time\n\ndef medir(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        inicio = time.perf_counter()\n        res = fn(*args, **kwargs)\n        print(time.perf_counter() - inicio)\n        return res\n    return wrapper\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa @wraps e perf_counter",
+                  "type": "code-includes",
+                  "target": "perf_counter"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-01-ex06",
+              "number": 6,
+              "title": "Argumento Padrão Mutável",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Por que `def add(x, buf=[]):` causa bugs em Python?",
+              "hint": "Quando a lista `[]` é alocada?",
+              "options": [
+                "Lança SyntaxError no Python 3",
+                "A mesma instância de lista é compartilhada entre todas as chamadas",
+                "Deixa a função assíncrona",
+                "Apaga os itens após o return"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Valores padrão são avaliados uma única vez no momento do `def`, compartilhando o mesmo objeto mutável."
+            },
+            {
+              "id": "py-m2-01-ex07",
+              "number": 7,
+              "title": "Papel do @wraps",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "O que `@functools.wraps(fn)` faz dentro de um decorator?",
+              "hint": "Pense em `__name__` e `__doc__`.",
+              "options": [
+                "Acelera a função em C",
+                "Copia metadados (`__name__`, `__doc__`, `__wrapped__`) da função original para o wrapper",
+                "Transforma a função em método estático",
+                "Impede recursão infinita"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Sem `@wraps`, a função decorada passaria a se chamar `\"wrapper\"`, prejudicando debugging, logs e frameworks."
+            },
+            {
+              "id": "py-m2-01-ex08",
+              "number": 8,
+              "title": "Parâmetros *args e **kwargs",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual o tipo de `args` e `kwargs` dentro de `def f(*args, **kwargs):`?",
+              "hint": "Um é sequência imutável, outro é mapeamento.",
+              "options": [
+                "list e set",
+                "tuple e dict",
+                "dict e tuple",
+                "set e list"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`*args` empacota argumentos posicionais em uma `tuple`, e `**kwargs` empacota nomeados em um `dict`."
+            },
+            {
+              "id": "py-m2-01-ex09",
+              "number": 9,
+              "title": "Regra LEGB de Escopo",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual é a ordem de resolução de nomes (LEGB) em Python?",
+              "hint": "Começa no mais interno.",
+              "options": [
+                "Local -> Enclosing -> Global -> Built-in",
+                "Global -> Local -> Built-in -> Enclosing",
+                "Built-in -> Global -> Enclosing -> Local",
+                "Enclosing -> Local -> Global -> Built-in"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Python busca primeiro em Local, depois Enclosing (closures), Global (módulo) e por fim Built-in."
+            },
+            {
+              "id": "py-m2-01-ex10",
+              "number": 10,
+              "title": "Lambda em Python",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual é a limitação principal de uma função `lambda` em Python?",
+              "hint": "Expressões vs statements.",
+              "options": [
+                "Não aceita parâmetros",
+                "Contém apenas uma única expressão (sem múltiplos statements)",
+                "Não pode ser passada para sorted()",
+                "Só funciona com números"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Lambdas em Python são restritas a uma única expressão cujo valor é retornado implicitamente."
+            },
+            {
+              "id": "py-m2-01-ex11",
+              "number": 11,
+              "title": "Keyword-Only Arguments",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "O que o `*` isolado significa em `def salvar(id: int, *, force: bool = False):`?",
+              "hint": "Afeta quem vem depois do `*`.",
+              "options": [
+                "Multiplica os argumentos",
+                "Exige que `force` seja passado apenas por nome (`force=True`)",
+                "Aceita infinitos argumentos posicionais",
+                "Torna `force` obrigatório"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Qualquer parâmetro após `*` só pode ser passado como argumento nomeado (keyword argument)."
+            }
+          ]
+        },
+        {
+          "id": "py-m2-02",
+          "title": "Classes, @dataclass, Protocolos (typing.Protocol) e Pacotes",
+          "level": "intermediario",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Modelar entidades e Value Objects concisos com @dataclass(frozen=True, slots=True)",
+            "Aplicar Duck Typing estático com typing.Protocol sem acoplamento de herança",
+            "Organizar pacotes Python com __init__.py e imports relativos/absolutos limpos"
+          ],
+          "contentMarkdown": "## 1. `@dataclass` em Vez de Boilerplate Manual\n\nEm vez de escrever `__init__`, `__repr__` e `__eq__` manualmente, use `@dataclass`:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\nclass Dinheiro:\n    centavos: int\n    moeda: str = \"BRL\"\n\n    def __post_init__(self) -> None:\n        if self.centavos < 0:\n            raise ValueError(\"Valor não pode ser negativo\")\n```\n\n## 2. Duck Typing Estático com `typing.Protocol`\n\nEm Python, interfaces podem ser **estruturais** (estilo Go/TypeScript) usando `Protocol`: qualquer classe que implemente o método esperado satisfaz o contrato sem precisar herdar de uma classe base:\n\n```python\nfrom typing import Protocol\n\nclass Notificador(Protocol):\n    def enviar(self, destino: str, msg: str) -> None: ...\n\nclass EmailNotificador:\n    def enviar(self, destino: str, msg: str) -> None:\n        print(f\"Email para {destino}: {msg}\")\n\ndef alertar(canal: Notificador, user: str) -> None:\n    canal.enviar(user, \"Alerta crítico\")\n```\n\n## 3. Organização em Pacotes (`pyproject.toml`)\n\nProjetos modernos colocam o código em `src/meu_pacote/` com `__init__.py` e declaram dependências e metadados em `pyproject.toml`.",
+          "keyTakeaways": [
+            "Prefira `@dataclass(frozen=True, slots=True)` para DTOs e Value Objects imutáveis.",
+            "Use `__post_init__` para invariantes de domínio na construção da dataclass.",
+            "`typing.Protocol` desacopla serviços permitindo Duck Typing checado estaticamente."
+          ],
+          "references": [
+            {
+              "title": "Python Docs — dataclasses",
+              "url": "https://docs.python.org/pt-br/3/library/dataclasses.html"
+            },
+            {
+              "title": "PEP 544 — Protocols: Structural subtyping",
+              "url": "https://peps.python.org/pep-0544/"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Value Object Imutável e Protocolo de Pagamento",
+            "instructions": "Crie uma `@dataclass(frozen=True)` `Item(nome: str, preco: float)` e um `Protocol` `Repositorio` com método `salvar(self, item: Item) -> None`.",
+            "files": {
+              "filename": "oop_protocol.py",
+              "code": "from dataclasses import dataclass\nfrom typing import Protocol\n\n# TODO: definir Item e Repositorio\n"
+            },
+            "solutionCode": "from dataclasses import dataclass\nfrom typing import Protocol\n\n@dataclass(frozen=True, slots=True)\nclass Item:\n    nome: str\n    preco: float\n\nclass Repositorio(Protocol):\n    def salvar(self, item: Item) -> None: ...\n\nclass MemoriaRepo:\n    def __init__(self) -> None:\n        self.itens: list[Item] = []\n    def salvar(self, item: Item) -> None:\n        self.itens.append(item)\n\nif __name__ == \"__main__\":\n    repo = MemoriaRepo()\n    repo.salvar(Item(\"Curso Python\", 99.9))\n    print(repo.itens)\n",
+            "expectedConsoleOutput": [
+              "[Item(nome='Curso Python', preco=99.9)]"
+            ],
+            "checks": [
+              {
+                "id": "py4-c1",
+                "description": "Usa @dataclass(frozen=True)",
+                "type": "code-includes",
+                "target": "frozen=True"
+              },
+              {
+                "id": "py4-c2",
+                "description": "Define Protocol",
+                "type": "code-includes",
+                "target": "(Protocol):"
+              },
+              {
+                "id": "py4-c3",
+                "description": "Implementa método salvar",
+                "type": "code-includes",
+                "target": "def salvar"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\nfrom dataclasses import dataclass\nfrom typing import Protocol\n\n@dataclass(frozen=True)\nclass Item:\n    nome: str\n    preco: float\n\nclass Repositorio(Protocol):\n    def salvar(self, item: Item) -> None: ...\n\nprint(Item(\"Curso Python\", 99.9))\n'@ | Set-Content -Encoding UTF8 oop_protocol.py",
+              "quickCreateBash": "cat <<'EOF' > oop_protocol.py\nfrom dataclasses import dataclass\nfrom typing import Protocol\n\n@dataclass(frozen=True)\nclass Item:\n    nome: str\n    preco: float\n\nclass Repositorio(Protocol):\n    def salvar(self, item: Item) -> None: ...\n\nprint(Item(\"Curso Python\", 99.9))\nEOF",
+              "runCommand": "python oop_protocol.py",
+              "howToVerifyLocally": [
+                "Execute `python oop_protocol.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m2-02-ex01",
+              "number": 1,
+              "title": "Dataclass Produto",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `@dataclass(frozen=True)` `Produto(sku: str, preco: float)`.",
+              "hint": "Importe `dataclass` de `dataclasses`.",
+              "starterFiles": {
+                "code": "from dataclasses import dataclass\n\nclass Produto:\n    pass\n"
+              },
+              "solutionCode": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Produto:\n    sku: str\n    preco: float\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa @dataclass(frozen=True)",
+                  "type": "code-includes",
+                  "target": "frozen=True"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-02-ex02",
+              "number": 2,
+              "title": "Validação __post_init__",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Adicione `__post_init__` em `Conta(saldo: float)` lançando `ValueError` se `saldo < 0`.",
+              "hint": "Use `if self.saldo < 0: raise ValueError(...)`.",
+              "starterFiles": {
+                "code": "from dataclasses import dataclass\n\n@dataclass\nclass Conta:\n    saldo: float\n"
+              },
+              "solutionCode": "from dataclasses import dataclass\n\n@dataclass\nclass Conta:\n    saldo: float\n    def __post_init__(self) -> None:\n        if self.saldo < 0:\n            raise ValueError(\"Saldo negativo\")\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Define __post_init__",
+                  "type": "code-includes",
+                  "target": "__post_init__"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-02-ex03",
+              "number": 3,
+              "title": "Protocolo Logger",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Defina `class Logger(Protocol):` com `def info(self, msg: str) -> None: ...`.",
+              "hint": "Importe `Protocol` de `typing`.",
+              "starterFiles": {
+                "code": "from typing import Protocol\n\nclass Logger:\n    pass\n"
+              },
+              "solutionCode": "from typing import Protocol\n\nclass Logger(Protocol):\n    def info(self, msg: str) -> None: ...\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Herda de Protocol",
+                  "type": "code-includes",
+                  "target": "(Protocol)"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-02-ex04",
+              "number": 4,
+              "title": "Property Calculada",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie classe `Retangulo` com `@property def area(self) -> float:`.",
+              "hint": "Decorador `@property` antes do método.",
+              "starterFiles": {
+                "code": "class Retangulo:\n    def __init__(self, l: float, a: float) -> None:\n        self.l = l\n        self.a = a\n"
+              },
+              "solutionCode": "class Retangulo:\n    def __init__(self, l: float, a: float) -> None:\n        self.l = l\n        self.a = a\n    @property\n    def area(self) -> float:\n        return self.l * self.a\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa @property",
+                  "type": "code-includes",
+                  "target": "@property"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-02-ex05",
+              "number": 5,
+              "title": "Enum de Status",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie `class StatusPedido(StrEnum):` com `PENDENTE = \"pendente\"` e `PAGO = \"pago\"`.",
+              "hint": "Importe `StrEnum` de `enum`.",
+              "starterFiles": {
+                "code": "from enum import StrEnum\n\nclass StatusPedido:\n    pass\n"
+              },
+              "solutionCode": "from enum import StrEnum\n\nclass StatusPedido(StrEnum):\n    PENDENTE = \"pendente\"\n    PAGO = \"pago\"\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Herda de StrEnum",
+                  "type": "code-includes",
+                  "target": "(StrEnum)"
+                }
+              ]
+            },
+            {
+              "id": "py-m2-02-ex06",
+              "number": 6,
+              "title": "Benefício de frozen=True",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "O que `frozen=True` adiciona em uma `@dataclass`?",
+              "hint": "Pense em mutação de atributos e `FrozenInstanceError`.",
+              "options": [
+                "Impede alteração de atributos após criação e gera `__hash__`",
+                "Congela o event loop do asyncio",
+                "Salva a classe em arquivo JSON automaticamente",
+                "Remove todos os métodos privados"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`frozen=True` torna instâncias imutáveis e hasháveis (quando campos são hasháveis)."
+            },
+            {
+              "id": "py-m2-02-ex07",
+              "number": 7,
+              "title": "Protocol vs ABC",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual a vantagem de `typing.Protocol` sobre herança tradicional (`ABC`)?",
+              "hint": "Subtipagem estrutural vs nominal.",
+              "options": [
+                "Exige herança múltipla explícita",
+                "Permite subtipagem estrutural (Duck Typing checado estaticamente) sem herdar da interface",
+                "É 50x mais rápido em C",
+                "Só funciona com funções globais"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Com `Protocol`, classes externas ou desacopladas satisfazem o contrato apenas tendo os métodos esperados."
+            },
+            {
+              "id": "py-m2-02-ex08",
+              "number": 8,
+              "title": "Uso de slots=True",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Para que serve `slots=True` em `@dataclass(slots=True)`?",
+              "hint": "Substitui `__dict__` por estrutura fixa.",
+              "options": [
+                "Criar threads paralelas",
+                "Reduzir consumo de memória por instância e acelerar acesso a atributos",
+                "Permitir atributos dinâmicos extras",
+                "Gerar getters em Java"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`__slots__` evita alocar um `dict` para cada instância, economizando memória em grandes volumes de objetos."
+            },
+            {
+              "id": "py-m2-02-ex09",
+              "number": 9,
+              "title": "Atributos de Classe vs Instância",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Onde devem ser declarados atributos mutáveis que pertencem apenas a cada instância?",
+              "hint": "Lembre do risco de compartilhar uma lista na definição da classe.",
+              "options": [
+                "Direto no corpo da classe sem dataclass",
+                "Dentro de `__init__` (ou `field(default_factory=list)` em dataclass)",
+                "Como variável global",
+                "Dentro de `@staticmethod`"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Em classes normais, listas declaradas no corpo da classe são compartilhadas entre todas as instâncias; use `__init__` ou `default_factory`."
+            },
+            {
+              "id": "py-m2-02-ex10",
+              "number": 10,
+              "title": "Papel do pyproject.toml",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual arquivo é o padrão moderno (PEP 518/621) para configurar metadados, dependências e ferramentas (Ruff, pytest, mypy) em Python?",
+              "hint": "Substituiu `setup.py` na maioria dos projetos.",
+              "options": [
+                "package.json",
+                "pyproject.toml",
+                "pom.xml",
+                "composer.json"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`pyproject.toml` centraliza build, metadados, dependências e configurações de linters/testes."
+            },
+            {
+              "id": "py-m2-02-ex11",
+              "number": 11,
+              "title": "Método __repr__",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual é o objetivo principal de `__repr__` em uma classe Python?",
+              "hint": "Voltado a desenvolvedores e debugging.",
+              "options": [
+                "Formatar HTML",
+                "Fornecer representação não ambígua útil para debugging/logs",
+                "Destruir o objeto na memória",
+                "Serializar para banco SQL"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`__repr__` define a representação oficial de debugging exibida no console, tracebacks e coleções."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "py-m3",
+      "title": "Módulo 3 — Arquivos, Erros, Concorrência & Segurança",
+      "level": "intermediario",
+      "description": "pathlib, context managers, tratamento de exceções, asyncio vs threads e segurança criptográfica.",
+      "lessons": [
+        {
+          "id": "py-m3-01",
+          "title": "pathlib, Context Managers (with), JSON e Exceções",
+          "level": "intermediario",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Manipular caminhos de forma multiplataforma com pathlib.Path",
+            "Garantir fechamento de recursos com with e contextlib",
+            "Capturar exceções específicas e criar exceções de domínio semânticas"
+          ],
+          "contentMarkdown": "## 1. `pathlib.Path` em Vez de `os.path`\n\n`pathlib` trata caminhos como objetos orientados a método, funcionando de forma limpa em Windows (`\\`) e Linux/macOS (`/`):\n\n```python\nfrom pathlib import Path\n\nbase = Path(__file__).resolve().parent\narquivo = base / \"dados\" / \"relatorio.json\"\narquivo.parent.mkdir(parents=True, exist_ok=True)\narquivo.write_text('{\"ok\": true}', encoding=\"utf-8\")\n```\n\n## 2. Context Managers (`with`) e `encoding=\"utf-8\"`\n\nO bloco `with` garante que `__exit__` seja executado mesmo quando ocorre exceção, evitando vazamento de descritores de arquivo:\n\n```python\nimport json\n\nwith arquivo.open(\"r\", encoding=\"utf-8\") as f:\n    dados = json.load(f)\n```\n\n## 3. Exceções Específicas e de Domínio\n\nNunca use `except:` genérico. Crie exceções claras herdando de `Exception` e preserve a cadeia com `raise ... from err`:\n\n```python\nclass ConfigInvalidaError(Exception):\n    pass\n\ndef carregar_porta(raw: str) -> int:\n    try:\n        return int(raw)\n    except ValueError as err:\n        raise ConfigInvalidaError(f\"Porta inválida: {raw}\") from err\n```",
+          "keyTakeaways": [
+            "Use `Path` (`pathlib`) com operador `/` e sempre passe `encoding=\"utf-8\"` em I/O de texto.",
+            "Sempre abra arquivos/conexões dentro de `with` para fechamento garantido.",
+            "Capture exceções específicas e encadeie com `raise NovoErro(...) from err`."
+          ],
+          "references": [
+            {
+              "title": "Python Docs — pathlib",
+              "url": "https://docs.python.org/pt-br/3/library/pathlib.html"
+            },
+            {
+              "title": "Python Tutorial — Erros e Exceções",
+              "url": "https://docs.python.org/pt-br/3/tutorial/errors.html"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Leitor JSON Resiliente com pathlib",
+            "instructions": "Implemente `ler_json_seguro(caminho: Path) -> dict` usando `encoding=\"utf-8\"` e lançando `ArquivoConfigError` com `from err` caso o arquivo não exista ou o JSON seja inválido.",
+            "files": {
+              "filename": "leitor_json.py",
+              "code": "from pathlib import Path\nimport json\n\nclass ArquivoConfigError(Exception):\n    pass\n\ndef ler_json_seguro(caminho: Path) -> dict:\n    # TODO: ler com encoding=\"utf-8\" e tratar FileNotFoundError / JSONDecodeError\n    return {}\n"
+            },
+            "solutionCode": "from pathlib import Path\nimport json\n\nclass ArquivoConfigError(Exception):\n    pass\n\ndef ler_json_seguro(caminho: Path) -> dict:\n    try:\n        conteudo = caminho.read_text(encoding=\"utf-8\")\n        return json.loads(conteudo)\n    except (FileNotFoundError, json.JSONDecodeError) as err:\n        raise ArquivoConfigError(f\"Falha ao ler {caminho}: {err}\") from err\n\nif __name__ == \"__main__\":\n    try:\n        ler_json_seguro(Path(\"nao_existe.json\"))\n    except ArquivoConfigError as e:\n        print(\"Erro tratado:\", e)\n",
+            "expectedConsoleOutput": [
+              "Erro tratado: Falha ao ler nao_existe.json"
+            ],
+            "checks": [
+              {
+                "id": "py5-c1",
+                "description": "Usa encoding=\"utf-8\"",
+                "type": "code-includes",
+                "target": "encoding=\"utf-8\""
+              },
+              {
+                "id": "py5-c2",
+                "description": "Trata JSONDecodeError",
+                "type": "code-includes",
+                "target": "JSONDecodeError"
+              },
+              {
+                "id": "py5-c3",
+                "description": "Usa raise ... from err",
+                "type": "code-includes",
+                "target": "from err"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\nfrom pathlib import Path\nimport json\n\nclass ArquivoConfigError(Exception):\n    pass\n\ndef ler_json_seguro(caminho: Path) -> dict:\n    try:\n        return json.loads(caminho.read_text(encoding=\"utf-8\"))\n    except (FileNotFoundError, json.JSONDecodeError) as err:\n        raise ArquivoConfigError(f\"Falha ao ler {caminho}\") from err\n\ntry:\n    ler_json_seguro(Path(\"nao_existe.json\"))\nexcept ArquivoConfigError as e:\n    print(\"Erro tratado:\", e)\n'@ | Set-Content -Encoding UTF8 leitor_json.py",
+              "quickCreateBash": "cat <<'EOF' > leitor_json.py\nfrom pathlib import Path\nimport json\n\nclass ArquivoConfigError(Exception):\n    pass\n\ndef ler_json_seguro(caminho: Path) -> dict:\n    try:\n        return json.loads(caminho.read_text(encoding=\"utf-8\"))\n    except (FileNotFoundError, json.JSONDecodeError) as err:\n        raise ArquivoConfigError(f\"Falha ao ler {caminho}\") from err\n\ntry:\n    ler_json_seguro(Path(\"nao_existe.json\"))\nexcept ArquivoConfigError as e:\n    print(\"Erro tratado:\", e)\nEOF",
+              "runCommand": "python leitor_json.py",
+              "howToVerifyLocally": [
+                "Execute `python leitor_json.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m3-01-ex01",
+              "number": 1,
+              "title": "Criar Pasta Segura",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Use `Path(pasta).mkdir(parents=True, exist_ok=True)` em `garantir_dir(pasta: str) -> Path`.",
+              "hint": "Retorne o objeto `Path(pasta)`.",
+              "starterFiles": {
+                "code": "from pathlib import Path\n\ndef garantir_dir(pasta: str) -> Path:\n    return Path(pasta)\n"
+              },
+              "solutionCode": "from pathlib import Path\n\ndef garantir_dir(pasta: str) -> Path:\n    p = Path(pasta)\n    p.mkdir(parents=True, exist_ok=True)\n    return p\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa mkdir(parents=True, exist_ok=True)",
+                  "type": "code-includes",
+                  "target": "exist_ok=True"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-01-ex02",
+              "number": 2,
+              "title": "Salvar JSON UTF-8",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Salve um `dict` em `Path` usando `json.dumps(..., ensure_ascii=False, indent=2)` e `encoding=\"utf-8\"`.",
+              "hint": "Use `write_text(..., encoding=\"utf-8\")`.",
+              "starterFiles": {
+                "code": "from pathlib import Path\nimport json\n\ndef salvar_json(destino: Path, dados: dict) -> None:\n    pass\n"
+              },
+              "solutionCode": "from pathlib import Path\nimport json\n\ndef salvar_json(destino: Path, dados: dict) -> None:\n    texto = json.dumps(dados, ensure_ascii=False, indent=2)\n    destino.write_text(texto, encoding=\"utf-8\")\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa encoding=\"utf-8\"",
+                  "type": "code-includes",
+                  "target": "encoding=\"utf-8\""
+                }
+              ]
+            },
+            {
+              "id": "py-m3-01-ex03",
+              "number": 3,
+              "title": "Exceção de Domínio",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie `class SaldoInsuficienteError(Exception): pass` e lance quando `saque > saldo`.",
+              "hint": "Use `if saque > saldo: raise SaldoInsuficienteError(...)`.",
+              "starterFiles": {
+                "code": "class SaldoInsuficienteError(Exception):\n    pass\n\ndef sacar(saldo: float, saque: float) -> float:\n    return saldo - saque\n"
+              },
+              "solutionCode": "class SaldoInsuficienteError(Exception):\n    pass\n\ndef sacar(saldo: float, saque: float) -> float:\n    if saque > saldo:\n        raise SaldoInsuficienteError(\"Saldo insuficiente\")\n    return saldo - saque\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Lança SaldoInsuficienteError",
+                  "type": "code-includes",
+                  "target": "raise SaldoInsuficienteError"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-01-ex04",
+              "number": 4,
+              "title": "Context Manager Custom",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Crie um context manager simples com `@contextmanager` de `contextlib` usando `try/finally`.",
+              "hint": "Use `yield` dentro de `try: ... finally: ...`.",
+              "starterFiles": {
+                "code": "from contextlib import contextmanager\n\n@contextmanager\ndef recurso():\n    yield \"ok\"\n"
+              },
+              "solutionCode": "from contextlib import contextmanager\n\n@contextmanager\ndef recurso():\n    try:\n        yield \"ok\"\n    finally:\n        print(\"liberado\")\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa try/finally com yield",
+                  "type": "code-includes",
+                  "target": "finally:"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-01-ex05",
+              "number": 5,
+              "title": "Validar Path Traversal",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Valide que `destino.resolve().is_relative_to(base.resolve())` antes de ler arquivo.",
+              "hint": "Use `is_relative_to` do `pathlib.Path`.",
+              "starterFiles": {
+                "code": "from pathlib import Path\n\ndef caminho_seguro(base: Path, relativo: str) -> Path:\n    return base / relativo\n"
+              },
+              "solutionCode": "from pathlib import Path\n\ndef caminho_seguro(base: Path, relativo: str) -> Path:\n    alvo = (base / relativo).resolve()\n    if not alvo.is_relative_to(base.resolve()):\n        raise ValueError(\"Path traversal detectado\")\n    return alvo\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Verifica is_relative_to",
+                  "type": "code-includes",
+                  "target": "is_relative_to"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-01-ex06",
+              "number": 6,
+              "title": "Encoding no Windows",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Por que passar `encoding=\"utf-8\"` explicitamente ao abrir arquivos em Python?",
+              "hint": "O padrão do sistema operacional varia.",
+              "options": [
+                "Para comprimir o arquivo em ZIP",
+                "Evitar diferenças de encoding padrão (cp1252 no Windows vs UTF-8 no Linux)",
+                "Tornar o arquivo somente leitura",
+                "Acelerar cálculos matemáticos"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Sem `encoding=\"utf-8\"`, o Windows pode usar `cp1252` e corromper acentos ou lançar `UnicodeDecodeError`."
+            },
+            {
+              "id": "py-m3-01-ex07",
+              "number": 7,
+              "title": "Garantia do bloco with",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "O que acontece com um arquivo aberto via `with open(...) as f:` se ocorrer uma exceção dentro do bloco?",
+              "hint": "Pense no método `__exit__`.",
+              "options": [
+                "Fica aberto até reiniciar o PC",
+                "É fechado automaticamente antes da exceção se propagar",
+                "A exceção é silenciada",
+                "O arquivo é apagado"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "O protocolo de Context Manager garante a execução de `__exit__` (fechando o recurso) mesmo sob exceções."
+            },
+            {
+              "id": "py-m3-01-ex08",
+              "number": 8,
+              "title": "Perigo do bare except",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que `except:` (sem especificar classe de erro) é considerado má prática?",
+              "hint": "Pense em `KeyboardInterrupt` (Ctrl+C).",
+              "options": [
+                "Não funciona no Python 3.12",
+                "Captura exceções de sistema como `KeyboardInterrupt` e oculta bugs reais",
+                "Consome 100% da CPU",
+                "Impede o uso de `return`"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`except:` captura `BaseException`, incluindo `SystemExit` e `KeyboardInterrupt`. Use no mínimo `except Exception:` ou erros específicos."
+            },
+            {
+              "id": "py-m3-01-ex09",
+              "number": 9,
+              "title": "Encadeamento from err",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Para que serve `raise ErroDominio(\"...\") from err`?",
+              "hint": "Ajuda no diagnóstico de causa raiz.",
+              "options": [
+                "Apagar o traceback original",
+                "Preservar a exceção original (`__cause__`) no traceback completo",
+                "Repetir o bloco try automaticamente",
+                "Converter erro em warning"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`from err` liga a exceção de alto nível à causa raiz técnica no traceback."
+            },
+            {
+              "id": "py-m3-01-ex10",
+              "number": 10,
+              "title": "Operador / em pathlib",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "O que `Path(\"src\") / \"app\" / \"main.py\"` faz?",
+              "hint": "Sobrecarga de operador no `pathlib`.",
+              "options": [
+                "Divide strings numericamente",
+                "Concatena segmentos de caminho usando o separador correto do SO",
+                "Deleta o diretório `src`",
+                "Executa o arquivo `main.py`"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`Path` sobrecarrega `/` para unir caminhos de forma limpa e portável."
+            },
+            {
+              "id": "py-m3-01-ex11",
+              "number": 11,
+              "title": "Defesa contra Path Traversal",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual verificação em `pathlib` valida se um caminho resolvido permanece dentro do diretório base?",
+              "hint": "Disponível desde Python 3.9.",
+              "options": [
+                "path.contains(base)",
+                "alvo.resolve().is_relative_to(base.resolve())",
+                "str(alvo).startswith(\"..\")",
+                "os.mkdir(alvo)"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`resolve()` normaliza `..` e symlinks, e `is_relative_to()` confirma que o alvo não escapou da pasta permitida."
+            }
+          ]
+        },
+        {
+          "id": "py-m3-02",
+          "title": "asyncio vs Threads/Processos, secrets e Segurança",
+          "level": "intermediario",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Escolher entre asyncio (I/O concorrente), threading e multiprocessing (CPU-bound)",
+            "Executar corrotinas em paralelo com asyncio.gather e timeouts",
+            "Gerar tokens seguros com secrets e validar assinaturas com hmac.compare_digest"
+          ],
+          "contentMarkdown": "## 1. Modelo de Concorrência em Python\n\n- **`asyncio` (single-thread, event loop):** ideal para milhares de operações de rede/I/O concorrentes com baixo overhead.\n- **`threading`:** útil para I/O bloqueante com bibliotecas síncronas; limitado para CPU puro pelo **GIL** no CPython padrão.\n- **`multiprocessing` / `ProcessPoolExecutor`:** processos independentes com próprio interpretador e memória para tarefas **CPU-bound** (compressão, cálculo pesado).\n\n```python\nimport asyncio\n\nasync def buscar_servico(nome: str, delay: float) -> str:\n    await asyncio.sleep(delay)\n    return f\"{nome}: ok\"\n\nasync def main() -> None:\n    resultados = await asyncio.gather(\n        buscar_servico(\"auth\", 0.1),\n        buscar_servico(\"billing\", 0.1),\n    )\n    print(resultados)\n```\n\n## 2. Segurança: `secrets`, `hmac.compare_digest` e Zero `eval`\n\n- Nunca use `random` para senhas, tokens ou OTPs — `random` é previsível (Mersenne Twister). Use **`secrets.token_urlsafe(32)`**.\n- Para comparar tokens/HMACs, use **`hmac.compare_digest(a, b)`** para evitar ataques de temporização (*timing attacks*).\n- Nunca passe dados não confiáveis para `eval()`, `exec()`, `pickle.loads()` ou `subprocess.run(..., shell=True)`.",
+          "keyTakeaways": [
+            "Use `asyncio` para I/O concorrente, `multiprocessing` para CPU-bound.",
+            "Substitua `random` por `secrets` em qualquer contexto de segurança.",
+            "Use `hmac.compare_digest` para comparar tokens/assinaturas em tempo constante."
+          ],
+          "references": [
+            {
+              "title": "Python Docs — asyncio",
+              "url": "https://docs.python.org/pt-br/3/library/asyncio.html"
+            },
+            {
+              "title": "Python Docs — secrets",
+              "url": "https://docs.python.org/pt-br/3/library/secrets.html"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Execução Concorrente com asyncio.gather e Token Seguro",
+            "instructions": "Implemente `gerar_token_sessao() -> str` usando `secrets.token_urlsafe(32)` e execute duas corrotinas concorrentes com `asyncio.gather`.",
+            "files": {
+              "filename": "concorrencia_segura.py",
+              "code": "import asyncio\nimport secrets\n\ndef gerar_token_sessao() -> str:\n    # TODO: usar secrets\n    return \"\"\n\nasync def tarefa(nome: str) -> str:\n    await asyncio.sleep(0.05)\n    return f\"concluido:{nome}\"\n\nasync def main() -> None:\n    res = await asyncio.gather(tarefa(\"A\"), tarefa(\"B\"))\n    print(res, len(gerar_token_sessao()) > 20)\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n"
+            },
+            "solutionCode": "import asyncio\nimport secrets\n\ndef gerar_token_sessao() -> str:\n    return secrets.token_urlsafe(32)\n\nasync def tarefa(nome: str) -> str:\n    await asyncio.sleep(0.05)\n    return f\"concluido:{nome}\"\n\nasync def main() -> None:\n    res = await asyncio.gather(tarefa(\"A\"), tarefa(\"B\"))\n    print(res, len(gerar_token_sessao()) > 20)\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n",
+            "expectedConsoleOutput": [
+              "['concluido:A', 'concluido:B'] True"
+            ],
+            "checks": [
+              {
+                "id": "py6-c1",
+                "description": "Usa secrets.token_urlsafe",
+                "type": "code-includes",
+                "target": "secrets.token_urlsafe"
+              },
+              {
+                "id": "py6-c2",
+                "description": "Usa asyncio.gather",
+                "type": "code-includes",
+                "target": "asyncio.gather"
+              },
+              {
+                "id": "py6-c3",
+                "description": "Usa asyncio.run",
+                "type": "code-includes",
+                "target": "asyncio.run"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\nimport asyncio\nimport secrets\n\ndef gerar_token_sessao() -> str:\n    return secrets.token_urlsafe(32)\n\nasync def tarefa(nome: str) -> str:\n    await asyncio.sleep(0.05)\n    return f\"concluido:{nome}\"\n\nasync def main() -> None:\n    res = await asyncio.gather(tarefa(\"A\"), tarefa(\"B\"))\n    print(res, len(gerar_token_sessao()) > 20)\n\nasyncio.run(main())\n'@ | Set-Content -Encoding UTF8 concorrencia_segura.py",
+              "quickCreateBash": "cat <<'EOF' > concorrencia_segura.py\nimport asyncio\nimport secrets\n\ndef gerar_token_sessao() -> str:\n    return secrets.token_urlsafe(32)\n\nasync def tarefa(nome: str) -> str:\n    await asyncio.sleep(0.05)\n    return f\"concluido:{nome}\"\n\nasync def main() -> None:\n    res = await asyncio.gather(tarefa(\"A\"), tarefa(\"B\"))\n    print(res, len(gerar_token_sessao()) > 20)\n\nasyncio.run(main())\nEOF",
+              "runCommand": "python concorrencia_segura.py",
+              "howToVerifyLocally": [
+                "Execute `python concorrencia_segura.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m3-02-ex01",
+              "number": 1,
+              "title": "Token Criptográfico",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `def gerar_api_key() -> str:` retornando `secrets.token_hex(32)`.",
+              "hint": "Importe `secrets` e use `token_hex(32)`.",
+              "starterFiles": {
+                "code": "import secrets\n\ndef gerar_api_key() -> str:\n    return \"\"\n"
+              },
+              "solutionCode": "import secrets\n\ndef gerar_api_key() -> str:\n    return secrets.token_hex(32)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa secrets.token_hex",
+                  "type": "code-includes",
+                  "target": "secrets.token_hex"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-02-ex02",
+              "number": 2,
+              "title": "Comparação Tempo Constante",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `def verificar_assinatura(a: str, b: str) -> bool:` usando `hmac.compare_digest`.",
+              "hint": "Importe `hmac` e chame `hmac.compare_digest(a, b)`.",
+              "starterFiles": {
+                "code": "import hmac\n\ndef verificar_assinatura(a: str, b: str) -> bool:\n    return False\n"
+              },
+              "solutionCode": "import hmac\n\ndef verificar_assinatura(a: str, b: str) -> bool:\n    return hmac.compare_digest(a, b)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa hmac.compare_digest",
+                  "type": "code-includes",
+                  "target": "hmac.compare_digest"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-02-ex03",
+              "number": 3,
+              "title": "Timeout em Corrotina",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Use `await asyncio.wait_for(coro, timeout=1.0)` em `executar_com_limite(coro)`.",
+              "hint": "Use `asyncio.wait_for`.",
+              "starterFiles": {
+                "code": "import asyncio\n\nasync def executar_com_limite(coro):\n    return await coro\n"
+              },
+              "solutionCode": "import asyncio\n\nasync def executar_com_limite(coro):\n    return await asyncio.wait_for(coro, timeout=1.0)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa asyncio.wait_for",
+                  "type": "code-includes",
+                  "target": "asyncio.wait_for"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-02-ex04",
+              "number": 4,
+              "title": "ProcessPoolExecutor",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Use `ProcessPoolExecutor` de `concurrent.futures` para mapear função CPU-bound.",
+              "hint": "Use `with ProcessPoolExecutor() as pool:`.",
+              "starterFiles": {
+                "code": "from concurrent.futures import ProcessPoolExecutor\n\ndef rodar_paralelo(fn, itens: list[int]) -> list[int]:\n    return []\n"
+              },
+              "solutionCode": "from concurrent.futures import ProcessPoolExecutor\n\ndef rodar_paralelo(fn, itens: list[int]) -> list[int]:\n    with ProcessPoolExecutor() as pool:\n        return list(pool.map(fn, itens))\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa ProcessPoolExecutor",
+                  "type": "code-includes",
+                  "target": "ProcessPoolExecutor"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-02-ex05",
+              "number": 5,
+              "title": "Hash SHA-256",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Calcule SHA-256 hexadecimal de uma string UTF-8 usando `hashlib.sha256`.",
+              "hint": "Use `.encode(\"utf-8\")` e `.hexdigest()`.",
+              "starterFiles": {
+                "code": "import hashlib\n\ndef sha256_texto(texto: str) -> str:\n    return \"\"\n"
+              },
+              "solutionCode": "import hashlib\n\ndef sha256_texto(texto: str) -> str:\n    return hashlib.sha256(texto.encode(\"utf-8\")).hexdigest()\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa hashlib.sha256 e hexdigest",
+                  "type": "code-includes",
+                  "target": "hexdigest()"
+                }
+              ]
+            },
+            {
+              "id": "py-m3-02-ex06",
+              "number": 6,
+              "title": "CPU-Bound vs GIL",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual abordagem escala melhor cálculos matemáticos pesados (CPU-bound) em Python padrão (CPython)?",
+              "hint": "O GIL limita threads no mesmo processo.",
+              "options": [
+                "asyncio.gather",
+                "threading.Thread",
+                "multiprocessing / ProcessPoolExecutor",
+                "time.sleep"
+              ],
+              "correctOptionIndex": 2,
+              "explanation": "Processos separados possuem cada um seu próprio interpretador e GIL, aproveitando múltiplos núcleos de CPU."
+            },
+            {
+              "id": "py-m3-02-ex07",
+              "number": 7,
+              "title": "Bloqueio no Event Loop",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "O que acontece se você chamar `time.sleep(5)` dentro de uma função `async def`?",
+              "hint": "`time.sleep` é síncrono.",
+              "options": [
+                "Libera o event loop para outras tarefas",
+                "Congela todo o event loop por 5 segundos; use `await asyncio.sleep(5)`",
+                "Lança SyntaxError",
+                "Cria uma nova thread automaticamente"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Chamadas síncronas bloqueantes travam a thread única do event loop do `asyncio`."
+            },
+            {
+              "id": "py-m3-02-ex08",
+              "number": 8,
+              "title": "Geração de Tokens",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que NÃO usar `random.choice()` para gerar tokens de sessão ou reset de senha?",
+              "hint": "Gerador pseudoaleatório não criptográfico.",
+              "options": [
+                "É lento demais",
+                "Mersenne Twister é previsível e inseguro para criptografia; use `secrets`",
+                "Só gera números inteiros negativos",
+                "Foi removido no Python 3.12"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "O módulo `random` foi feito para simulações; `secrets` usa a fonte criptográfica do sistema operacional."
+            },
+            {
+              "id": "py-m3-02-ex09",
+              "number": 9,
+              "title": "Risco de pickle.loads",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que desserializar dados de usuários com `pickle.loads()` é uma vulnerabilidade crítica?",
+              "hint": "Execução de código arbitrário.",
+              "options": [
+                "Corrompe acentos UTF-8",
+                "Permite Execução Remota de Código (RCE) via payloads maliciosos",
+                "Só funciona em Linux",
+                "Limita strings a 256 bytes"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "O formato `pickle` pode invocar construtores arbitrários durante a desserialização; use JSON para dados externos."
+            },
+            {
+              "id": "py-m3-02-ex10",
+              "number": 10,
+              "title": "Timing Attack",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual função da stdlib compara segredos/HMACs em tempo constante?",
+              "hint": "Evita vazar prefixos corretos pelo tempo de resposta.",
+              "options": [
+                "str.__eq__",
+                "hmac.compare_digest",
+                "hashlib.equals",
+                "secrets.same"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "`hmac.compare_digest` evita curto-circuito no primeiro byte diferente."
+            },
+            {
+              "id": "py-m3-02-ex11",
+              "number": 11,
+              "title": "Subprocesso Seguro",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Ao usar `subprocess.run`, qual prática previne Command Injection?",
+              "hint": "Lista de argumentos vs string no shell.",
+              "options": [
+                "Passar `shell=True` com f-string",
+                "Passar lista de argumentos `[\"cmd\", arg]` com `shell=False` (padrão)",
+                "Usar `os.system()`",
+                "Concatenar com `;`"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Passar lista com `shell=False` evita interpretação de metacaracteres de shell."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "py-m4",
+      "title": "Módulo 4 — Persistência SQLite, APIs HTTP & Testes com pytest",
+      "level": "avancado",
+      "description": "sqlite3 nativo com transações ACID, APIs HTTP JSON, logging estruturado e suítes pytest.",
+      "lessons": [
+        {
+          "id": "py-m4-01",
+          "title": "sqlite3 Nativo, Queries Parametrizadas e Transações ACID",
+          "level": "avancado",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Conectar ao SQLite com sqlite3 nativo, row_factory = sqlite3.Row e PRAGMA foreign_keys = ON",
+            "Blindar todas as queries com placeholders (?) contra SQL Injection",
+            "Garantir atomicidade com context manager de conexão (with conn:)"
+          ],
+          "contentMarkdown": "## 1. `sqlite3` Embutido na Biblioteca Padrão\n\nPython traz SQLite pronto para uso sem instalar pacotes externos. Boas práticas essenciais na conexão:\n- `conn.row_factory = sqlite3.Row` para acessar colunas por nome (`row[\"titulo\"]`).\n- `conn.execute(\"PRAGMA foreign_keys = ON;\")` para ativar integridade referencial.\n- `conn.execute(\"PRAGMA journal_mode = WAL;\")` para melhor concorrência de leitura/escrita.\n\n## 2. Queries Parametrizadas (Zero SQL Injection)\n\n**Nunca** monte SQL com f-strings. Passe parâmetros como tupla usando `?`:\n\n```python\nimport sqlite3\n\nwith sqlite3.connect(\":memory:\") as conn:\n    conn.row_factory = sqlite3.Row\n    conn.execute(\"CREATE TABLE tarefas (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL)\")\n    conn.execute(\"INSERT INTO tarefas (titulo) VALUES (?)\", (\"Estudar SQLite\",))\n    row = conn.execute(\"SELECT id, titulo FROM tarefas WHERE id = ?\", (1,)).fetchone()\n```\n\n## 3. Transações ACID com `with conn:`\n\nO context manager `with conn:` faz `COMMIT` automático ao sair sem erro e `ROLLBACK` automático se qualquer exceção ocorrer no bloco.",
+          "keyTakeaways": [
+            "Sempre use placeholders `?` (nunca f-strings) em queries `sqlite3`.",
+            "`with conn:` garante `commit` em sucesso e `rollback` em falha.",
+            "Habilite `PRAGMA foreign_keys = ON;` em toda conexão SQLite."
+          ],
+          "references": [
+            {
+              "title": "Python Docs — sqlite3",
+              "url": "https://docs.python.org/pt-br/3/library/sqlite3.html"
+            },
+            {
+              "title": "SQLite Docs — Write-Ahead Logging (WAL)",
+              "url": "https://www.sqlite.org/wal.html"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Repositório SQLite em Memória com Transação",
+            "instructions": "Crie uma tabela `produtos(id INTEGER PRIMARY KEY, nome TEXT NOT NULL, preco REAL NOT NULL)`, insira um registro usando placeholder `?` dentro de `with conn:` e imprima o nome via `sqlite3.Row`.",
+            "files": {
+              "filename": "repo_sqlite.py",
+              "code": "import sqlite3\n\ndef main() -> None:\n    conn = sqlite3.connect(\":memory:\")\n    conn.row_factory = sqlite3.Row\n    # TODO: criar tabela, inserir com ? e consultar\n\nif __name__ == \"__main__\":\n    main()\n"
+            },
+            "solutionCode": "import sqlite3\n\ndef main() -> None:\n    conn = sqlite3.connect(\":memory:\")\n    conn.row_factory = sqlite3.Row\n    conn.execute(\"PRAGMA foreign_keys = ON;\")\n    with conn:\n        conn.execute(\"CREATE TABLE produtos (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, preco REAL NOT NULL)\")\n        conn.execute(\"INSERT INTO produtos (nome, preco) VALUES (?, ?)\", (\"Teclado\", 250.0))\n    row = conn.execute(\"SELECT nome, preco FROM produtos WHERE nome = ?\", (\"Teclado\",)).fetchone()\n    print(row[\"nome\"], row[\"preco\"])\n    conn.close()\n\nif __name__ == \"__main__\":\n    main()\n",
+            "expectedConsoleOutput": [
+              "Teclado 250.0"
+            ],
+            "checks": [
+              {
+                "id": "py7-c1",
+                "description": "Configura sqlite3.Row",
+                "type": "code-includes",
+                "target": "sqlite3.Row"
+              },
+              {
+                "id": "py7-c2",
+                "description": "Usa placeholder ?",
+                "type": "code-includes",
+                "target": "VALUES (?, ?)"
+              },
+              {
+                "id": "py7-c3",
+                "description": "Usa transação with conn:",
+                "type": "code-includes",
+                "target": "with conn:"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\nconn.row_factory = sqlite3.Row\nwith conn:\n    conn.execute(\"CREATE TABLE produtos (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, preco REAL NOT NULL)\")\n    conn.execute(\"INSERT INTO produtos (nome, preco) VALUES (?, ?)\", (\"Teclado\", 250.0))\nrow = conn.execute(\"SELECT nome, preco FROM produtos\").fetchone()\nprint(row[\"nome\"], row[\"preco\"])\nconn.close()\n'@ | Set-Content -Encoding UTF8 repo_sqlite.py",
+              "quickCreateBash": "cat <<'EOF' > repo_sqlite.py\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\nconn.row_factory = sqlite3.Row\nwith conn:\n    conn.execute(\"CREATE TABLE produtos (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, preco REAL NOT NULL)\")\n    conn.execute(\"INSERT INTO produtos (nome, preco) VALUES (?, ?)\", (\"Teclado\", 250.0))\nrow = conn.execute(\"SELECT nome, preco FROM produtos\").fetchone()\nprint(row[\"nome\"], row[\"preco\"])\nconn.close()\nEOF",
+              "runCommand": "python repo_sqlite.py",
+              "howToVerifyLocally": [
+                "Execute `python repo_sqlite.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m4-01-ex01",
+              "number": 1,
+              "title": "Ativar Foreign Keys",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `configurar_conn(conn: sqlite3.Connection)` habilitando `PRAGMA foreign_keys = ON;` e `sqlite3.Row`.",
+              "hint": "Use `conn.execute(\"PRAGMA foreign_keys = ON;\")` e `conn.row_factory = sqlite3.Row`.",
+              "starterFiles": {
+                "code": "import sqlite3\n\ndef configurar_conn(conn: sqlite3.Connection) -> None:\n    pass\n"
+              },
+              "solutionCode": "import sqlite3\n\ndef configurar_conn(conn: sqlite3.Connection) -> None:\n    conn.row_factory = sqlite3.Row\n    conn.execute(\"PRAGMA foreign_keys = ON;\")\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Habilita foreign_keys",
+                  "type": "code-includes",
+                  "target": "foreign_keys = ON"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-01-ex02",
+              "number": 2,
+              "title": "Insert Parametrizado",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Insira um usuário `(nome, email)` na tabela `users` usando `?`.",
+              "hint": "Passe tupla `(nome, email)` como segundo argumento.",
+              "starterFiles": {
+                "code": "import sqlite3\n\ndef inserir_user(conn: sqlite3.Connection, nome: str, email: str) -> None:\n    pass\n"
+              },
+              "solutionCode": "import sqlite3\n\ndef inserir_user(conn: sqlite3.Connection, nome: str, email: str) -> None:\n    with conn:\n        conn.execute(\"INSERT INTO users (nome, email) VALUES (?, ?)\", (nome, email))\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa placeholders ?",
+                  "type": "code-includes",
+                  "target": "VALUES (?, ?)"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-01-ex03",
+              "number": 3,
+              "title": "Fetchall com Row",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Retorne lista de dicts `[dict(r) for r in conn.execute(...).fetchall()]`.",
+              "hint": "Converta cada `sqlite3.Row` com `dict(r)`.",
+              "starterFiles": {
+                "code": "import sqlite3\n\ndef listar_itens(conn: sqlite3.Connection) -> list[dict]:\n    return []\n"
+              },
+              "solutionCode": "import sqlite3\n\ndef listar_itens(conn: sqlite3.Connection) -> list[dict]:\n    rows = conn.execute(\"SELECT * FROM itens\").fetchall()\n    return [dict(r) for r in rows]\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Converte rows para dict",
+                  "type": "code-includes",
+                  "target": "dict(r)"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-01-ex04",
+              "number": 4,
+              "title": "Rollback Automático",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Execute duas operações dentro de `with conn:` e simule erro para acionar rollback.",
+              "hint": "Qualquer exceção dentro de `with conn:` desfaz a transação.",
+              "starterFiles": {
+                "code": "import sqlite3\n\ndef transferir(conn: sqlite3.Connection) -> None:\n    pass\n"
+              },
+              "solutionCode": "import sqlite3\n\ndef transferir(conn: sqlite3.Connection) -> None:\n    with conn:\n        conn.execute(\"UPDATE contas SET saldo = saldo - 10 WHERE id = ?\", (1,))\n        raise ValueError(\"Falha simulada\")\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa with conn:",
+                  "type": "code-includes",
+                  "target": "with conn:"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-01-ex05",
+              "number": 5,
+              "title": "Update Seguro",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Atualize o preço de um item pelo `id` usando placeholders `(novo_preco, item_id)`.",
+              "hint": "Passe `(novo_preco, item_id)` no `execute`.",
+              "starterFiles": {
+                "code": "import sqlite3\n\ndef atualizar_preco(conn: sqlite3.Connection, item_id: int, novo_preco: float) -> None:\n    pass\n"
+              },
+              "solutionCode": "import sqlite3\n\ndef atualizar_preco(conn: sqlite3.Connection, item_id: int, novo_preco: float) -> None:\n    with conn:\n        conn.execute(\"UPDATE itens SET preco = ? WHERE id = ?\", (novo_preco, item_id))\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Passa tupla (novo_preco, item_id)",
+                  "type": "code-includes",
+                  "target": "(novo_preco, item_id)"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-01-ex06",
+              "number": 6,
+              "title": "Tupla de 1 Elemento",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Qual é o erro comum em `conn.execute(\"SELECT * FROM u WHERE id = ?\", (user_id))`?",
+              "hint": "Falta uma vírgula.",
+              "options": [
+                "`(user_id)` sem vírgula não é tupla e gera `ProgrammingError`",
+                "SQLite não aceita inteiros",
+                "Deve usar `[]` em vez de `()`",
+                "Falta ponto e vírgula no SQL"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Em Python, uma tupla de 1 elemento exige vírgula final: `(user_id,)`."
+            },
+            {
+              "id": "py-m4-01-ex07",
+              "number": 7,
+              "title": "Comportamento de with conn:",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "No `sqlite3` do Python, o que `with conn:` NÃO faz ao sair do bloco?",
+              "hint": "Atenção à diferença entre transação e conexão!",
+              "options": [
+                "Faz COMMIT se não houver erro",
+                "Faz ROLLBACK se houver exceção",
+                "Fecha a conexão (`conn.close()`)",
+                "Garante atomicidade"
+              ],
+              "correctOptionIndex": 2,
+              "explanation": "`with conn:` gerencia apenas a **transação** (commit/rollback), não fecha a conexão; chame `conn.close()` explicitamente ou use `contextlib.closing`."
+            },
+            {
+              "id": "py-m4-01-ex08",
+              "number": 8,
+              "title": "Prevenção de SQL Injection",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que placeholders `?` previnem SQL Injection?",
+              "hint": "Separação entre comando SQL e dados.",
+              "options": [
+                "Escapam apenas aspas simples",
+                "O driver envia a query compilada separada dos valores ligados (bind parameters)",
+                "Criptografam a tabela inteira",
+                "Bloqueiam comandos SELECT"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Parâmetros vinculados nunca são interpretados como sintaxe SQL pelo motor do banco."
+            },
+            {
+              "id": "py-m4-01-ex09",
+              "number": 9,
+              "title": "Uso de sqlite3.Row",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Qual a vantagem de definir `conn.row_factory = sqlite3.Row`?",
+              "hint": "Acesso por nome vs índice numérico.",
+              "options": [
+                "Permite acessar colunas por nome (`row[\"email\"]`) além de índice",
+                "Converte datas para PDF",
+                "Ativa replicação em nuvem",
+                "Remove chaves primárias"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`sqlite3.Row` oferece acesso por nome de coluna com baixo overhead e compatibilidade com `dict(row)`."
+            },
+            {
+              "id": "py-m4-01-ex10",
+              "number": 10,
+              "title": "PRAGMA foreign_keys",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Por padrão no SQLite, chaves estrangeiras são validadas automaticamente?",
+              "hint": "Compatibilidade histórica do SQLite.",
+              "options": [
+                "Sim, sempre",
+                "Não; é necessário executar `PRAGMA foreign_keys = ON;` por conexão",
+                "Apenas no Linux",
+                "Apenas em bancos `:memory:`"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Por compatibilidade legada, o SQLite inicia com `foreign_keys` desativado até receber o PRAGMA."
+            },
+            {
+              "id": "py-m4-01-ex11",
+              "number": 11,
+              "title": "Modo WAL",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual benefício do `PRAGMA journal_mode = WAL;` no SQLite?",
+              "hint": "Leitores vs escritores.",
+              "options": [
+                "Permite leituras concorrentes enquanto ocorre uma escrita",
+                "Apaga o banco ao reiniciar",
+                "Converte SQL para NoSQL",
+                "Desativa transações ACID"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Write-Ahead Logging (WAL) permite leitores simultâneos sem bloquear o escritor."
+            }
+          ]
+        },
+        {
+          "id": "py-m4-02",
+          "title": "APIs HTTP, Logging Estruturado e Testes com pytest",
+          "level": "avancado",
+          "estimatedMinutes": 30,
+          "objectives": [
+            "Substituir print() por logging configurado com níveis e formato claro",
+            "Estruturar handlers HTTP/JSON testáveis desacoplando regra de negócio da camada web",
+            "Escrever testes unitários limpos com pytest, assert e pytest.raises"
+          ],
+          "contentMarkdown": "## 1. Logging em Vez de `print()` em Serviços\n\n`logging` permite controlar níveis (`INFO`, `WARNING`, `ERROR`), timestamps e destino (stdout/arquivo) sem alterar o código de negócio:\n\n```python\nimport logging\n\nlogging.basicConfig(\n    level=logging.INFO,\n    format=\"%(asctime)s %(levelname)s [%(name)s] %(message)s\",\n)\nlogger = logging.getLogger(\"hubschool.api\")\nlogger.info(\"Serviço iniciado na porta %d\", 8000)\n```\n\n## 2. Desacoplando Regra de Negócio para Testabilidade\n\nMantenha funções puras ou serviços independentes do framework HTTP (FastAPI / `http.server`). Assim, você valida regras em milissegundos com **`pytest`**.\n\n## 3. Testes com `pytest`: `assert`, `@pytest.mark.parametrize` e `pytest.raises`\n\n```python\nimport pytest\n\ndef dividir(a: float, b: float) -> float:\n    if b == 0:\n        raise ValueError(\"Divisor zero\")\n    return a / b\n\n@pytest.mark.parametrize(\"a,b,esperado\", [(10, 2, 5.0), (9, 3, 3.0)])\ndef test_dividir_sucesso(a: float, b: float, esperado: float) -> None:\n    assert dividir(a, b) == esperado\n\ndef test_dividir_por_zero() -> None:\n    with pytest.raises(ValueError, match=\"Divisor zero\"):\n        dividir(10, 0)\n```",
+          "keyTakeaways": [
+            "Use `logging.getLogger(__name__)` e placeholders `%s`/`%d` em logs de produção.",
+            "No `pytest`, use `assert` nativo, `@pytest.mark.parametrize` e `with pytest.raises(...)`.",
+            "Separe lógica de domínio da camada HTTP para testar rápido sem subir servidor."
+          ],
+          "references": [
+            {
+              "title": "Python Docs — logging",
+              "url": "https://docs.python.org/pt-br/3/library/logging.html"
+            },
+            {
+              "title": "pytest Docs — Getting Started",
+              "url": "https://docs.pytest.org/en/stable/getting-started.html"
+            }
+          ],
+          "practice": {
+            "mode": "local-python",
+            "title": "Serviço Validado com Logging e Testes pytest",
+            "instructions": "Implemente `validar_payload_tarefa(dados: dict) -> str` (lançando `ValueError` se `titulo` for vazio) e escreva funções `test_*` verificando sucesso e `pytest.raises(ValueError)`.",
+            "files": {
+              "filename": "test_tarefas.py",
+              "code": "import logging\nimport pytest\n\nlogger = logging.getLogger(__name__)\n\ndef validar_payload_tarefa(dados: dict) -> str:\n    # TODO: validar titulo não vazio\n    return \"\"\n\ndef test_payload_valido() -> None:\n    assert validar_payload_tarefa({\"titulo\": \"Estudar\"}) == \"Estudar\"\n"
+            },
+            "solutionCode": "import logging\nimport pytest\n\nlogger = logging.getLogger(__name__)\n\ndef validar_payload_tarefa(dados: dict) -> str:\n    titulo = str(dados.get(\"titulo\", \"\")).strip()\n    if not titulo:\n        logger.warning(\"Payload sem título válido\")\n        raise ValueError(\"Título obrigatório\")\n    return titulo\n\ndef test_payload_valido() -> None:\n    assert validar_payload_tarefa({\"titulo\": \" Estudar \"}) == \"Estudar\"\n\ndef test_payload_invalido() -> None:\n    with pytest.raises(ValueError, match=\"Título obrigatório\"):\n        validar_payload_tarefa({\"titulo\": \"   \"})\n",
+            "expectedConsoleOutput": [
+              "2 passed"
+            ],
+            "checks": [
+              {
+                "id": "py8-c1",
+                "description": "Usa logging.getLogger",
+                "type": "code-includes",
+                "target": "logging.getLogger"
+              },
+              {
+                "id": "py8-c2",
+                "description": "Usa pytest.raises",
+                "type": "code-includes",
+                "target": "pytest.raises"
+              },
+              {
+                "id": "py8-c3",
+                "description": "Define testes com assert",
+                "type": "code-includes",
+                "target": "assert validar_payload_tarefa"
+              }
+            ],
+            "localLab": {
+              "prerequisites": [
+                "Python 3.12+ instalado no PC (python --version)",
+                "Terminal PowerShell ou Bash"
+              ],
+              "quickCreatePowerShell": "@'\nimport pytest\n\ndef validar_payload_tarefa(dados: dict) -> str:\n    titulo = str(dados.get(\"titulo\", \"\")).strip()\n    if not titulo:\n        raise ValueError(\"Título obrigatório\")\n    return titulo\n\ndef test_payload_valido() -> None:\n    assert validar_payload_tarefa({\"titulo\": \" Estudar \"}) == \"Estudar\"\n\ndef test_payload_invalido() -> None:\n    with pytest.raises(ValueError):\n        validar_payload_tarefa({\"titulo\": \"\"})\n'@ | Set-Content -Encoding UTF8 test_tarefas.py",
+              "quickCreateBash": "cat <<'EOF' > test_tarefas.py\nimport pytest\n\ndef validar_payload_tarefa(dados: dict) -> str:\n    titulo = str(dados.get(\"titulo\", \"\")).strip()\n    if not titulo:\n        raise ValueError(\"Título obrigatório\")\n    return titulo\n\ndef test_payload_valido() -> None:\n    assert validar_payload_tarefa({\"titulo\": \" Estudar \"}) == \"Estudar\"\n\ndef test_payload_invalido() -> None:\n    with pytest.raises(ValueError):\n        validar_payload_tarefa({\"titulo\": \"\"})\nEOF",
+              "runCommand": "python test_tarefas.py",
+              "howToVerifyLocally": [
+                "Execute `python test_tarefas.py` no terminal na pasta do arquivo.",
+                "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+              ],
+              "troubleshooting": [
+                "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+                "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+              ]
+            }
+          },
+          "exercises": [
+            {
+              "id": "py-m4-02-ex01",
+              "number": 1,
+              "title": "Logger por Módulo",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Crie `logger = logging.getLogger(__name__)` e função `registrar_inicio(porta: int)` chamando `logger.info`.",
+              "hint": "Use `logging.getLogger(__name__)`.",
+              "starterFiles": {
+                "code": "import logging\n\ndef registrar_inicio(porta: int) -> None:\n    pass\n"
+              },
+              "solutionCode": "import logging\n\nlogger = logging.getLogger(__name__)\n\ndef registrar_inicio(porta: int) -> None:\n    logger.info(\"Iniciado na porta %d\", porta)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa getLogger(__name__)",
+                  "type": "code-includes",
+                  "target": "getLogger(__name__)"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-02-ex02",
+              "number": 2,
+              "title": "Teste Parametrizado",
+              "difficulty": "iniciante",
+              "kind": "code",
+              "prompt": "Escreva `test_dobro` com `@pytest.mark.parametrize(\"n,exp\", [(2, 4), (5, 10)])`.",
+              "hint": "Decore a função de teste com `@pytest.mark.parametrize`.",
+              "starterFiles": {
+                "code": "import pytest\n\ndef dobro(n: int) -> int:\n    return n * 2\n"
+              },
+              "solutionCode": "import pytest\n\ndef dobro(n: int) -> int:\n    return n * 2\n\n@pytest.mark.parametrize(\"n,exp\", [(2, 4), (5, 10)])\ndef test_dobro(n: int, exp: int) -> None:\n    assert dobro(n) == exp\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa parametrize",
+                  "type": "code-includes",
+                  "target": "@pytest.mark.parametrize"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-02-ex03",
+              "number": 3,
+              "title": "Teste de Exceção",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Escreva `test_erro_negativo` usando `with pytest.raises(ValueError):`.",
+              "hint": "Use `with pytest.raises(ValueError):`.",
+              "starterFiles": {
+                "code": "import pytest\n\ndef validar_positivo(n: int) -> int:\n    if n <= 0:\n        raise ValueError(\"Deve ser > 0\")\n    return n\n"
+              },
+              "solutionCode": "import pytest\n\ndef validar_positivo(n: int) -> int:\n    if n <= 0:\n        raise ValueError(\"Deve ser > 0\")\n    return n\n\ndef test_erro_negativo() -> None:\n    with pytest.raises(ValueError):\n        validar_positivo(-1)\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa pytest.raises",
+                  "type": "code-includes",
+                  "target": "pytest.raises(ValueError)"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-02-ex04",
+              "number": 4,
+              "title": "Fixture Temporária",
+              "difficulty": "intermediario",
+              "kind": "code",
+              "prompt": "Escreva `test_arquivo_tmp(tmp_path)` usando a fixture nativa `tmp_path` do pytest.",
+              "hint": "`tmp_path` já é um `pathlib.Path` pronto.",
+              "starterFiles": {
+                "code": "def test_arquivo_tmp(tmp_path) -> None:\n    pass\n"
+              },
+              "solutionCode": "def test_arquivo_tmp(tmp_path) -> None:\n    arq = tmp_path / \"teste.txt\"\n    arq.write_text(\"ok\", encoding=\"utf-8\")\n    assert arq.read_text(encoding=\"utf-8\") == \"ok\"\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa fixture tmp_path",
+                  "type": "code-includes",
+                  "target": "tmp_path /"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-02-ex05",
+              "number": 5,
+              "title": "Handler JSON Desacoplado",
+              "difficulty": "avancado",
+              "kind": "code",
+              "prompt": "Crie `processar_json(raw: str) -> dict` retornando `{\"ok\": True, \"dados\": ...}` com `json.loads`.",
+              "hint": "Parseie com `json.loads(raw)`.",
+              "starterFiles": {
+                "code": "import json\n\ndef processar_json(raw: str) -> dict:\n    return {}\n"
+              },
+              "solutionCode": "import json\n\ndef processar_json(raw: str) -> dict:\n    dados = json.loads(raw)\n    return {\"ok\": True, \"dados\": dados}\n",
+              "checks": [
+                {
+                  "id": "c1",
+                  "description": "Usa json.loads",
+                  "type": "code-includes",
+                  "target": "json.loads"
+                }
+              ]
+            },
+            {
+              "id": "py-m4-02-ex06",
+              "number": 6,
+              "title": "Vantagem do logging sobre print",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "Por que usar `logging.getLogger(__name__)` em vez de `print()` em aplicações?",
+              "hint": "Níveis, formatação e roteamento.",
+              "options": [
+                "Suporta níveis (INFO/ERROR), timestamps, filtros e handlers sem mudar o código",
+                "`print()` não funciona no Linux",
+                "`logging` criptografa tudo automaticamente",
+                "É obrigatório para `for` loops"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "O módulo `logging` permite filtrar verbosidade por ambiente e redirecionar logs para stdout, arquivos ou coletores."
+            },
+            {
+              "id": "py-m4-02-ex07",
+              "number": 7,
+              "title": "Fixture tmp_path no pytest",
+              "difficulty": "iniciante",
+              "kind": "quiz",
+              "prompt": "O que a fixture nativa `tmp_path` fornece em um teste `pytest`?",
+              "hint": "Objeto `pathlib.Path`.",
+              "options": [
+                "Um diretório temporário isolado (`Path`) limpo automaticamente",
+                "Conexão com PostgreSQL",
+                "Um servidor HTTP na porta 80",
+                "Um mock de rede"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "`tmp_path` cria uma pasta temporária única por execução de teste usando `pathlib.Path`."
+            },
+            {
+              "id": "py-m4-02-ex08",
+              "number": 8,
+              "title": "Parametrização de Testes",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Para que serve `@pytest.mark.parametrize`?",
+              "hint": "Múltiplos casos de entrada no mesmo teste.",
+              "options": [
+                "Rodar testes em ordem alfabética",
+                "Executar o mesmo teste com vários conjuntos de entradas e saídas esperadas",
+                "Pular testes lentos",
+                "Medir uso de memória"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Evita duplicação de testes e reporta individualmente qual caso falhou."
+            },
+            {
+              "id": "py-m4-02-ex09",
+              "number": 9,
+              "title": "Formatação Lazy em Logs",
+              "difficulty": "intermediario",
+              "kind": "quiz",
+              "prompt": "Por que `logger.debug(\"User: %s\", user_id)` é melhor que `logger.debug(f\"User: {user_id}\")`?",
+              "hint": "Avaliação quando o nível DEBUG está desligado.",
+              "options": [
+                "A interpolação só ocorre se o nível DEBUG estiver ativo",
+                "f-strings não funcionam no logging",
+                "Previne SQL Injection",
+                "Salva em XML"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Com `%s`, o `logging` evita formatar a string se o log for descartado pelo nível configurado."
+            },
+            {
+              "id": "py-m4-02-ex10",
+              "number": 10,
+              "title": "Status HTTP para JSON inválido",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Qual status HTTP uma API REST deve retornar quando o corpo JSON enviado pelo cliente está malformado?",
+              "hint": "Erro do cliente.",
+              "options": [
+                "200 OK",
+                "400 Bad Request",
+                "500 Internal Server Error",
+                "301 Moved Permanently"
+              ],
+              "correctOptionIndex": 1,
+              "explanation": "Payload malformado é erro do cliente (`400`), não falha interna do servidor (`500`)."
+            },
+            {
+              "id": "py-m4-02-ex11",
+              "number": 11,
+              "title": "Desacoplamento HTTP",
+              "difficulty": "avancado",
+              "kind": "quiz",
+              "prompt": "Por que isolar regras de negócio fora do handler HTTP?",
+              "hint": "Testes unitários rápidos.",
+              "options": [
+                "Permite testar regras direto com `pytest` sem depender de sockets ou servidor web",
+                "Reduz o número de arquivos para 1",
+                "Dispensa tratamento de erros",
+                "Impede uso de banco de dados"
+              ],
+              "correctOptionIndex": 0,
+              "explanation": "Funções e serviços puros são muito mais rápidos e simples de testar e reutilizar em CLI ou workers."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-python-01",
+      "slug": "cli-despesas-python",
+      "title": "Projeto 1 — CLI Organizador de Despesas com JSON e pathlib",
+      "tagline": "Ferramenta de terminal com argparse, tipagem moderna e persistência local em JSON UTF-8.",
+      "difficulty": "iniciante",
+      "estimatedHours": 3,
+      "technologies": [
+        "Python 3.12+",
+        "argparse",
+        "pathlib",
+        "json"
+      ],
+      "overviewMarkdown": "# CLI Organizador de Despesas\n\nConstrua uma CLI que registra despesas por categoria, calcula totais e persiste em `despesas.json` usando `pathlib.Path`.",
+      "learningOutcomes": [
+        "Criar CLIs com argparse",
+        "Persistir JSON com encoding UTF-8",
+        "Aplicar type hints e tratamento de erro"
+      ],
+      "steps": [
+        {
+          "id": "step-1",
+          "title": "Modelar registro de despesa",
+          "descriptionMarkdown": "Definir estrutura com `descricao`, `categoria` e `valor`.",
+          "deliverable": "Função criar_despesa tipada"
+        },
+        {
+          "id": "step-2",
+          "title": "Persistência segura com pathlib",
+          "descriptionMarkdown": "Ler e gravar `despesas.json` com `encoding=\"utf-8\"`.",
+          "deliverable": "Funções carregar_dados e salvar_dados"
+        },
+        {
+          "id": "step-3",
+          "title": "Resumo por categoria",
+          "descriptionMarkdown": "Agrupar totais usando `dict.get()`.",
+          "deliverable": "Relatório no terminal"
+        },
+        {
+          "id": "step-4",
+          "title": "Validação via CLI",
+          "descriptionMarkdown": "Testar subcomandos `add` e `list` com `argparse`.",
+          "deliverable": "Execução sem erros com --help"
+        }
+      ],
+      "practice": {
+        "mode": "local-python",
+        "title": "Núcleo da CLI de Despesas",
+        "instructions": "Implemente `resumir_despesas(itens: list[dict]) -> dict[str, float]` agrupando valores por categoria e salvando via `pathlib.Path`.",
+        "files": {
+          "filename": "despesas_cli.py",
+          "code": "from pathlib import Path\nimport json\n\ndef resumir_despesas(itens: list[dict]) -> dict[str, float]:\n    return {}\n"
+        },
+        "solutionCode": "from pathlib import Path\nimport json\n\ndef resumir_despesas(itens: list[dict]) -> dict[str, float]:\n    resumo: dict[str, float] = {}\n    for item in itens:\n        cat = str(item[\"categoria\"])\n        resumo[cat] = round(resumo.get(cat, 0.0) + float(item[\"valor\"]), 2)\n    return resumo\n\nif __name__ == \"__main__\":\n    dados = [{\"categoria\": \"Livro\", \"valor\": 75.5}, {\"categoria\": \"Livro\", \"valor\": 24.5}]\n    print(json.dumps(resumir_despesas(dados), ensure_ascii=False))\n",
+        "expectedConsoleOutput": [
+          "{\"Livro\": 100.0}"
+        ],
+        "checks": [
+          {
+            "id": "p1-c1",
+            "description": "Define resumir_despesas",
+            "type": "code-includes",
+            "target": "def resumir_despesas"
+          },
+          {
+            "id": "p1-c2",
+            "description": "Usa .get() para acumular",
+            "type": "code-includes",
+            "target": ".get("
+          }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Python 3.12+ instalado no PC (python --version)",
+            "Terminal PowerShell ou Bash"
+          ],
+          "quickCreatePowerShell": "@'\nimport json\n\ndef resumir_despesas(itens: list[dict]) -> dict[str, float]:\n    resumo: dict[str, float] = {}\n    for item in itens:\n        cat = str(item[\"categoria\"])\n        resumo[cat] = round(resumo.get(cat, 0.0) + float(item[\"valor\"]), 2)\n    return resumo\n\nprint(json.dumps(resumir_despesas([{\"categoria\": \"Livro\", \"valor\": 100.0}])))\n'@ | Set-Content -Encoding UTF8 despesas_cli.py",
+          "quickCreateBash": "cat <<'EOF' > despesas_cli.py\nimport json\n\ndef resumir_despesas(itens: list[dict]) -> dict[str, float]:\n    resumo: dict[str, float] = {}\n    for item in itens:\n        cat = str(item[\"categoria\"])\n        resumo[cat] = round(resumo.get(cat, 0.0) + float(item[\"valor\"]), 2)\n    return resumo\n\nprint(json.dumps(resumir_despesas([{\"categoria\": \"Livro\", \"valor\": 100.0}])))\nEOF",
+          "runCommand": "python despesas_cli.py",
+          "howToVerifyLocally": [
+            "Execute `python despesas_cli.py` no terminal na pasta do arquivo.",
+            "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+          ],
+          "troubleshooting": [
+            "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+            "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Python Docs — argparse",
+          "url": "https://docs.python.org/pt-br/3/library/argparse.html"
+        },
+        {
+          "title": "Python Docs — pathlib",
+          "url": "https://docs.python.org/pt-br/3/library/pathlib.html"
+        }
+      ]
+    },
+    {
+      "id": "proj-python-02",
+      "slug": "etl-assincrono-dataclasses",
+      "title": "Projeto 2 — Pipeline ETL Assíncrono com Dataclasses",
+      "tagline": "Coleta concorrente com asyncio.gather, validação em dataclasses imutáveis e exportação.",
+      "difficulty": "intermediario",
+      "estimatedHours": 4,
+      "technologies": [
+        "Python 3.12+",
+        "asyncio",
+        "dataclasses",
+        "typing.Protocol"
+      ],
+      "overviewMarkdown": "# Pipeline ETL Assíncrono\n\nSimule múltiplas fontes de dados coletadas em paralelo com `asyncio.gather`, validadas em `@dataclass(frozen=True)` e exportadas com `Protocol`.",
+      "learningOutcomes": [
+        "Orquestrar corrotinas com asyncio.gather",
+        "Validar invariantes em __post_init__",
+        "Desacoplar exportadores com Protocol"
+      ],
+      "steps": [
+        {
+          "id": "step-1",
+          "title": "Definir Dataclass Evento",
+          "descriptionMarkdown": "Criar `@dataclass(frozen=True)` validando campos.",
+          "deliverable": "Classe Evento"
+        },
+        {
+          "id": "step-2",
+          "title": "Coleta concorrente",
+          "descriptionMarkdown": "Executar fontes com `asyncio.gather`.",
+          "deliverable": "Corrotina coletar_todas"
+        },
+        {
+          "id": "step-3",
+          "title": "Exportador via Protocol",
+          "descriptionMarkdown": "Implementar interface estrutural `Exportador`.",
+          "deliverable": "Exportador JSON"
+        },
+        {
+          "id": "step-4",
+          "title": "Tratamento de timeout",
+          "descriptionMarkdown": "Proteger coletas com `asyncio.wait_for`.",
+          "deliverable": "Pipeline resiliente"
+        }
+      ],
+      "practice": {
+        "mode": "local-python",
+        "title": "Pipeline ETL com Dataclass e asyncio",
+        "instructions": "Crie `@dataclass(frozen=True)` `Metrica(origem: str, valor: float)` e execute `asyncio.gather` para coletar duas métricas.",
+        "files": {
+          "filename": "etl_async.py",
+          "code": "import asyncio\nfrom dataclasses import dataclass\n\n# TODO: definir Metrica e coleta asyncio\n"
+        },
+        "solutionCode": "import asyncio\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True, slots=True)\nclass Metrica:\n    origem: str\n    valor: float\n\nasync def coletar(origem: str, valor: float) -> Metrica:\n    await asyncio.sleep(0.02)\n    return Metrica(origem=origem, valor=valor)\n\nasync def main() -> None:\n    metricas = await asyncio.gather(coletar(\"api\", 12.5), coletar(\"db\", 4.0))\n    print(metricas)\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n",
+        "expectedConsoleOutput": [
+          "[Metrica(origem='api', valor=12.5), Metrica(origem='db', valor=4.0)]"
+        ],
+        "checks": [
+          {
+            "id": "p2-c1",
+            "description": "Usa @dataclass(frozen=True)",
+            "type": "code-includes",
+            "target": "frozen=True"
+          },
+          {
+            "id": "p2-c2",
+            "description": "Usa asyncio.gather",
+            "type": "code-includes",
+            "target": "asyncio.gather"
+          }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Python 3.12+ instalado no PC (python --version)",
+            "Terminal PowerShell ou Bash"
+          ],
+          "quickCreatePowerShell": "@'\nimport asyncio\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Metrica:\n    origem: str\n    valor: float\n\nasync def coletar(origem: str, valor: float) -> Metrica:\n    await asyncio.sleep(0.02)\n    return Metrica(origem=origem, valor=valor)\n\nasync def main() -> None:\n    print(await asyncio.gather(coletar(\"api\", 12.5), coletar(\"db\", 4.0)))\n\nasyncio.run(main())\n'@ | Set-Content -Encoding UTF8 etl_async.py",
+          "quickCreateBash": "cat <<'EOF' > etl_async.py\nimport asyncio\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Metrica:\n    origem: str\n    valor: float\n\nasync def coletar(origem: str, valor: float) -> Metrica:\n    await asyncio.sleep(0.02)\n    return Metrica(origem=origem, valor=valor)\n\nasync def main() -> None:\n    print(await asyncio.gather(coletar(\"api\", 12.5), coletar(\"db\", 4.0)))\n\nasyncio.run(main())\nEOF",
+          "runCommand": "python etl_async.py",
+          "howToVerifyLocally": [
+            "Execute `python etl_async.py` no terminal na pasta do arquivo.",
+            "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+          ],
+          "troubleshooting": [
+            "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+            "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Python Docs — asyncio",
+          "url": "https://docs.python.org/pt-br/3/library/asyncio.html"
+        },
+        {
+          "title": "Python Docs — dataclasses",
+          "url": "https://docs.python.org/pt-br/3/library/dataclasses.html"
+        }
+      ]
+    },
+    {
+      "id": "proj-python-03",
+      "slug": "repositorio-sqlite-transacional",
+      "title": "Projeto 3 — Repositório SQLite Transacional com Logs",
+      "tagline": "Camada de persistência ACID em sqlite3 com migrations, PRAGMAs e logging estruturado.",
+      "difficulty": "intermediario",
+      "estimatedHours": 4,
+      "technologies": [
+        "Python 3.12+",
+        "sqlite3",
+        "logging",
+        "ACID"
+      ],
+      "overviewMarkdown": "# Repositório SQLite Transacional\n\nImplemente um repositório seguro de carteira digital com `PRAGMA foreign_keys = ON`, queries `?`, transações `with conn:` e logs.",
+      "learningOutcomes": [
+        "Aplicar PRAGMAs de integridade e WAL",
+        "Prevenir SQL Injection com placeholders ?",
+        "Garantir rollback em falhas de negócio"
+      ],
+      "steps": [
+        {
+          "id": "step-1",
+          "title": "Conexão e schema SQL",
+          "descriptionMarkdown": "Criar tabelas com `CHECK` e `FOREIGN KEY`.",
+          "deliverable": "Função iniciar_banco"
+        },
+        {
+          "id": "step-2",
+          "title": "Transferência atômica",
+          "descriptionMarkdown": "Debitar e creditar dentro de `with conn:`.",
+          "deliverable": "Função transferir"
+        },
+        {
+          "id": "step-3",
+          "title": "Logging de auditoria",
+          "descriptionMarkdown": "Registrar operações com `logging.getLogger`.",
+          "deliverable": "Logs estruturados"
+        },
+        {
+          "id": "step-4",
+          "title": "Teste de rollback",
+          "descriptionMarkdown": "Simular falha no meio da transação e conferir saldo intacto.",
+          "deliverable": "Garantia ACID validada"
+        }
+      ],
+      "practice": {
+        "mode": "local-python",
+        "title": "Repositório Transacional SQLite",
+        "instructions": "Implemente `criar_conta(conn, titular, saldo)` usando `?` e `with conn:` e valide o saldo gravado.",
+        "files": {
+          "filename": "banco_sqlite.py",
+          "code": "import logging\nimport sqlite3\n\nlogger = logging.getLogger(__name__)\n\ndef criar_conta(conn: sqlite3.Connection, titular: str, saldo: float) -> None:\n    # TODO: inserir com placeholder ? dentro de with conn:\n    pass\n"
+        },
+        "solutionCode": "import logging\nimport sqlite3\n\nlogger = logging.getLogger(__name__)\n\ndef criar_conta(conn: sqlite3.Connection, titular: str, saldo: float) -> None:\n    if saldo < 0:\n        raise ValueError(\"Saldo inicial inválido\")\n    with conn:\n        conn.execute(\"INSERT INTO contas (titular, saldo) VALUES (?, ?)\", (titular, saldo))\n    logger.info(\"Conta criada para %s\", titular)\n\nif __name__ == \"__main__\":\n    conn = sqlite3.connect(\":memory:\")\n    conn.row_factory = sqlite3.Row\n    conn.execute(\"CREATE TABLE contas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL)\")\n    criar_conta(conn, \"Maria\", 500.0)\n    row = conn.execute(\"SELECT titular, saldo FROM contas\").fetchone()\n    print(row[\"titular\"], row[\"saldo\"])\n    conn.close()\n",
+        "expectedConsoleOutput": [
+          "Maria 500.0"
+        ],
+        "checks": [
+          {
+            "id": "p3-c1",
+            "description": "Usa with conn:",
+            "type": "code-includes",
+            "target": "with conn:"
+          },
+          {
+            "id": "p3-c2",
+            "description": "Usa placeholder ?",
+            "type": "code-includes",
+            "target": "VALUES (?, ?)"
+          }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Python 3.12+ instalado no PC (python --version)",
+            "Terminal PowerShell ou Bash"
+          ],
+          "quickCreatePowerShell": "@'\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\nconn.row_factory = sqlite3.Row\nwith conn:\n    conn.execute(\"CREATE TABLE contas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL)\")\n    conn.execute(\"INSERT INTO contas (titular, saldo) VALUES (?, ?)\", (\"Maria\", 500.0))\nrow = conn.execute(\"SELECT titular, saldo FROM contas\").fetchone()\nprint(row[\"titular\"], row[\"saldo\"])\nconn.close()\n'@ | Set-Content -Encoding UTF8 banco_sqlite.py",
+          "quickCreateBash": "cat <<'EOF' > banco_sqlite.py\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\nconn.row_factory = sqlite3.Row\nwith conn:\n    conn.execute(\"CREATE TABLE contas (id INTEGER PRIMARY KEY, titular TEXT NOT NULL, saldo REAL NOT NULL)\")\n    conn.execute(\"INSERT INTO contas (titular, saldo) VALUES (?, ?)\", (\"Maria\", 500.0))\nrow = conn.execute(\"SELECT titular, saldo FROM contas\").fetchone()\nprint(row[\"titular\"], row[\"saldo\"])\nconn.close()\nEOF",
+          "runCommand": "python banco_sqlite.py",
+          "howToVerifyLocally": [
+            "Execute `python banco_sqlite.py` no terminal na pasta do arquivo.",
+            "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+          ],
+          "troubleshooting": [
+            "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+            "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Python Docs — sqlite3",
+          "url": "https://docs.python.org/pt-br/3/library/sqlite3.html"
+        },
+        {
+          "title": "Python Docs — logging",
+          "url": "https://docs.python.org/pt-br/3/library/logging.html"
+        }
+      ]
+    },
+    {
+      "id": "proj-python-04",
+      "slug": "api-tarefas-hmac-pytest",
+      "title": "Projeto 4 — API de Tarefas com Autenticação HMAC, SQLite e pytest",
+      "tagline": "Serviço completo com tokens seguros, validação estrita, SQLite e suíte de testes automatizados.",
+      "difficulty": "avancado",
+      "estimatedHours": 6,
+      "technologies": [
+        "Python 3.12+",
+        "hmac",
+        "secrets",
+        "sqlite3",
+        "pytest"
+      ],
+      "overviewMarkdown": "# API de Tarefas Segura & Testada\n\nIntegre geração/validação de assinaturas HMAC em tempo constante, persistência SQLite e cobertura de testes com `pytest`.",
+      "learningOutcomes": [
+        "Assinar e validar tokens com hmac.compare_digest",
+        "Persistir tarefas com SQLite seguro",
+        "Testar fluxos válidos e inválidos com pytest"
+      ],
+      "steps": [
+        {
+          "id": "step-1",
+          "title": "Módulo de segurança HMAC",
+          "descriptionMarkdown": "Assinar payload com `hmac.new` e validar com `compare_digest`.",
+          "deliverable": "Funções assinar e verificar"
+        },
+        {
+          "id": "step-2",
+          "title": "Serviço de tarefas SQLite",
+          "descriptionMarkdown": "Criar e listar tarefas com validação.",
+          "deliverable": "Classe TarefaService"
+        },
+        {
+          "id": "step-3",
+          "title": "Suíte pytest completa",
+          "descriptionMarkdown": "Testar casos positivos e falhas de assinatura.",
+          "deliverable": "Arquivo test_api.py"
+        },
+        {
+          "id": "step-4",
+          "title": "Execução e cobertura",
+          "descriptionMarkdown": "Rodar `pytest -v` com fixtures temporárias.",
+          "deliverable": "Todos os testes passando"
+        }
+      ],
+      "practice": {
+        "mode": "local-python",
+        "title": "Validador HMAC e Suíte pytest",
+        "instructions": "Implemente `assinar(segredo: bytes, msg: str) -> str` e `verificar(segredo: bytes, msg: str, assinatura: str) -> bool` usando `hmac.compare_digest`, com teste `pytest`.",
+        "files": {
+          "filename": "test_seguranca_api.py",
+          "code": "import hashlib\nimport hmac\n\ndef assinar(segredo: bytes, msg: str) -> str:\n    return \"\"\n\ndef verificar(segredo: bytes, msg: str, assinatura: str) -> bool:\n    return False\n"
+        },
+        "solutionCode": "import hashlib\nimport hmac\n\ndef assinar(segredo: bytes, msg: str) -> str:\n    return hmac.new(segredo, msg.encode(\"utf-8\"), hashlib.sha256).hexdigest()\n\ndef verificar(segredo: bytes, msg: str, assinatura: str) -> bool:\n    esperado = assinar(segredo, msg)\n    return hmac.compare_digest(esperado, assinatura)\n\ndef test_hmac_valido_e_invalido() -> None:\n    chave = b\"segredo-local\"\n    sig = assinar(chave, \"tarefa:1\")\n    assert verificar(chave, \"tarefa:1\", sig) is True\n    assert verificar(chave, \"tarefa:2\", sig) is False\n",
+        "expectedConsoleOutput": [
+          "1 passed"
+        ],
+        "checks": [
+          {
+            "id": "p4-c1",
+            "description": "Usa hmac.new com sha256",
+            "type": "code-includes",
+            "target": "hmac.new"
+          },
+          {
+            "id": "p4-c2",
+            "description": "Usa hmac.compare_digest",
+            "type": "code-includes",
+            "target": "hmac.compare_digest"
+          }
+        ],
+        "localLab": {
+          "prerequisites": [
+            "Python 3.12+ instalado no PC (python --version)",
+            "Terminal PowerShell ou Bash"
+          ],
+          "quickCreatePowerShell": "@'\nimport hashlib\nimport hmac\n\ndef assinar(segredo: bytes, msg: str) -> str:\n    return hmac.new(segredo, msg.encode(\"utf-8\"), hashlib.sha256).hexdigest()\n\ndef verificar(segredo: bytes, msg: str, assinatura: str) -> bool:\n    return hmac.compare_digest(assinar(segredo, msg), assinatura)\n\nsig = assinar(b\"chave\", \"tarefa:1\")\nprint(verificar(b\"chave\", \"tarefa:1\", sig))\n'@ | Set-Content -Encoding UTF8 test_seguranca_api.py",
+          "quickCreateBash": "cat <<'EOF' > test_seguranca_api.py\nimport hashlib\nimport hmac\n\ndef assinar(segredo: bytes, msg: str) -> str:\n    return hmac.new(segredo, msg.encode(\"utf-8\"), hashlib.sha256).hexdigest()\n\ndef verificar(segredo: bytes, msg: str, assinatura: str) -> bool:\n    return hmac.compare_digest(assinar(segredo, msg), assinatura)\n\nsig = assinar(b\"chave\", \"tarefa:1\")\nprint(verificar(b\"chave\", \"tarefa:1\", sig))\nEOF",
+          "runCommand": "python test_seguranca_api.py",
+          "howToVerifyLocally": [
+            "Execute `python test_seguranca_api.py` no terminal na pasta do arquivo.",
+            "Confira se a saída no console corresponde ao esperado e sem tracebacks."
+          ],
+          "troubleshooting": [
+            "No Linux/macOS, use `python3` caso `python` aponte para versão antiga ou não exista.",
+            "No Windows, se `python` abrir a Microsoft Store, instale via `winget install Python.Python.3.13` e reabra o terminal."
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "Python Docs — hmac",
+          "url": "https://docs.python.org/pt-br/3/library/hmac.html"
+        },
+        {
+          "title": "pytest Docs — Assertions",
+          "url": "https://docs.pytest.org/en/stable/how-to/assert.html"
+        }
+      ]
+    }
+  ]
+}

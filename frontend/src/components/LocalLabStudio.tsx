@@ -23,7 +23,7 @@ import { buildLocalLabCommands } from '../utils/localLabCommands';
 import { CopyButton } from './CopyButton';
 
 interface LocalLabStudioProps {
-  mode: 'local-node' | 'local-php';
+  mode: 'local-node' | 'local-php' | 'local-python';
   trackSlug: TrackSlug;
   lessonId?: string;
   title?: string;
@@ -77,7 +77,12 @@ export function LocalLabStudio({
   }, [initialCode, filename, mode, title]);
 
   const defaultRunCommand =
-    localLab?.runCommand || (mode === 'local-php' ? `php ${filename}` : `node ${filename}`);
+    localLab?.runCommand ||
+    (mode === 'local-php'
+      ? `php ${filename}`
+      : mode === 'local-python'
+        ? `python ${filename}`
+        : `node ${filename}`);
 
   const dynamicCommands = useMemo(
     () =>

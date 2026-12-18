@@ -34,7 +34,17 @@ describe('DbClient & SQLite pragmas/migrations (v1 -> v2 -> v3)', () => {
       expect(names).toContain('project_progress');
       expect(names).toContain('schema_migrations');
 
-      // Verifica que arquitetura-software e arch-case são aceitos direto
+      // Verifica que python, local-python, arquitetura-software e arch-case são aceitos direto
+      client.db
+        .prepare(
+          "INSERT INTO lesson_progress VALUES ('py-m1-01', 'python', 'concluido', 1, '2026-12-18T18:10:00.000Z')"
+        )
+        .run();
+      client.db
+        .prepare(
+          "INSERT INTO saved_snippets VALUES ('snip-py', 'python', NULL, 'Python 01', 'local-python', '', '', 'print(1)', 1, '2026-12-18T18:10:00.000Z', '2026-12-18T18:10:00.000Z')"
+        )
+        .run();
       client.db
         .prepare(
           "INSERT INTO lesson_progress VALUES ('arch-m1-01', 'arquitetura-software', 'concluido', 1, '2026-12-16T18:10:00.000Z')"

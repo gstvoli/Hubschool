@@ -801,7 +801,7 @@ export function LessonStudioPage() {
                   ) : (
                     <LocalLabStudio
                       key={activeExercise ? `ex-${activeExercise.id}` : `lesson-${lesson.id}`}
-                      mode={practice.mode as 'local-node' | 'local-php'}
+                      mode={practice.mode as 'local-node' | 'local-php' | 'local-python'}
                       trackSlug={track.slug}
                       lessonId={lesson.id}
                       title={

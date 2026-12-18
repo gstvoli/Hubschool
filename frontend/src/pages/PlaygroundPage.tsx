@@ -65,6 +65,16 @@ const MODE_TEMPLATES: Record<PracticeMode, ModeTemplate> = {
     code: `<?php\ndeclare(strict_types=1);\n\n$versao = PHP_VERSION;\necho "PHP ativo: {$versao}\\n";`,
     runCommand: 'php experimento.php',
   },
+  'local-python': {
+    mode: 'local-python',
+    label: 'Python (Lab PC)',
+    trackSlug: 'python',
+    filename: 'experimento.py',
+    html: '',
+    css: '',
+    code: `import sys\n\nprint(f"Python ativo: {sys.version.split()[0]}")`,
+    runCommand: 'python experimento.py',
+  },
   'arch-case': {
     mode: 'arch-case',
     label: 'Estudo de Caso / ADR',
@@ -236,6 +246,7 @@ export function PlaygroundPage() {
                 <option value="typescript">TypeScript</option>
                 <option value="nodejs">Node.js</option>
                 <option value="php">PHP</option>
+                <option value="python">Python</option>
                 <option value="arquitetura-software">Arquitetura de Software</option>
               </select>
             </div>
@@ -335,7 +346,7 @@ export function PlaygroundPage() {
           ) : (
             <LocalLabStudio
               key={`${selectedMode}-${activeSnippet?.id ?? 'template'}`}
-              mode={selectedMode as 'local-node' | 'local-php'}
+              mode={selectedMode as 'local-node' | 'local-php' | 'local-python'}
               trackSlug={template.trackSlug}
               title={currentTitle}
               filename={template.filename}
@@ -344,7 +355,9 @@ export function PlaygroundPage() {
                 prerequisites: [
                   selectedMode === 'local-node'
                     ? 'Node.js 22+ instalado no PC'
-                    : 'PHP 8.3+ instalado no PC',
+                    : selectedMode === 'local-python'
+                      ? 'Python 3.12+ instalado no PC'
+                      : 'PHP 8.3+ instalado no PC',
                 ],
                 quickCreatePowerShell: '',
                 quickCreateBash: '',

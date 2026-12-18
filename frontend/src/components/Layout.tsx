@@ -37,6 +37,7 @@ const TRACK_CATEGORIES: TrackCategoryGroup[] = [
       { slug: 'typescript', label: 'TS' },
       { slug: 'nodejs', label: 'Node.js' },
       { slug: 'php', label: 'PHP' },
+      { slug: 'python', label: 'Python' },
     ],
   },
   {

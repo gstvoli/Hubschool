@@ -249,6 +249,13 @@ export function DashboardPage() {
               >
                 5. PHP 8.3–8.5
               </Link>
+              <span className="text-slate-400">&</span>
+              <Link
+                to="/trilhas/python"
+                className="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-emerald-900 shadow-sm hover:border-emerald-500"
+              >
+                6. Python 3.12–3.13
+              </Link>
             </div>
           </div>
 
@@ -265,7 +272,7 @@ export function DashboardPage() {
                 to="/trilhas/arquitetura-software"
                 className="rounded-lg border border-purple-300 bg-white px-3 py-2 text-purple-800 shadow-sm hover:border-brand-300"
               >
-                6. Arquitetura de Software
+                7. Arquitetura de Software
               </Link>
             </div>
           </div>

@@ -5,16 +5,16 @@ description: Contexto oficial do projeto Hubschool (v2.1), regras técnicas e es
 # Hubschool — Regras do Workspace e Esquema Swarm (v2.1)
 
 ## 1. Visão Geral e Stack
-Portal local de estudos práticos de programação e engenharia de software em PT-BR com **6 trilhas** separadas em duas categorias na barra de navegação:
-- **Desenvolvimento** (`category: "desenvolvimento"`): `HTML5 & CSS3`, `JavaScript`, `TypeScript`, `Node.js` e `PHP`
+Portal local de estudos práticos de programação e engenharia de software em PT-BR com **7 trilhas** separadas em duas categorias na barra de navegação:
+- **Desenvolvimento** (`category: "desenvolvimento"`): `HTML5 & CSS3`, `JavaScript`, `TypeScript`, `Node.js`, `PHP` e `Python`
 - **Arquitetura** (`category: "arquitetura"`): `Arquitetura de Software` (`C4`, `SOLID`, `GoF`, `Clean/Hexagonal`, `DDD`, `EDA/Sagas/Outbox`, `Resiliência`, `Observabilidade & Segurança`)
 
-Inclui Raio-X por tecnologia/disciplina, Estúdio Split-Pane com Playground Web Ao Vivo (`<iframe sandbox="allow-scripts">` + compilador TypeScript client-side), Laboratório Guiado para PC (`Node.js` e `PHP`), **Estúdio de Arquitetura (`ArchitectureCaseStudio`)** com questões de múltipla escolha (`quiz`) e Estudos de Caso / ADR (`arch-case`), **6 a 12 exercícios por aula**, **24 projetos práticos (4 por trilha)**, **Modo Escuro com 7 temas** (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`), Caderno de Snippets, Busca Global e persistência local.
+Inclui Raio-X por tecnologia/disciplina, Estúdio Split-Pane com Playground Web Ao Vivo (`<iframe sandbox="allow-scripts">` + compilador TypeScript client-side), Laboratório Guiado para PC (`Node.js`, `PHP` e `Python`), **Estúdio de Arquitetura (`ArchitectureCaseStudio`)** com questões de múltipla escolha (`quiz`) e Estudos de Caso / ADR (`arch-case`), **6 a 12 exercícios por aula**, **28 projetos práticos (4 por trilha)**, **Modo Escuro com 7 temas** (`light`, `dark`, `monokai`, `onedark`, `dracula`, `nord`, `solarized-dark`), Caderno de Snippets, Busca Global e persistência local.
 
 - **Backend (`backend/`, `127.0.0.1:3001`)**: Node.js `26.x` + TypeScript + Express + Zod + SQLite nativo (`node:sqlite`, `WAL`, `PRAGMA foreign_keys = ON`) + Vitest/Supertest.
 - **Frontend (`frontend/`, `localhost:5173`)**: React 19 + TypeScript + Vite 6 + Tailwind CSS v3 + React Router v7 + Lucide React + compilador `typescript` client-side (`ts.transpileModule`) + `ThemeContext` (7 temas) + `PageLoader`/`PageContentGate` + Vitest/Testing Library/`happy-dom` (proxy `/api` -> `http://127.0.0.1:3001`).
-- **Currículo (`content/*.json`)**: `content/html-css.json`, `content/javascript.json`, `content/typescript.json`, `content/nodejs.json`, `content/php.json`, `content/arquitetura-software.json` seguindo o schema `TrackData` v2.1.
-- **Banco local**: `backend/data/hubschool.db` (migrations automáticas `001`..`003` no boot; zero Docker, zero banco externo, zero compilador C++).
+- **Currículo (`content/*.json`)**: `content/html-css.json`, `content/javascript.json`, `content/typescript.json`, `content/nodejs.json`, `content/php.json`, `content/python.json`, `content/arquitetura-software.json` seguindo o schema `TrackData` v2.1.
+- **Banco local**: `backend/data/hubschool.db` (migrations automáticas `001`..`004` no boot; zero Docker, zero banco externo, zero compilador C++).
 
 ## 2. Documentos-Fonte (Ler Antes de Alterar)
 - `README.md` — visão geral, início rápido e status atual.
@@ -31,7 +31,7 @@ Inclui Raio-X por tecnologia/disciplina, Estúdio Split-Pane com Playground Web 
 ## 3. Regras Técnicas e Segurança Obrigatórias
 1. **Windows PowerShell**: usar sempre `npm.cmd` e `npx.cmd` (`ExecutionPolicy` bloqueia `npm.ps1`), e encadear comandos com `;` em vez de `&&`. Em macOS/Linux usar `npm`/`npx`.
 2. **Zero `node-gyp`**: não adicionar dependências nativas C/C++ em `backend/` ou `frontend/`. Manter SQLite nativo (`node:sqlite` com `DatabaseSync`, `WAL` e `PRAGMA foreign_keys = ON`).
-3. **Zero RCE no Backend**: é **proibido** executar código do usuário no backend (`child_process`, `vm`, `eval`, `Function` são proibidos para execução de snippets, exercícios, lições ou projetos). Trilhas `Node.js` e `PHP` operam via Laboratório Guiado para PC; `Arquitetura de Software` (`arch-case`) opera via quizzes interativos e validação estática de ADRs/estudos de caso.
+3. **Zero RCE no Backend**: é **proibido** executar código do usuário no backend (`child_process`, `vm`, `eval`, `Function` são proibidos para execução de snippets, exercícios, lições ou projetos). Trilhas `Node.js`, `PHP` e `Python` operam via Laboratório Guiado para PC; `Arquitetura de Software` (`arch-case`) opera via quizzes interativos e validação estática de ADRs/estudos de caso.
 4. **Isolamento do Playground Web & Anti-XSS**:
    - Preview web (`web-html-css`, `web-js`, `web-ts`) deve usar `<iframe sandbox="allow-scripts">` **SEM** `allow-same-origin`, com `srcDoc` e comunicação controlada via `postMessage` (limite de logs e reset recriando `key` do iframe).
    - Renderizador Markdown no frontend deve **sempre escapar HTML bruto** antes de formatar, impedindo XSS.

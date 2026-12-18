@@ -6,6 +6,7 @@ export const TRACK_SLUGS = [
   'typescript',
   'nodejs',
   'php',
+  'python',
   'arquitetura-software',
 ] as const;
 export const TrackSlugSchema = z.enum(TRACK_SLUGS);
@@ -30,6 +31,7 @@ export const PracticeModeSchema = z.enum([
   'web-ts',
   'local-node',
   'local-php',
+  'local-python',
   'arch-case',
 ]);
 export type PracticeMode = z.infer<typeof PracticeModeSchema>;
@@ -350,10 +352,20 @@ function validatePracticeBlock(
 
   if (isLocalLab) {
     const expectedMode =
-      track.slug === 'nodejs' ? 'local-node' : track.slug === 'php' ? 'local-php' : null;
-    if (practice.mode !== 'local-node' && practice.mode !== 'local-php') {
+      track.slug === 'nodejs'
+        ? 'local-node'
+        : track.slug === 'php'
+          ? 'local-php'
+          : track.slug === 'python'
+            ? 'local-python'
+            : null;
+    if (
+      practice.mode !== 'local-node' &&
+      practice.mode !== 'local-php' &&
+      practice.mode !== 'local-python'
+    ) {
       errors.push(
-        `${context} Trilha local-lab exige practice.mode local-node/local-php (recebido ${practice.mode})`
+        `${context} Trilha local-lab exige practice.mode local-node/local-php/local-python (recebido ${practice.mode})`
       );
     } else if (expectedMode && practice.mode !== expectedMode) {
       errors.push(

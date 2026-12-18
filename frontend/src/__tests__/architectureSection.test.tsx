@@ -239,6 +239,10 @@ describe('Seção Arquitetura de Software, Navbar por Categoria e Estúdio Quiz/
       'href',
       '/trilhas/php'
     );
+    expect(within(devMenu).getByRole('link', { name: 'Python' })).toHaveAttribute(
+      'href',
+      '/trilhas/python'
+    );
 
     // Abre Nível 2 de Arquitetura
     await user.click(archItem);

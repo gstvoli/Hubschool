@@ -20,25 +20,26 @@ describe('Hubschool API /api/v1 (v2.1)', () => {
     instance.close();
   });
 
-  it('GET /api/v1/health retorna status ok e totais das 6 trilhas', async () => {
+  it('GET /api/v1/health retorna status ok e totais das 7 trilhas', async () => {
     const res = await request(instance.app).get('/api/v1/health').expect(200);
     expect(res.body.status).toBe('ok');
-    expect(res.body.tracksCount).toBe(6);
-    expect(res.body.lessonsCount).toBe(12);
-    expect(res.body.exercisesCount).toBe(72);
-    expect(res.body.projectsCount).toBe(24);
+    expect(res.body.tracksCount).toBe(7);
+    expect(res.body.lessonsCount).toBe(14);
+    expect(res.body.exercisesCount).toBe(84);
+    expect(res.body.projectsCount).toBe(28);
     expect(typeof res.body.timestamp).toBe('string');
   });
 
-  it('GET /api/v1/tracks retorna as 6 trilhas ordenadas com category correta', async () => {
+  it('GET /api/v1/tracks retorna as 7 trilhas ordenadas com category correta', async () => {
     const res = await request(instance.app).get('/api/v1/tracks').expect(200);
-    expect(res.body.tracks).toHaveLength(6);
+    expect(res.body.tracks).toHaveLength(7);
     expect(res.body.tracks.map((t: { slug: string }) => t.slug)).toEqual([
       'html-css',
       'javascript',
       'typescript',
       'nodejs',
       'php',
+      'python',
       'arquitetura-software',
     ]);
     expect(res.body.tracks[0]).toMatchObject({
@@ -49,7 +50,7 @@ describe('Hubschool API /api/v1 (v2.1)', () => {
       exercisesCount: 12,
       projectsCount: 4,
     });
-    expect(res.body.tracks[5]).toMatchObject({
+    expect(res.body.tracks[6]).toMatchObject({
       slug: 'arquitetura-software',
       category: 'arquitetura',
       executionMode: 'architecture-studio',
@@ -69,7 +70,8 @@ describe('Hubschool API /api/v1 (v2.1)', () => {
     });
     expect(res.body.track.projects).toHaveLength(4);
 
-    await request(instance.app).get('/api/v1/tracks/python').expect(400);
+    await request(instance.app).get('/api/v1/tracks/python').expect(200);
+    await request(instance.app).get('/api/v1/tracks/rust').expect(400);
   });
 
   it('GET /api/v1/tracks/:slug/lessons/:lessonId retorna category, references, exercises e userState', async () => {
@@ -113,14 +115,14 @@ describe('Hubschool API /api/v1 (v2.1)', () => {
     });
 
     const dash = await request(instance.app).get('/api/v1/dashboard').expect(200);
-    expect(dash.body.totals.exercises).toBe(72);
+    expect(dash.body.totals.exercises).toBe(84);
     expect(dash.body.totals.completedExercises).toBe(1);
-    expect(dash.body.tracks[5].category).toBe('arquitetura');
+    expect(dash.body.tracks[6].category).toBe('arquitetura');
   });
 
   it('GET /api/v1/projects, GET /api/v1/tracks/:slug/projects/:projectId e PUT /api/v1/projects/:projectId/progress suportam category e arquitetura-software', async () => {
     const allRes = await request(instance.app).get('/api/v1/projects').expect(200);
-    expect(allRes.body.projects).toHaveLength(24);
+    expect(allRes.body.projects).toHaveLength(28);
 
     const archProjects = await request(instance.app)
       .get('/api/v1/projects?trackSlug=arquitetura-software')

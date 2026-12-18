@@ -4,6 +4,31 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.2.0] — 2026-12-18 — Nova Trilha Python (3.12–3.13) & Skills do Workspace
+
+### Adicionado
+- **Skills reutilizáveis em `.agents/skills/`:**
+  - `.agents/skills/add-track/SKILL.md`: checklist completo para adicionar novas matérias/trilhas (`content/*.json`, Zod schema, migration SQLite, UI/studios, testes e docs).
+  - `.agents/skills/hubschool-release/SKILL.md`: workflow padrão de validação (`validate:content`, `build`, `test`), SemVer, changelog, auditoria de staging e commit/push.
+- **Trilha Python (`content/python.json`, `slug: "python"`, `category: "desenvolvimento"`, `executionMode: "local-lab"`, `recommendedOrder: 6`):**
+  - 4 módulos, 8 aulas (CPython/`venv`/type hints, coleções/comprehensions, funções/`@wraps`, `@dataclass`/`Protocol`, `pathlib`/`with`/exceções, `asyncio`/`secrets`/`hmac`, `sqlite3` ACID e `logging`/`pytest`), 88 exercícios (`code` + `quiz`) e 4 projetos práticos.
+- **Backend (`backend/`):**
+  - `backend/src/schemas/trackSchema.ts`: suporte a `python` e `local-python` em `TRACK_SLUGS`, `PracticeModeSchema` e `validatePracticeBlock`.
+  - `backend/src/db/migrations.ts`: migration `004` (`v4_python_track`) atualizando `CHECK` constraints em todas as 6 tabelas mantendo compatibilidade com bancos existentes.
+  - `backend/tests/`: atualizados `fixtures/sampleTracks.ts`, `schema.test.ts`, `api.test.ts`, `realContent.test.ts` e `db.test.ts`.
+- **Frontend (`frontend/`):**
+  - `frontend/src/types/hubschool.ts`, `components/Layout.tsx`, `components/LocalLabStudio.tsx`, `pages/DashboardPage.tsx`, `pages/PlaygroundPage.tsx`, `pages/LessonStudioPage.tsx`, `pages/ProjectStudioPage.tsx`, `pages/ProjectsCatalogPage.tsx`, `pages/SearchPage.tsx` e `src/__tests__/architectureSection.test.tsx`.
+
+### Alterado
+- `content/arquitetura-software.json`: `recommendedOrder` ajustado de `6` para `7`.
+- `README.md` e `AGENTS.md`: atualizados para `v2.2.0` (7 trilhas, 28 módulos, 66 aulas, 754 exercícios, 28 projetos, migrations `001`..`004`).
+
+### Validado
+- `backend/`: `npm.cmd run validate:content` OK (`7` trilhas, `66` aulas, `754` exercícios, `28` projetos); `npm.cmd run build` OK; `npm.cmd test` **4/4 arquivos, 19/19 testes** passando.
+- `frontend/`: `npm.cmd run build` OK; `npm.cmd test` **11/11 arquivos, 23/23 testes** passando.
+
+---
+
 ## [2.1.6] — 2026-12-17 — Favicon Personalizado do Portal
 
 ### Adicionado
