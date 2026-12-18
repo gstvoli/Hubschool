@@ -60,7 +60,7 @@ Definida em [docs/arquitetura.md](docs/arquitetura.md) (zero Docker, zero `node-
 
 ## Status Atual
 
-- **Versão**: `2.2.0` — **aprovada na revisão independente de QA** (`@revisor`).
+- **Versão**: `2.2.1` — **aprovada na revisão independente de QA** (`@revisor`).
 - **Validação**:
   - Currículo: `validate:content` OK — 7 trilhas, 28 módulos, 66 aulas, 754 exercícios, 28 projetos; `ts.transpileModule` (ES2022/strict) com 0 diagnósticos nos códigos TS.
   - Backend: `validate:content` OK, `build` OK, **19/19 testes** (4 arquivos, Vitest/Supertest, inclui migração `001 -> 004` e conteúdo real).
@@ -71,6 +71,7 @@ Definida em [docs/arquitetura.md](docs/arquitetura.md) (zero Docker, zero `node-
 
 ```text
 Hubschool/
+├── .agents/skills/    # Skills do Antigravity (add-track, hubschool-release, obsidian-memory)
 ├── AGENTS.md          # Regras do workspace e esquema /swarm (13 membros) carregados automaticamente pelo Antigravity
 ├── README.md          # Visão geral, início rápido, stack e índice de documentação
 ├── .gitignore         # Protege .env, node_modules/, dist/ e bancos SQLite locais (*.db*)
@@ -92,7 +93,7 @@ Hubschool/
 | [docs/guia-uso.md](docs/guia-uso.md) | Guia das telas: Dashboard, Raio-X, Estúdio, `ArchitectureCaseStudio`, Projetos, Busca e Temas | Aprovado |
 | [docs/proximos-passos.md](docs/proximos-passos.md) | Checklist rápido para clonar, subir, testar e validar em outro PC | Ativo |
 | [docs/guia-antigravity-swarm.md](docs/guia-antigravity-swarm.md) | Como retomar o projeto e o `/swarm` (13 membros) no Antigravity | Ativo |
-| [docs/changelog.md](docs/changelog.md) | Registro cronológico de decisões e entregas (`1.0.0`, `2.0.0`, `2.0.1`, `2.1.0`..`2.1.6`) | Ativo |
+| [docs/changelog.md](docs/changelog.md) | Registro cronológico de decisões e entregas (`1.0.0`, `2.0.0`, `2.0.1`, `2.1.0`..`2.1.6`, `2.2.0`, `2.2.1`) | Ativo |
 | [AGENTS.md](AGENTS.md) | Contexto automático para Antigravity (stack, segurança e papéis `/swarm`) | Ativo |
 
 ## Estrutura da Equipe (`/swarm` — 13 Membros)

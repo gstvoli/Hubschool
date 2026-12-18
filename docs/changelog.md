@@ -4,6 +4,23 @@ Registro cronológico das principais decisões técnicas, marcos e entregas do p
 
 ---
 
+## [2.2.1] — 2026-12-18 — Memória Persistente no Obsidian (`obsidian-anotacoes`) & MCP
+
+### Adicionado
+- **Skill `.agents/skills/obsidian-memory/SKILL.md`:** protocolo de leitura seletiva (`index.md` primeiro) e escrita segura (`agent-logs/YYYY-MM-DD-<slug>.md`, `adrs.md`, `sessoes-e-erros.md`) para a memória persistente do Hubschool no vault `obsidian-anotacoes` (`Projetos/Hubschool/`), além de instruções de setup em outro PC.
+- **Integração MCP local (`obsidian-hubschool`):** configurado `@modelcontextprotocol/server-filesystem` apontando exclusivamente para `Projetos/Hubschool/` (menor privilégio, execução offline via `node`).
+
+### Alterado
+- `AGENTS.md`: adicionada referência à memória persistente no Obsidian (`Projetos/Hubschool/`), ao servidor MCP `obsidian-hubschool` e à skill `obsidian-memory`.
+- `README.md`: atualizado para `v2.2.1`, incluindo `.agents/skills/` na estrutura do projeto e versões `2.2.0`/`2.2.1` na tabela de documentação.
+
+### Validado
+- MCP `obsidian-hubschool`: handshake `initialize` + `list_directory` OK (`secure-filesystem-server 2.5.0`, listando `index.md`, `visao-geral.md`, `adrs.md`, `sessoes-e-erros.md`, `reutilizavel.md` e `agent-logs/`).
+- `backend/`: `npm.cmd run validate:content` OK (`7` trilhas, `66` aulas, `754` exercícios, `28` projetos); `npm.cmd run build` OK; `npm.cmd test` **4/4 arquivos, 19/19 testes** passando.
+- `frontend/`: `npm.cmd run build` OK; `npm.cmd test` **11/11 arquivos, 23/23 testes** passando.
+
+---
+
 ## [2.2.0] — 2026-12-18 — Nova Trilha Python (3.12–3.13) & Skills do Workspace
 
 ### Adicionado

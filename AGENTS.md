@@ -27,6 +27,7 @@ Inclui Raio-X por tecnologia/disciplina, Estúdio Split-Pane com Playground Web 
 - `docs/proximos-passos.md` — checklist rápido para rodar, validar e evoluir em outro PC.
 - `docs/guia-antigravity-swarm.md` — como retomar este projeto e o `/swarm` em outro PC.
 - `docs/changelog.md` — histórico cronológico de decisões e entregas.
+- **Memória Persistente (Obsidian):** pasta isolada `Projetos/Hubschool/` no vault `obsidian-anotacoes` (`https://github.com/gstvoli/obsidian-anotacoes`), acessível via servidor MCP `obsidian-hubschool` e governada pela skill `.agents/skills/obsidian-memory/SKILL.md` (ler `index.md` primeiro; registrar logs de sessão em `agent-logs/`).
 
 ## 3. Regras Técnicas e Segurança Obrigatórias
 1. **Windows PowerShell**: usar sempre `npm.cmd` e `npx.cmd` (`ExecutionPolicy` bloqueia `npm.ps1`), e encadear comandos com `;` em vez de `&&`. Em macOS/Linux usar `npm`/`npx`.
